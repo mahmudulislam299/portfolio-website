@@ -2,6 +2,14 @@
 
 Development log for the portfolio. Newest entries first.
 
+## 2026-12-14 — First Vercel deploy of the redesign
+
+- Linked the local folder to the Vercel project `mahmudulislam299` and deployed to production at https://mahmudulislam299.vercel.app.
+- `.gitignore`: added `.env*`, because `vercel link` writes a `VERCEL_OIDC_TOKEN` to `.env.local`.
+
+**Open items**
+- The CV is still missing. `/Mahmudul-Islam-CV.pdf` currently serves the homepage because of the SPA rewrite, so add the PDF to `public/` and redeploy.
+
 ## 2026-12-14 — Hardware / terminal theme
 
 Feedback: the first redesign felt generic (hero, cards, typography and spacing). Restyled the whole site around an embedded/hardware identity.
