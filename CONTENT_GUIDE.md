@@ -1,20 +1,31 @@
 # Updating Portfolio Content
 
-Almost all visible portfolio content lives in `src/portfolioData.js`.
+Almost all visible content lives in `src/portfolioData.js`.
 
-- Update your name, introduction, photo, CV, and location in `person`.
-- Add or reorder navigation sections in `navigation`.
-- Add projects by copying an object in `projects`.
-- Add skills, jobs, achievements, and certifications to their matching arrays.
-- Set `companyIcon` on an experience item to short initials such as `"TE"`, or a public image path such as `"/TE.jpeg"`.
-- Update contact and social links in `socialLinks` and `contact`.
-- Put local images and the CV in `public/`, then use paths such as `/project-camera.jpg`.
+- `person` — name, headline, intro, photo, CV path, location.
+- `hero.typingStrings` — titles that rotate under your name; `hero.stats` — the numbers strip.
+- `techStack` — the scrolling tech marquee.
+- `skills`, `projects`, `achievements`, `certifications` — copy an existing object to add one.
+- `experience` — one entry per company; add several `roles` to show promotions at the same company.
+  Mark the current role with `current: true`.
+- `icon` fields use names from `src/components/icons.jsx` (e.g. `"firmware"`, `"camera"`, `"trophy"`).
+- Put images and the CV in `public/` and reference them as `/file-name.png`.
 
-`src/App.jsx` contains the layout, styling, animations, and interactions. You normally
-do not need to edit it when changing portfolio content.
+## Project structure
 
+- `src/components/` — `Navbar`, `Hero`, `Sections` (About/Skills/Projects/Experience/Achievements), `Contact`, shared `ui` and `icons`.
+- `src/index.css` — Tailwind CSS v4 theme tokens (colors for light and dark mode, fonts, animations).
 
-# Run project
+## Run locally
+
+```
+npm install
+npm run dev       # http://localhost:5173
+npm run build     # production build into dist/
+```
+
+## Deploy
+
 ```
 npm install -g vercel
 vercel login
