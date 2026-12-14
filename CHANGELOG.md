@@ -2,6 +2,28 @@
 
 Development log for the portfolio. Newest entries first.
 
+## 2026-12-14 — Hardware / terminal theme
+
+Feedback: the first redesign felt generic (hero, cards, typography and spacing). Restyled the whole site around an embedded/hardware identity.
+
+- **Theme** (`src/index.css`, `index.html`): neon-green/cyan on near-black PCB tones in dark mode (still the default) and a "datasheet paper" light mode. Fonts are now Space Grotesk (headings), Inter (body) and JetBrains Mono (terminal/UI labels), on a tighter type scale with consistent section spacing. Added a green favicon.
+- **Hero** (`Hero.jsx`, new `Hardware.jsx`):
+  - animated PCB traces with glowing signal pulses
+  - photo shown as a camera feed with viewfinder brackets and scanlines
+  - boot-sequence terminal that types `whoami`
+  - rotating role shown as a command
+  - stats as mono readouts
+  - live oscilloscope drawing real 8N1 UART frames of "ROBINCE"
+- **Cards** (`ui.jsx`): `SpotlightCard` replaced by `ChipCard`, which has IC pins that light up on hover and viewfinder corners. Added `TerminalWindow`. Section headings now use `0x01 // LABEL`.
+- **Sections** (`Sections.jsx`):
+  - About shows the tech stack as `lsmod` output
+  - skills are chips (U1–U6) with tree-style lists
+  - projects use datasheet cards (`PRJ-01 · REV A`)
+  - experience is a `git log --graph` timeline with `+` diff bullets
+- **Navbar**: shown as a shell prompt (`robince@portfolio:~$`), with `./section` links and a glowing scroll-progress line. The active highlight now clears when you scroll back to the hero.
+- **Contact**: the form is a `send_message.sh` terminal with `--flag` labels and `[ OK ]` / `[ FAIL ]` status.
+- **Data** (`portfolioData.js`): added `hero.bootLines`, `hero.bootCommand` and `hero.scopeText`. Stat labels are now snake_case.
+
 ## 2026-12-14 — Redesign on a modern stack
 
 - Migrated from Create React App, which is deprecated, to **Vite + React 19**. Added `index.html` and `src/main.jsx`, and removed `public/index.html` and `src/index.js`.

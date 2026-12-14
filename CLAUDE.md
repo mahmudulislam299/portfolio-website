@@ -27,16 +27,18 @@ There are no tests or linter. Run `npm run build` to verify changes.
 - `src/portfolioData.js`: **all site content** (text, projects, jobs, links). Content changes go here, not in components.
 - `src/App.jsx`: composes the sections and passes data down.
 - `src/components/Navbar.jsx`: floating nav, active-section tracking, theme toggle, mobile menu.
-- `src/components/Hero.jsx`: hero, rotating titles, stats, tech marquee.
-- `src/components/Sections.jsx`: About, Skills, Projects (with lightbox), Experience, Achievements.
+- `src/components/Hero.jsx`: hero, rotating role, camera-feed photo, stats.
+- `src/components/Hardware.jsx`: PCB trace background, UART oscilloscope, boot terminal.
+- `src/components/Sections.jsx`: About (with the `lsmod` tech list), Skills, Projects (with lightbox), Experience (`git log` style), Achievements.
 - `src/components/Contact.jsx`: contact form and footer.
-- `src/components/ui.jsx`: shared `Reveal`, `SpotlightCard`, `SectionHeading`, `Section`.
+- `src/components/ui.jsx`: shared `Reveal`, `ChipCard`, `TerminalWindow`, `SectionHeading`, `Section`.
 - `src/components/icons.jsx`: maps `icon` names used in the data file to Lucide icons.
 - `public/`: photo, project images, company logos and the CV (`/Mahmudul-Islam-CV.pdf`, which is currently missing).
 
 ## Conventions
 
-- Use semantic color utilities (`bg-bg`, `bg-surface`, `text-fg`, `text-muted`, `text-subtle`, `border-line`, `text-accent`) rather than raw colors, so light and dark mode both work. Dark mode is class-based (`.dark` on `<html>`, set before first paint in `index.html`) and is the default.
+- The design direction is a **hardware/terminal theme**: IC chips, PCB traces, oscilloscope, shell prompts and git log. Keep new UI in that language: mono labels, square-ish corners (`rounded-[4px]` / `rounded-md`), `ChipCard` for cards and accent glow used sparingly.
+- Use semantic color utilities (`bg-bg`, `bg-surface`, `text-fg`, `text-muted`, `text-subtle`, `border-line`, `text-accent`, `text-on-accent`) rather than raw colors, so light and dark mode both work. Dark mode is class-based (`.dark` on `<html>`, set before first paint in `index.html`) and is the default.
 - Section ids must match the strings in `portfolio.navigation`, because the nav links and active-state tracking depend on them.
 - New `icon` values must be added to the map in `icons.jsx`.
 - Keep layouts responsive down to about 360px. Check at phone width as well as desktop.

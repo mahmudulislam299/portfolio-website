@@ -2,12 +2,21 @@ import { useState } from "react";
 import { AnimatePresence, motion } from "motion/react";
 import { ArrowUpRight, CircleAlert, CircleCheck, LoaderCircle, Mail, Phone, Send } from "lucide-react";
 import { GithubIcon, LinkedinIcon } from "./icons";
-import { Reveal, Section, SectionHeading } from "./ui";
+import { Reveal, Section, SectionHeading, TerminalWindow } from "./ui";
 
 const EMPTY_FORM = { name: "", email: "", subject: "", message: "" };
 
 const inputClass =
-  "w-full rounded-xl border border-line bg-bg px-4 py-3 text-fg placeholder:text-subtle transition focus:border-accent focus:ring-4 focus:ring-accent/15 focus:outline-none";
+  "w-full rounded-[4px] border border-line bg-bg px-3.5 py-2.5 font-sans text-[15px] text-fg placeholder:text-subtle transition focus:border-accent focus:shadow-[0_0_0_3px_color-mix(in_oklab,var(--color-accent)_20%,transparent)] focus:outline-none";
+
+function Field({ flag, children, className = "" }) {
+  return (
+    <label className={`grid gap-1.5 ${className}`}>
+      <span className="text-xs text-subtle"><span className="text-accent-2">--</span>{flag}</span>
+      {children}
+    </label>
+  );
+}
 
 export function Contact({ contact, socialLinks }) {
   const [form, setForm] = useState(EMPTY_FORM);
@@ -52,79 +61,74 @@ export function Contact({ contact, socialLinks }) {
   const sending = status.type === "sending";
 
   return (
-    <Section id="Contact" className="border-t border-line">
-      <div className="grid gap-12 lg:grid-cols-2 lg:gap-16">
-        <div>
-          <SectionHeading label="Contact" title="Let's build" highlight="something great." description={contact.description} />
-          <div className="grid gap-3 sm:grid-cols-2">
-            {channels.map(({ label, value, href, Icon }, i) => (
-              <Reveal key={label} delay={0.05 * i}>
-                <a
-                  href={href}
-                  target={href.startsWith("http") ? "_blank" : undefined}
-                  rel="noreferrer"
-                  className="group flex items-center gap-3 rounded-2xl border border-line bg-surface p-4 transition-colors hover:border-accent/40"
-                >
-                  <span className="grid size-10 shrink-0 place-items-center rounded-xl bg-surface-2 text-muted transition-colors group-hover:text-accent">
-                    <Icon size={18} />
-                  </span>
-                  <span className="min-w-0">
-                    <span className="block text-xs text-subtle">{label}</span>
-                    <span className="block truncate text-sm font-medium">{value}</span>
-                  </span>
-                  <ArrowUpRight size={16} className="ml-auto shrink-0 text-subtle transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5 group-hover:text-accent" />
-                </a>
-              </Reveal>
-            ))}
-          </div>
+    <Section id="Contact">
+      <SectionHeading index={6} label="Contact" title="Let's build" highlight="something great." description={contact.description} />
+      <div className="grid gap-10 lg:grid-cols-[1fr_1.15fr] lg:gap-14">
+        <div className="space-y-3">
+          {channels.map(({ label, value, href, Icon }, i) => (
+            <Reveal key={label} delay={0.05 * i}>
+              <a
+                href={href}
+                target={href.startsWith("http") ? "_blank" : undefined}
+                rel="noreferrer"
+                className="group flex items-center gap-4 rounded-md border border-line bg-surface p-4 transition-colors hover:border-accent/50"
+              >
+                <span className="grid size-10 shrink-0 place-items-center rounded-[4px] border border-line bg-surface-2 text-muted transition-colors group-hover:text-accent">
+                  <Icon size={18} />
+                </span>
+                <span className="min-w-0">
+                  <span className="block font-mono text-xs text-subtle">{label.toLowerCase()}</span>
+                  <span className="block truncate font-medium">{value}</span>
+                </span>
+                <ArrowUpRight size={16} className="ml-auto shrink-0 text-subtle transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5 group-hover:text-accent" />
+              </a>
+            </Reveal>
+          ))}
         </div>
 
         <Reveal delay={0.1}>
-          <form onSubmit={onSubmit} className="rounded-3xl border border-line bg-surface p-6 shadow-xl shadow-black/5 sm:p-8">
-            <h3 className="mb-6 text-xl font-semibold tracking-tight">Send a message</h3>
-            <div className="grid gap-4 sm:grid-cols-2">
-              <label className="grid gap-1.5 text-sm font-medium">
-                Name
-                <input name="name" value={form.name} onChange={onChange} required placeholder="Your name" className={inputClass} />
-              </label>
-              <label className="grid gap-1.5 text-sm font-medium">
-                Email
-                <input name="email" type="email" value={form.email} onChange={onChange} required placeholder="you@company.com" className={inputClass} />
-              </label>
-              <label className="grid gap-1.5 text-sm font-medium sm:col-span-2">
-                Subject
-                <input name="subject" value={form.subject} onChange={onChange} placeholder="Job opportunity, project inquiry…" className={inputClass} />
-              </label>
-              <label className="grid gap-1.5 text-sm font-medium sm:col-span-2">
-                Message
-                <textarea name="message" rows={5} value={form.message} onChange={onChange} required placeholder="Tell me about your project…" className={`${inputClass} resize-y`} />
-              </label>
-            </div>
-            <button
-              type="submit"
-              disabled={sending}
-              className="mt-6 inline-flex w-full items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-violet-600 to-fuchsia-600 px-5 py-3.5 font-medium text-white shadow-lg shadow-violet-600/25 transition hover:brightness-110 disabled:cursor-not-allowed disabled:opacity-70"
-            >
-              {sending ? <LoaderCircle size={17} className="animate-spin" /> : <Send size={16} />}
-              {sending ? "Sending…" : "Send message"}
-            </button>
-            <AnimatePresence>
-              {(status.type === "success" || status.type === "error") && (
-                <motion.p
-                  role="status"
-                  initial={{ opacity: 0, y: -6 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  exit={{ opacity: 0 }}
-                  className={`mt-4 flex items-center gap-2 rounded-xl px-4 py-3 text-sm font-medium ${
-                    status.type === "success" ? "bg-green-500/10 text-green-700 dark:text-green-400" : "bg-red-500/10 text-red-700 dark:text-red-400"
-                  }`}
-                >
-                  {status.type === "success" ? <CircleCheck size={17} /> : <CircleAlert size={17} />}
-                  {status.message}
-                </motion.p>
-              )}
-            </AnimatePresence>
-          </form>
+          <TerminalWindow title="~/robince — send_message.sh" bodyClassName="p-5 sm:p-6">
+            <form onSubmit={onSubmit}>
+              <p className="mb-5"><span className="text-accent-2">$</span> ./send_message.sh <span className="text-subtle"></span></p>
+              <div className="grid gap-4 sm:grid-cols-2">
+                <Field flag="name">
+                  <input name="name" value={form.name} onChange={onChange} required placeholder="Your name" className={inputClass} />
+                </Field>
+                <Field flag="email">
+                  <input name="email" type="email" value={form.email} onChange={onChange} required placeholder="you@company.com" className={inputClass} />
+                </Field>
+                <Field flag="subject" className="sm:col-span-2">
+                  <input name="subject" value={form.subject} onChange={onChange} placeholder="Job opportunity, project inquiry…" className={inputClass} />
+                </Field>
+                <Field flag="message" className="sm:col-span-2">
+                  <textarea name="message" rows={5} value={form.message} onChange={onChange} required placeholder="Tell me about your project…" className={`${inputClass} resize-y`} />
+                </Field>
+              </div>
+              <button
+                type="submit"
+                disabled={sending}
+                className="mt-6 inline-flex w-full items-center justify-center gap-2 rounded-[4px] bg-accent px-5 py-3 font-mono text-sm font-semibold text-on-accent shadow-[0_0_30px_-8px_var(--color-accent)] transition hover:brightness-110 disabled:cursor-not-allowed disabled:opacity-70"
+              >
+                {sending ? <LoaderCircle size={16} className="animate-spin" /> : <Send size={15} />}
+                {sending ? "transmitting…" : "[ execute ]"}
+              </button>
+              <AnimatePresence>
+                {(status.type === "success" || status.type === "error") && (
+                  <motion.p
+                    role="status"
+                    initial={{ opacity: 0, y: -6 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    exit={{ opacity: 0 }}
+                    className={`mt-4 flex items-center gap-2 whitespace-pre-wrap text-sm ${status.type === "success" ? "text-accent" : "text-red-600 dark:text-red-400"}`}
+                  >
+                    {status.type === "success" ? <CircleCheck size={16} /> : <CircleAlert size={16} />}
+                    {status.type === "success" ? "[  OK  ] " : "[ FAIL ] "}
+                    {status.message}
+                  </motion.p>
+                )}
+              </AnimatePresence>
+            </form>
+          </TerminalWindow>
         </Reveal>
       </div>
     </Section>
@@ -135,10 +139,10 @@ export function Footer({ person, socialLinks }) {
   return (
     <footer className="border-t border-line">
       <div className="mx-auto flex max-w-6xl flex-col items-center justify-between gap-4 px-5 py-8 text-sm text-subtle sm:flex-row sm:px-8">
-        <p>© {new Date().getFullYear()} {person.fullName} ({person.nickname}) · {person.location}</p>
+        <p className="font-mono text-xs"><span className="text-accent">EOF</span> · © {new Date().getFullYear()} {person.fullName} · {person.location}</p>
         <div className="flex gap-5">
           {socialLinks.map(link => (
-            <a key={link.label} href={link.href} target="_blank" rel="noreferrer" className="transition-colors hover:text-fg">
+            <a key={link.label} href={link.href} target="_blank" rel="noreferrer" className="font-mono text-xs transition-colors hover:text-accent">
               {link.label}
             </a>
           ))}

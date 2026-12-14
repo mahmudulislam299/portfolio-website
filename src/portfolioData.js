@@ -36,12 +36,23 @@ export const portfolio = {
       "Edge AI Engineer",
       "Hardware Designer",
     ],
-    stats: [
-      { value: "5+", label: "Years shipping firmware" },
-      { value: "6", label: "Products in production" },
-      { value: "40+", label: "IoT devices built & tested" },
-      { value: "3", label: "Countries served" },
+    // Played line by line in the hero terminal; the last line is typed out.
+    bootLines: [
+      "[    0.000] booting mahmudul.fw v5.0 ...",
+      "[  OK  ] Mounted /dev/embedded_linux",
+      "[  OK  ] Loaded firmware: C/C++ · FreeRTOS",
+      "[  OK  ] Started edge-ai.service",
+      "[  OK  ] Linked: MQTT · BLE · LTE · RTSP",
     ],
+    bootCommand: "whoami",
+    stats: [
+      { value: "5+", label: "years_shipping" },
+      { value: "6", label: "products_live" },
+      { value: "40+", label: "devices_flashed" },
+      { value: "3", label: "countries_served" },
+    ],
+    // Encoded as UART frames on the hero oscilloscope.
+    scopeText: "ROBINCE",
   },
 
   // Shown in the scrolling tech marquee under the hero.

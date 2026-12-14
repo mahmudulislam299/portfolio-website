@@ -19,12 +19,13 @@ export function Reveal({ children, delay = 0, className = "", as = "div" }) {
   );
 }
 
-// Card with a soft radial highlight that follows the cursor.
-export function SpotlightCard({ children, className = "", ...props }) {
+// IC-package card: pins on both edges, a cursor-following glow, and corner
+// brackets that appear on hover. Pass `pins={false}` for a plain panel.
+export function ChipCard({ children, className = "", pins = true, ...props }) {
   const ref = useRef(null);
   const x = useMotionValue(-400);
   const y = useMotionValue(-400);
-  const background = useMotionTemplate`radial-gradient(420px circle at ${x}px ${y}px, color-mix(in oklab, var(--color-accent) 14%, transparent), transparent 70%)`;
+  const background = useMotionTemplate`radial-gradient(380px circle at ${x}px ${y}px, color-mix(in oklab, var(--color-accent) 11%, transparent), transparent 70%)`;
 
   const onMove = e => {
     const rect = ref.current.getBoundingClientRect();
@@ -37,33 +38,51 @@ export function SpotlightCard({ children, className = "", ...props }) {
       ref={ref}
       onMouseMove={onMove}
       onMouseLeave={() => { x.set(-400); y.set(-400); }}
-      className={`group relative overflow-hidden rounded-2xl border border-line bg-surface transition-colors duration-300 hover:border-accent/40 ${className}`}
+      className={`group relative h-full rounded-md border border-line bg-surface transition-[border-color,transform] duration-300 hover:-translate-y-1 hover:border-accent/50 ${pins ? "ic" : ""} ${className}`}
       {...props}
     >
-      <motion.div aria-hidden="true" className="pointer-events-none absolute inset-0" style={{ background }} />
+      <motion.div aria-hidden="true" className="pointer-events-none absolute inset-0 rounded-md" style={{ background }} />
+      <div aria-hidden="true" className="hud pointer-events-none absolute -inset-px rounded-md opacity-0 transition-opacity duration-300 group-hover:opacity-100" />
       <div className="relative h-full">{children}</div>
     </div>
   );
 }
 
-export function SectionHeading({ label, title, highlight, description }) {
+// Terminal window chrome with a title bar.
+export function TerminalWindow({ title, children, className = "", bodyClassName = "" }) {
   return (
-    <Reveal className="mb-12 max-w-2xl">
-      <p className="mb-3 flex items-center gap-2 font-mono text-xs uppercase tracking-[0.2em] text-accent">
-        <span className="h-px w-6 bg-accent" />
-        {label}
+    <div className={`overflow-hidden rounded-md border border-line bg-surface/90 shadow-2xl shadow-black/20 backdrop-blur-md ${className}`}>
+      <div className="flex items-center gap-2 border-b border-line bg-surface-2/60 px-3.5 py-2.5">
+        <span className="size-2.5 rounded-full bg-red-500/80" />
+        <span className="size-2.5 rounded-full bg-yellow-500/80" />
+        <span className="size-2.5 rounded-full bg-green-500/80" />
+        <span className="ml-2 truncate font-mono text-xs text-subtle">{title}</span>
+      </div>
+      <div className={`p-4 font-mono text-[13px] leading-6 ${bodyClassName}`}>{children}</div>
+    </div>
+  );
+}
+
+export function SectionHeading({ index, label, title, highlight, description }) {
+  return (
+    <Reveal className="mb-12 sm:mb-14">
+      <p className="mb-4 flex items-center gap-3 font-mono text-xs tracking-widest text-accent uppercase">
+        <span>0x{String(index).padStart(2, "0")}</span>
+        <span className="text-subtle">//</span>
+        <span>{label}</span>
+        <span className="h-px max-w-40 flex-1 bg-gradient-to-r from-accent/60 to-transparent" />
       </p>
-      <h2 className="text-4xl font-semibold tracking-tight text-balance sm:text-5xl">
+      <h2 className="max-w-3xl text-3xl font-semibold text-balance sm:text-4xl lg:text-[2.75rem] lg:leading-[1.1]">
         {title} <span className="text-gradient">{highlight}</span>
       </h2>
-      {description && <p className="mt-4 text-lg text-muted">{description}</p>}
+      {description && <p className="mt-4 max-w-2xl font-mono text-sm text-subtle"># {description}</p>}
     </Reveal>
   );
 }
 
 export function Section({ id, children, className = "" }) {
   return (
-    <section id={id} className={`relative py-24 sm:py-32 ${className}`}>
+    <section id={id} className={`relative border-t border-line py-20 sm:py-28 ${className}`}>
       <div className="mx-auto max-w-6xl px-5 sm:px-8">{children}</div>
     </section>
   );

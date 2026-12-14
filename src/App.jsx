@@ -6,14 +6,12 @@ import { Contact, Footer } from "./components/Contact";
 
 export default function App() {
   const p = portfolio;
-  const currentJob = p.experience.find(job => job.roles.some(role => role.current));
-
   return (
     <>
       <Navbar person={p.person} navigation={p.navigation} />
       <main>
-        <Hero person={p.person} hero={p.hero} socialLinks={p.socialLinks} techStack={p.techStack} currentCompany={currentJob?.company} />
-        <About about={p.about} />
+        <Hero person={p.person} hero={p.hero} socialLinks={p.socialLinks} />
+        <About about={p.about} techStack={p.techStack} />
         <Skills section={p.skillsSection} skills={p.skills} />
         <Projects section={p.projectsSection} projects={p.projects} />
         <Experience experience={p.experience} />
