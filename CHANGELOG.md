@@ -2,6 +2,15 @@
 
 Development log for the portfolio. Newest entries first.
 
+## 2026-12-28 — Toolbox redesigned as a system stack
+
+Owner asked for a better design for the 0x02 Toolbox section. The six identical cards with tree lists looked generic.
+
+- `Sections.jsx`: the new `SkillStack` shows the skills as a system-stack diagram with one row per layer, from L5 application down to L0 silicon, between "▲ cloud / app" and "▼ silicon" labels. Each row has its icon, layer tag, category name, its skills as component chips and a component count. A bus runs down the left with a node per layer and a pulse travelling up from silicon to cloud, and hovering a row lights its node. Items containing " · " are split into separate chips.
+- `portfolioData.js`: `skills` is reordered top to bottom (Edge AI, Camera & Video, Connectivity & Security, Embedded Linux, Firmware & RTOS, Hardware & Platforms), and each entry has a new `layer` tag. The skill items themselves are unchanged.
+- `CLAUDE.md`, `AGENTS.md`: noted the stack layout and the required order of `skills`.
+- Checked with headless Chrome at 390, 820 and 1440px in both themes. Nothing overflows sideways.
+
 ## 2026-12-28 — YouTube channel, stats on the oscilloscope, credential links
 
 - `portfolioData.js`, `icons.jsx`, `Hero.jsx`, `Contact.jsx`, `index.html`: added the YouTube channel (https://www.youtube.com/@mahmudulislam299). It appears as a new `YoutubeIcon` in the hero links, as a contact channel, in the footer and in the JSON-LD `sameAs` list.

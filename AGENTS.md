@@ -34,7 +34,7 @@ There are no tests or linter. Run `npm run build` to verify changes.
 - `src/components/Navbar.jsx`: floating nav, active-section tracking, theme toggle, mobile menu.
 - `src/components/Hero.jsx`: hero, rotating role, camera-feed photo, and a panel row with the boot terminal beside the oscilloscope. `hero.stats` render as the scope's on-screen measurement readouts (M1..Mn).
 - `src/components/Hardware.jsx`: PCB trace background, UART oscilloscope (graticule screen, `measurements` readouts), boot terminal.
-- `src/components/Sections.jsx`: About (with the `lsmod` tech list), Skills, Projects (with lightbox, schematic banners for image-less projects and an "also built" grid), Experience (`git log` style, with optional role `summary` and labelled `groups`), Achievements, Publications (papers from `publications`, with a collapsible abstract, plus `researchProfiles` IDs).
+- `src/components/Sections.jsx`: About (with the `lsmod` tech list), Skills (a system-stack diagram: one row per layer, ordered application → silicon, so keep the `skills` array in that order), Projects (with lightbox, schematic banners for image-less projects and an "also built" grid), Experience (`git log` style, with optional role `summary` and labelled `groups`), Achievements, Publications (papers from `publications`, with a collapsible abstract, plus `researchProfiles` IDs).
 - `src/components/Contact.jsx`: contact form and footer.
 - `src/components/ui.jsx`: shared `Reveal`, `ChipCard`, `TerminalWindow`, `SectionHeading`, `Section`.
 - `src/components/icons.jsx`: maps `icon` names used in the data file to Lucide icons.

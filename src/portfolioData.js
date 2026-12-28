@@ -93,13 +93,16 @@ export const portfolio = {
     description: "Bootloader to cloud: the tools and platforms I ship with.",
   },
 
+  // Shown as a system stack, top (application) to bottom (silicon), so keep
+  // this order. `layer` is the short tag on each row. Items containing " · "
+  // are split into separate chips.
   skills: [
-    { category: "Firmware & RTOS", icon: "firmware", items: ["C / C++", "FreeRTOS", "Device Drivers", "Power Optimisation", "OTA Updates", "Bash Automation"] },
-    { category: "Embedded Linux", icon: "linux", items: ["U-Boot", "Linux Kernel", "Buildroot / BusyBox", "OpenWRT", "Cross-compilation", "SoC Bring-up"] },
-    { category: "Connectivity & Security", icon: "network", items: ["Wi-Fi AP/STA", "BLE", "LoRa", "Sub-GHz RF", "GSM / 4G", "MQTT", "BLE Security Audits"] },
-    { category: "Hardware & Platforms", icon: "hardware", items: ["Ingenic T23/T31 · ESP32-S3", "STM32 · nRF52840", "UART · SPI · I2C · SDIO · USB", "KiCad / Eagle PCB", "Oscilloscope · Logic Analyser", "Power Profiling"] },
-    { category: "Camera & Video", icon: "camera", items: ["Sensor Bring-up", "ISP Tuning", "MIPI CSI-2", "HEVC / H.265", "SRT · RTSP · RTMP · WebRTC", "MediaMTX"] },
-    { category: "Edge AI & Sensing", icon: "ai", items: ["NCNN", "NanoDet-Plus", "MIPS32r2 Cross-compile", "mmWave Radar", "Person Detection", "Biosensors"] },
+    { category: "Edge AI & Sensing", layer: "application", icon: "ai", items: ["NCNN", "NanoDet-Plus", "MIPS32r2 Cross-compile", "mmWave Radar", "Person Detection", "Biosensors"] },
+    { category: "Camera & Video", layer: "media", icon: "camera", items: ["Sensor Bring-up", "ISP Tuning", "MIPI CSI-2", "HEVC / H.265", "SRT · RTSP · RTMP · WebRTC", "MediaMTX"] },
+    { category: "Connectivity & Security", layer: "network", icon: "network", items: ["Wi-Fi AP/STA", "BLE", "LoRa", "Sub-GHz RF", "GSM / 4G", "MQTT", "BLE Security Audits"] },
+    { category: "Embedded Linux", layer: "os", icon: "linux", items: ["U-Boot", "Linux Kernel", "Buildroot / BusyBox", "OpenWRT", "Cross-compilation", "SoC Bring-up"] },
+    { category: "Firmware & RTOS", layer: "firmware", icon: "firmware", items: ["C / C++", "FreeRTOS", "Device Drivers", "Power Optimisation", "OTA Updates", "Bash Automation"] },
+    { category: "Hardware & Platforms", layer: "silicon", icon: "hardware", items: ["Ingenic T23/T31 · ESP32-S3", "STM32 · nRF52840", "UART · SPI · I2C · SDIO · USB", "KiCad / Eagle PCB", "Oscilloscope · Logic Analyser", "Power Profiling"] },
   ],
 
   projectsSection: {

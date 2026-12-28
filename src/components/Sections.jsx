@@ -71,33 +71,82 @@ export function Skills({ section, skills }) {
   return (
     <Section id="Skills">
       <SectionHeading index={2} label={section.label} title={section.title} highlight={section.highlightedTitle} description={section.description} />
-      <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
-        {skills.map((skill, i) => (
-          <Reveal key={skill.category} delay={0.05 * i} className="h-full">
-            <ChipCard className="p-6">
-              <div className="mb-5 flex items-start justify-between">
-                <span className="grid size-12 place-items-center rounded-[4px] border border-line bg-surface-2 text-accent transition-shadow duration-300 group-hover:shadow-[0_0_24px_-4px_var(--color-accent)]">
-                  <DataIcon name={skill.icon} size={22} />
-                </span>
-                <span className="text-right font-mono text-[11px] leading-4 text-subtle">
-                  <span className="block text-accent">U{i + 1}</span>
-                  {skill.items.length} pins
-                </span>
-              </div>
-              <h3 className="mb-4 text-lg font-semibold">{skill.category}</h3>
-              <ul className="space-y-1.5 font-mono text-[13px] text-muted">
-                {skill.items.map((item, j) => (
-                  <li key={item} className="flex items-center gap-2">
-                    <span className="text-subtle">{j === skill.items.length - 1 ? "└─" : "├─"}</span>
-                    {item}
-                  </li>
-                ))}
-              </ul>
-            </ChipCard>
-          </Reveal>
-        ))}
-      </div>
+      <SkillStack skills={skills} />
     </Section>
+  );
+}
+
+// The toolbox as a system stack: application on top, silicon at the bottom.
+// A bus runs down the left edge with a node per layer and a pulse travelling
+// up from silicon to cloud.
+function SkillStack({ skills }) {
+  const top = skills.length - 1;
+  return (
+    <div className="relative pl-7 sm:pl-10">
+      <p className="mb-3 font-mono text-[11px] tracking-widest text-subtle uppercase">
+        <span className="text-accent-2">▲</span> cloud / app
+      </p>
+
+      <div className="relative">
+        {/* Bus line with a travelling pulse. */}
+        <div aria-hidden="true" className="absolute top-0 bottom-0 -left-[17px] w-px bg-gradient-to-b from-accent-2/70 via-accent/50 to-accent/70 sm:-left-[25px]">
+          <motion.span
+            className="absolute -left-[3px] size-[7px] rounded-full bg-accent shadow-[0_0_12px_var(--color-accent)]"
+            initial={{ top: "100%" }}
+            animate={{ top: "0%" }}
+            transition={{ duration: 5, repeat: Infinity, ease: "linear" }}
+          />
+        </div>
+
+        <div className="grid grid-cols-1 gap-3">
+          {skills.map((skill, i) => {
+            const chips = skill.items.flatMap(item => item.split(" · "));
+            return (
+              <Reveal key={skill.category} delay={0.05 * i}>
+                <div className="group relative grid grid-cols-1 overflow-visible rounded-md border border-line bg-surface/80 transition-colors duration-300 hover:border-accent/50 md:grid-cols-[230px_minmax(0,1fr)] lg:grid-cols-[290px_minmax(0,1fr)]">
+                  {/* Bus node and stub for this layer. */}
+                  <span aria-hidden="true" className="absolute top-1/2 -left-[17px] h-px w-[17px] bg-accent/40 sm:-left-[25px] sm:w-[25px]" />
+                  <span aria-hidden="true" className="absolute top-1/2 -left-[21px] size-[9px] -translate-y-1/2 rounded-[2px] border border-accent bg-bg transition-shadow duration-300 group-hover:bg-accent group-hover:shadow-[0_0_12px_var(--color-accent)] sm:-left-[29px]" />
+
+                  <div className="flex min-w-0 items-center gap-4 border-b border-line p-4 md:border-r md:border-b-0 md:p-5">
+                    <span className="grid size-11 shrink-0 place-items-center rounded-[4px] border border-line bg-surface-2 text-accent transition-shadow duration-300 group-hover:shadow-[0_0_24px_-4px_var(--color-accent)]">
+                      <DataIcon name={skill.icon} size={20} />
+                    </span>
+                    <div className="min-w-0">
+                      <p className="font-mono text-[11px] text-subtle">
+                        <span className="text-accent">L{top - i}</span> · {skill.layer}
+                      </p>
+                      <h3 className="font-semibold leading-tight">{skill.category}</h3>
+                    </div>
+                    <span className="ml-auto font-mono text-[11px] text-subtle md:hidden">{String(chips.length).padStart(2, "0")}</span>
+                  </div>
+
+                  <div className="flex min-w-0 items-center gap-3 p-4 md:px-5">
+                    <ul className="flex min-w-0 flex-1 flex-wrap gap-2">
+                      {chips.map(chip => (
+                        <li
+                          key={chip}
+                          className="rounded-[4px] border border-line bg-surface-2 px-2.5 py-1 font-mono text-[12px] text-muted transition-colors hover:border-accent/60 hover:text-fg"
+                        >
+                          {chip}
+                        </li>
+                      ))}
+                    </ul>
+                    <span className="hidden shrink-0 self-start font-mono text-[11px] text-subtle md:block" title={`${chips.length} components`}>
+                      {String(chips.length).padStart(2, "0")}
+                    </span>
+                  </div>
+                </div>
+              </Reveal>
+            );
+          })}
+        </div>
+      </div>
+
+      <p className="mt-3 font-mono text-[11px] tracking-widest text-subtle uppercase">
+        <span className="text-accent">▼</span> silicon
+      </p>
+    </div>
   );
 }
 
