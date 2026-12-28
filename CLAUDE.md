@@ -38,7 +38,7 @@ There are no tests or linter. Run `npm run build` to verify changes.
 - `src/components/Contact.jsx`: contact form and footer.
 - `src/components/ui.jsx`: shared `Reveal`, `ChipCard`, `TerminalWindow`, `SectionHeading`, `Section` (its top border is a live trace ending in a `NET_<ID>` via).
 - `src/components/icons.jsx`: maps `icon` names used in the data file to Lucide icons.
-- `public/`: photo, project images and company logos. There is no CV yet: `person.cv` is `""`, which hides the hero cv.pdf button. To add one, put the PDF in `public/` and set `cv` to its path, for example `/Mahmudul-Islam-CV.pdf`.
+- `public/`: photo, project images and company logos. Use kebab-case file names with no spaces. Projects, "also built" items and achievements accept `image`; projects and "also built" items also accept `gallery: [{ src, caption }]`, which shows thumbnails and a lightbox with prev/next. Set `imageFit: "contain"` for product renders that shouldn't be cropped. There is no CV yet: `person.cv` is `""`, which hides the hero cv.pdf button. To add one, put the PDF in `public/` and set `cv` to its path, for example `/Mahmudul-Islam-CV.pdf`.
 - `index.html`: title, meta description, Open Graph/Twitter tags and JSON-LD `Person` data. These need absolute URLs on the live domain. Keep them in step with `portfolioData.js` when the headline, employer or links change. Never put the email address in them.
 
 ## Conventions

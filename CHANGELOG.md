@@ -2,6 +2,27 @@
 
 Development log for the portfolio. Newest entries first.
 
+## 2026-12-28 — Project and award photos
+
+The owner added seven photos to `public/`. They were renamed to kebab-case (the originals had spaces) and placed with their projects.
+
+- `public/`: added `pranisheba-prohori.jpg` (render), `pranisheba-prohori-production.jpg` (production batch with the 3D printer), `pranisheba-basestation.jpg` (render), `basis-award-2022.jpg` (trophy and certificate), `pranisheba-bolus-device.jpg` (next to a 5-taka coin), `pranisheba-bolus-farm.jpg` and `vuai-sensor-board.jpg` (real PCB with the FCC/IC label).
+- `portfolioData.js`:
+  - praniSheba Prohori now uses the new render as its main image (`imageFit: "contain"`), with a gallery of the production batch, base station and award photos.
+  - VuAI gains the sensor-board photo.
+  - PraniSheba Bolus (an "also built" item) gets both bolus photos.
+  - The BASIS award card shows the award photo.
+- `Sections.jsx`:
+  - The lightbox now handles galleries, with captions, an `[n/N]` counter, prev/next buttons and arrow keys.
+  - Project cards show a thumbnail strip and an "N photos" badge.
+  - "Also built" cards can show a photo, drawn uncropped over a blurred copy so portrait shots fit.
+  - Achievement cards can show a photo thumbnail that opens the lightbox.
+  - `imageFit: "contain"` shows a render whole on white.
+- `CLAUDE.md`, `AGENTS.md`: documented `image`, `gallery`, `imageFit` and the kebab-case file names.
+- Checked with headless Chrome at 1440px and 390px, including opening the lightbox and stepping through photos. Nothing overflows sideways.
+
+Unfinished: `public/prianisheba_basestation.png` (6.4 MB) is no longer used and was left in place. Delete it if it isn't needed. The other large PNGs (`keocam.png`, `bms.png`, `tespack_project.png`, `vuai.png`, 6–9 MB each) would load much faster as compressed JPG/WebP.
+
 ## 2026-12-28 — Opcode PCB tracks
 
 The owner asked for an "optcode pcb track design", read here as opcode PCB tracks.

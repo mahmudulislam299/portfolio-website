@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { AnimatePresence, motion } from "motion/react";
-import { ArrowUpRight, BadgeCheck, ChevronDown, Maximize2, X } from "lucide-react";
+import { ArrowUpRight, BadgeCheck, ChevronDown, ChevronLeft, ChevronRight, Images, Maximize2, X } from "lucide-react";
 import { DataIcon } from "./icons";
 import { ChipCard, Reveal, Section, SectionHeading, TerminalWindow } from "./ui";
 
@@ -150,33 +150,63 @@ function SkillStack({ skills }) {
   );
 }
 
-function Lightbox({ image, onClose }) {
+// Every photo of an item: the main `image` first, then its `gallery`.
+const photosOf = item => [
+  ...(item.image ? [{ src: item.image, caption: item.title }] : []),
+  ...(item.gallery ?? []),
+];
+
+// Full-screen viewer for a set of photos, with captions, prev/next and keyboard control.
+function Lightbox({ gallery, onClose, onMove }) {
+  const count = gallery?.photos.length ?? 0;
   useEffect(() => {
-    if (!image) return;
-    const onKey = e => e.key === "Escape" && onClose();
+    if (!gallery) return;
+    const onKey = e => {
+      if (e.key === "Escape") onClose();
+      if (e.key === "ArrowRight" && count > 1) onMove(1);
+      if (e.key === "ArrowLeft" && count > 1) onMove(-1);
+    };
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
-  }, [image, onClose]);
+  }, [gallery, count, onClose, onMove]);
 
+  const photo = gallery?.photos[gallery.index];
   return (
     <AnimatePresence>
-      {image && (
+      {gallery && (
         <motion.div
           initial={{ opacity: 0 }}
           animate={{ opacity: 1 }}
           exit={{ opacity: 0 }}
           onClick={onClose}
-          className="fixed inset-0 z-[100] grid cursor-zoom-out place-items-center bg-black/85 p-4 backdrop-blur-md sm:p-10"
+          role="dialog"
+          aria-modal="true"
+          aria-label={photo.caption}
+          className="fixed inset-0 z-[100] flex cursor-zoom-out flex-col items-center justify-center gap-4 bg-black/85 p-4 backdrop-blur-md sm:p-10"
         >
           <motion.img
-            initial={{ scale: 0.92, opacity: 0 }}
+            key={photo.src}
+            initial={{ scale: 0.96, opacity: 0 }}
             animate={{ scale: 1, opacity: 1 }}
-            exit={{ scale: 0.95, opacity: 0 }}
             transition={{ type: "spring", stiffness: 300, damping: 30 }}
-            src={image.src}
-            alt={image.alt}
-            className="max-h-full max-w-full rounded-md border border-white/10 shadow-2xl"
+            src={photo.src}
+            alt={photo.caption}
+            className="max-h-[78vh] max-w-full min-h-0 rounded-md border border-white/10 object-contain shadow-2xl"
           />
+          <p className="max-w-2xl text-center font-mono text-xs text-white/80">
+            {count > 1 && <span className="text-accent">[{gallery.index + 1}/{count}] </span>}
+            {photo.caption}
+          </p>
+          {count > 1 && (
+            <>
+              <button onClick={e => { e.stopPropagation(); onMove(-1); }} aria-label="Previous photo" className="absolute top-1/2 left-3 grid size-11 -translate-y-1/2 place-items-center rounded-[4px] bg-white/10 text-white hover:bg-white/20 sm:left-6">
+                <ChevronLeft size={20} />
+              </button>
+              <button onClick={e => { e.stopPropagation(); onMove(1); }} aria-label="Next photo" className="absolute top-1/2 right-3 grid size-11 -translate-y-1/2 place-items-center rounded-[4px] bg-white/10 text-white hover:bg-white/20 sm:right-6">
+                <ChevronRight size={20} />
+              </button>
+            </>
+          )}
           <button onClick={onClose} aria-label="Close preview" className="absolute top-5 right-5 grid size-10 place-items-center rounded-[4px] bg-white/10 text-white hover:bg-white/20">
             <X size={18} />
           </button>
@@ -186,16 +216,46 @@ function Lightbox({ image, onClose }) {
   );
 }
 
+// Lightbox state: open(photos, index), move(+1/-1), close().
+function useGallery() {
+  const [gallery, setGallery] = useState(null);
+  const open = (photos, index = 0) => setGallery({ photos, index });
+  const close = () => setGallery(null);
+  const move = step => setGallery(g => g && { ...g, index: (g.index + step + g.photos.length) % g.photos.length });
+  return { gallery, open, close, move };
+}
+
+// Row of small photo thumbnails under a card image.
+function Thumbs({ photos, onOpen, className = "" }) {
+  if (photos.length < 2) return null;
+  return (
+    <div className={`flex gap-2 overflow-x-auto border-t border-line bg-surface-2/60 px-3 py-2.5 ${className}`}>
+      {photos.map((photo, i) => (
+        <button
+          key={photo.src}
+          onClick={() => onOpen(i)}
+          aria-label={`View photo: ${photo.caption}`}
+          className="relative h-14 w-20 shrink-0 cursor-zoom-in overflow-hidden rounded-[4px] border border-line transition-colors hover:border-accent/70 sm:h-16 sm:w-24"
+        >
+          <img src={photo.src} alt="" loading="lazy" className="size-full object-cover" />
+        </button>
+      ))}
+    </div>
+  );
+}
+
 // Zig-zag bento on large screens: wide/narrow, narrow/wide, wide/narrow.
 const isWide = i => i % 6 === 0 || i % 6 === 3 || i % 6 === 4;
 
 export function Projects({ section, projects, otherProjects }) {
-  const [preview, setPreview] = useState(null);
+  const { gallery, open, close, move } = useGallery();
   return (
     <Section id="Projects">
       <SectionHeading index={3} label={section.label} title={section.title} highlight={section.highlightedTitle} description={section.description} />
       <div className="grid gap-5 md:grid-cols-2 lg:grid-cols-3">
-        {projects.map((project, i) => (
+        {projects.map((project, i) => {
+          const photos = photosOf(project);
+          return (
           <Reveal key={project.title} delay={0.05 * (i % 3)} className={`h-full ${isWide(i) ? "lg:col-span-2" : ""}`}>
             <ChipCard pins={false} className="overflow-hidden" innerClassName="flex flex-col">
               <div className="flex items-center justify-between border-b border-line px-4 py-2.5 font-mono text-[11px] text-subtle">
@@ -207,19 +267,25 @@ export function Projects({ section, projects, otherProjects }) {
               </div>
               {project.image ? (
                 <button
-                  onClick={() => setPreview({ src: project.image, alt: project.title })}
+                  onClick={() => open(photos)}
                   className={`relative block w-full cursor-zoom-in overflow-hidden bg-surface-2 aspect-[16/10] ${isWide(i) ? "lg:aspect-[16/7]" : ""}`}
                   aria-label={`Enlarge image of ${project.title}`}
                 >
-                  <img src={project.image} alt={project.title} loading="lazy" className="size-full object-cover transition-transform duration-700 ease-out group-hover:scale-105" />
+                  <img src={project.image} alt={project.title} loading="lazy" className={`size-full transition-transform duration-700 ease-out group-hover:scale-105 ${project.imageFit === "contain" ? "bg-white object-contain p-4" : "object-cover"}`} />
                   <div aria-hidden="true" className="scanlines pointer-events-none absolute inset-0 opacity-30" />
                   <span className="absolute right-3 bottom-3 grid size-8 place-items-center rounded-[4px] bg-black/60 text-white opacity-0 backdrop-blur transition-opacity group-hover:opacity-100">
                     <Maximize2 size={14} />
                   </span>
+                  {photos.length > 1 && (
+                    <span className="absolute top-3 left-3 inline-flex items-center gap-1.5 rounded-[4px] bg-black/80 px-2 py-1 font-mono text-[11px] text-white">
+                      <Images size={12} /> {photos.length} photos
+                    </span>
+                  )}
                 </button>
               ) : (
                 <SchematicBanner project={project} className={`aspect-[16/10] ${isWide(i) ? "lg:aspect-[16/7]" : ""}`} />
               )}
+              <Thumbs photos={photos} onOpen={index => open(photos, index)} />
               <div className="flex flex-1 flex-col border-t border-line p-5 sm:p-6">
                 {project.award && (
                   <p className="mb-3 inline-flex w-fit items-center gap-1.5 rounded-[3px] border border-yellow-500/30 bg-yellow-500/10 px-2 py-0.5 font-mono text-[11px] text-yellow-700 dark:text-yellow-300">
@@ -235,7 +301,8 @@ export function Projects({ section, projects, otherProjects }) {
               </div>
             </ChipCard>
           </Reveal>
-        ))}
+          );
+        })}
       </div>
 
       {otherProjects?.length > 0 && (
@@ -245,6 +312,22 @@ export function Projects({ section, projects, otherProjects }) {
             {otherProjects.map((project, i) => (
               <Reveal key={project.title} delay={0.04 * i} className="h-full">
                 <ChipCard className="p-5">
+                  {project.image && (
+                    <button
+                      onClick={() => open(photosOf(project))}
+                      aria-label={`View photos of ${project.title}`}
+                      className="relative -mx-5 -mt-5 mb-4 block aspect-[16/9] w-[calc(100%+2.5rem)] cursor-zoom-in overflow-hidden border-b border-line bg-surface-2"
+                    >
+                      {/* Whole photo over a blurred copy of itself, so portrait shots aren't cropped. */}
+                      <img src={project.image} alt="" aria-hidden="true" loading="lazy" className="absolute inset-0 size-full scale-110 object-cover opacity-40 blur-xl" />
+                      <img src={project.image} alt={project.title} loading="lazy" className="relative size-full object-contain transition-transform duration-700 group-hover:scale-105" />
+                      {photosOf(project).length > 1 && (
+                        <span className="absolute top-2.5 left-2.5 inline-flex items-center gap-1.5 rounded-[4px] bg-black/80 px-2 py-1 font-mono text-[11px] text-white">
+                          <Images size={12} /> {photosOf(project).length} photos
+                        </span>
+                      )}
+                    </button>
+                  )}
                   <div className="mb-3 flex items-center gap-3">
                     <span className="grid size-9 shrink-0 place-items-center rounded-[4px] border border-line bg-surface-2 text-accent">
                       <DataIcon name={project.icon} size={17} />
@@ -261,7 +344,7 @@ export function Projects({ section, projects, otherProjects }) {
           </div>
         </>
       )}
-      <Lightbox image={preview} onClose={() => setPreview(null)} />
+      <Lightbox gallery={gallery} onClose={close} onMove={move} />
     </Section>
   );
 }
@@ -397,6 +480,7 @@ export function Experience({ experience, user }) {
 }
 
 export function Achievements({ achievements, certifications }) {
+  const { gallery, open, close, move } = useGallery();
   return (
     <Section id="Achievements">
       <SectionHeading index={5} label="Recognition" title="Awards &" highlight="credentials." />
@@ -404,9 +488,19 @@ export function Achievements({ achievements, certifications }) {
         {achievements.map((a, i) => (
           <Reveal key={a.title} delay={0.05 * i} className="h-full">
             <ChipCard className="p-5" innerClassName="flex items-center gap-4">
-              <span className="grid size-12 shrink-0 place-items-center rounded-[4px] border border-line bg-surface-2 text-accent">
-                <DataIcon name={a.icon} size={22} />
-              </span>
+              {a.image ? (
+                <button
+                  onClick={() => open([{ src: a.image, caption: a.title }])}
+                  aria-label={`View photo: ${a.title}`}
+                  className="relative size-16 shrink-0 cursor-zoom-in overflow-hidden rounded-[4px] border border-accent/50 shadow-[0_0_18px_-6px_var(--color-accent)] transition-transform hover:scale-105"
+                >
+                  <img src={a.image} alt={a.title} loading="lazy" className="size-full object-cover" />
+                </button>
+              ) : (
+                <span className="grid size-12 shrink-0 place-items-center rounded-[4px] border border-line bg-surface-2 text-accent">
+                  <DataIcon name={a.icon} size={22} />
+                </span>
+              )}
               <div className="min-w-0 flex-1">
                 <p className="font-medium">{a.title}</p>
                 <p className="text-sm text-muted">{a.subtitle}</p>
@@ -445,6 +539,7 @@ export function Achievements({ achievements, certifications }) {
           })}
         </div>
       </Reveal>
+      <Lightbox gallery={gallery} onClose={close} onMove={move} />
     </Section>
   );
 }

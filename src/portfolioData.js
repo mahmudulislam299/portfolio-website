@@ -113,11 +113,19 @@ export const portfolio = {
   },
 
   // Projects without an `image` get a generated schematic-style banner.
+  // `gallery` adds more photos ({ src, caption }): shown as thumbnails and in the lightbox.
+  // `imageFit: "contain"` shows the whole main image on white (for product renders) instead of cropping it.
   projects: [
     { title: "Keocam — Wearable Dashcam", subtitle: "Keotech, Hong Kong · ESP32-S3", icon: "camera", award: "Best of MWC 2025", description: "ESP32-S3 firmware for a wearable personal dashcam with loop recording, smartphone sync and emergency cloud upload. Keocam won a Best of MWC 2025 award (Gadgety Awards).", tags: ["ESP32-S3", "Loop Recording", "Smartphone Sync", "Cloud Upload"], image: "/keocam.png", featured: true },
-    { title: "VuAI Occupancy Sensor", subtitle: "Avuity, US · RTOS · OTA", icon: "sensor", description: "Battery-powered AI workplace sensor: optimised RTOS firmware for power and memory, fixed camera-capture and crash bugs for a stable release, and built OTA with a server on the Linux gateway.", tags: ["FreeRTOS", "Power Profiling", "OTA", "Linux Gateway"], image: "/vuai.png" },
+    { title: "VuAI Occupancy Sensor", subtitle: "Avuity, US · RTOS · OTA", icon: "sensor", description: "Battery-powered AI workplace sensor: optimised RTOS firmware for power and memory, fixed camera-capture and crash bugs for a stable release, and built OTA with a server on the Linux gateway.", tags: ["FreeRTOS", "Power Profiling", "OTA", "Linux Gateway"], image: "/vuai.png",
+      gallery: [{ src: "/vuai-sensor-board.jpg", caption: "VuAI sensor board: PIR lens, camera module and FCC/IC certification label" }] },
     { title: "Telecom Battery Monitoring", subtitle: "IoT · 48V Li-ion · BMS", icon: "battery", description: "Remote monitoring for 48V (50–200Ah) lithium-ion telecom tower batteries: reads voltage, current, state of charge and temperature from the BMS and sends push alerts.", tags: ["BMS", "GSM/4G", "C Firmware", "Alerts"], image: "/bms.png" },
-    { title: "praniSheba Prohori V2/V3", subtitle: "Cowshed monitoring · TDM sensor network", icon: "network", award: "BASIS National ICT Award 2022", description: "Real-time ammonia, methane, temperature and humidity monitoring over Wi-Fi and cellular. Designed a base station that collects data from up to 100 nRF sensor nodes using time-division multiplexing, and took the product to production.", tags: ["nRF TDM", "Wi-Fi", "GSM", "KiCad PCB", "40+ units"], image: "/prianisheba_basestation.png" },
+    { title: "praniSheba Prohori V2/V3", subtitle: "Cowshed monitoring · TDM sensor network", icon: "network", award: "BASIS National ICT Award 2022", description: "Real-time ammonia, methane, temperature and humidity monitoring over Wi-Fi and cellular. Designed a base station that collects data from up to 100 nRF sensor nodes using time-division multiplexing, and took the product to production.", tags: ["nRF TDM", "Wi-Fi", "GSM", "KiCad PCB", "40+ units"], image: "/pranisheba-prohori.jpg", imageFit: "contain",
+      gallery: [
+        { src: "/pranisheba-prohori-production.jpg", caption: "Production batch of Prohori units, with the 3D printer used for enclosures" },
+        { src: "/pranisheba-basestation.jpg", caption: "praniSheba base station: Wi-Fi, GSM, server and RF status" },
+        { src: "/basis-award-2022.jpg", caption: "BASIS National ICT Award 2022: Winner, Industrial (HC-I) Agriculture" },
+      ] },
     { title: "4G Router + Sensor Gateway", subtitle: "Tespack, Finland · OpenWRT", icon: "router", description: "Dual-purpose OpenWRT device: a 4G LTE router that shares its connection while also acting as a sensor gateway — UART ingestion, eMMC buffering so no data is lost offline, and cloud upload over the same link.", tags: ["OpenWRT", "4G LTE", "UART", "eMMC"], image: "/tespack_project.png" },
     { title: "Embedded Linux IP Camera", subtitle: "Teton · Ingenic T23/T31 (MIPS)", icon: "vision", description: "Full stack from U-Boot, kernel and Buildroot rootfs to drivers. Brought up 5 sensors with ISP tuning, built H.265 streaming over SRT/RTSP/RTMP/WebRTC, and ran NanoDet-Plus person detection on-device.", tags: ["U-Boot", "Buildroot", "IMX335", "H.265", "NCNN"] },
   ],
@@ -127,7 +135,9 @@ export const portfolio = {
     { title: "Sub-GHz RF Remote Lock", icon: "lock", description: "STM32F103 firmware with the CMT2300A sub-GHz transceiver.", tags: ["STM32", "CMT2300A"] },
     { title: "mmWave Presence Sensing", icon: "radar", description: "LD2410D, RD-03D and C4001 radar integration for presence and intrusion sensing.", tags: ["mmWave", "Radar"] },
     { title: "BLE Security Audits", icon: "security", description: "Firmware auditing and protocol analysis of BLE devices (ST17H66), finding weaknesses in pairing and command handling.", tags: ["BLE", "Security"] },
-    { title: "PraniSheba Bolus", icon: "sensor", description: "Firmware for an in-cattle biosensor whose data feeds an ML model that predicts heat cycles and detects disease.", tags: ["Biosensor", "ML data"] },
+    { title: "PraniSheba Bolus", icon: "sensor", description: "Firmware for an in-cattle biosensor whose data feeds an ML model that predicts heat cycles and detects disease.", tags: ["Biosensor", "ML data"],
+      image: "/pranisheba-bolus-device.jpg",
+      gallery: [{ src: "/pranisheba-bolus-farm.jpg", caption: "On the farm with the cattle the bolus monitors" }] },
     { title: "TRIAC Motor Control + KSZ8863", icon: "firmware", description: "Zero-cross detection and phase-angle firing for AC motors, plus a driver for a 3-port managed Ethernet switch.", tags: ["TRIAC", "Ethernet driver"] },
     { title: "Medical ECG SoC Evaluation", icon: "ai", description: "R&D evaluating i.MX93, RK3568 and i.MX8M Plus for a medical-grade ECG device with on-device AI.", tags: ["i.MX93", "RK3568"] },
   ],
@@ -233,7 +243,7 @@ export const portfolio = {
   ],
 
   achievements: [
-    { icon: "trophy", title: "BASIS National ICT Award 2022", subtitle: "Winner — Industrial-Agriculture (praniSheba Prohori)" },
+    { icon: "trophy", title: "BASIS National ICT Award 2022", subtitle: "Winner — Industrial-Agriculture (praniSheba Prohori)", image: "/basis-award-2022.jpg" },
     { icon: "award", title: "Best of MWC 2025 — Gadgety Awards", subtitle: "Keocam, for which I wrote the ESP32-S3 firmware" },
     { icon: "medal", title: "Inter-University Project Competition 2018", subtitle: "Champion" },
     { icon: "publication", title: "IEEE Publication", subtitle: "ICECE 2020 — GMSK vs Chirp-BOK modulation" },
