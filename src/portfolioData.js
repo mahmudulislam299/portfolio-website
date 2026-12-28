@@ -248,7 +248,7 @@ export const portfolio = {
       gallery: [{ src: "/award-2018-project-competition-certificate.jpg", caption: "Certificate: Team Artifex (BUET), \"Anti Abduction Device\", EEE Day Inter-University Project Presentation 2018" }] },
     { icon: "publication", title: "IEEE Publication", subtitle: "ICECE 2020 — GMSK vs Chirp-BOK modulation" },
     { icon: "medal", title: "Fury Race — Mechanical Festival 2016", subtitle: "Second Runners-up" },
-    { icon: "medal", title: "Model Ship & Propulsion Competition", subtitle: "Second Runners-up", link: { href: "https://www.youtube.com/watch?v=lywCML9V1zc", label: "watch video", video: true } },
+    { icon: "medal", title: "Model Ship & Propulsion Competition", subtitle: "Second Runners-up", image: "/award-model-ship.jpg", link: { href: "https://www.youtube.com/watch?v=lywCML9V1zc", label: "watch video", video: true } },
   ],
 
   publicationsSection: {
@@ -285,8 +285,8 @@ export const portfolio = {
   certifications: [
     { name: "Cisco Certified Network Associate (CCNA)", issuer: "Cisco", issued: "Jan 2021", expired: "Jan 2024", credentialId: "00GEQJSFPPEE1B3S", url: "https://www.credly.com/badges/f1ad9142-c5a8-41dc-ba3e-9bf0b026b68a", image: "/cert-ccna.png" },
     { name: "Microsoft Certified: Azure Fundamentals", issuer: "Microsoft", issued: "Oct 2020", credentialId: "990420079", url: "https://www.credly.com/badges/959e86d2-acba-4bfa-b494-a93b3c42339a", image: "/cert-azure-fundamentals.png" },
-    { name: "Introduction to 5G", issuer: "LinkedIn Learning", issued: "Sep 2020", url: "https://www.linkedin.com/learning/certificates/48a79cf250f07cc03b786732a4e6f49dbfcd7ee38cf5e6a05682acb0883429ef" },
-    { name: "IoT Foundations: Low-Power Wireless Networking", issuer: "LinkedIn Learning", issued: "Apr 2020", url: "https://www.linkedin.com/learning/certificates/e8af7f7d97da5ecf73e03352e16a81b4a1cf5b5eabc9befd7d8d29fac961d0bd" },
+    { name: "Introduction to 5G", issuer: "LinkedIn Learning", issued: "Sep 2020", url: "https://www.linkedin.com/learning/certificates/48a79cf250f07cc03b786732a4e6f49dbfcd7ee38cf5e6a05682acb0883429ef", image: "/cert-intro-5g.png" },
+    { name: "IoT Foundations: Low-Power Wireless Networking", issuer: "LinkedIn Learning", issued: "Apr 2020", url: "https://www.linkedin.com/learning/certificates/e8af7f7d97da5ecf73e03352e16a81b4a1cf5b5eabc9befd7d8d29fac961d0bd", image: "/cert-iot-foundations.png" },
   ],
 
   contact: {

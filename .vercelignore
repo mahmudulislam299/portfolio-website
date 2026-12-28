@@ -4,3 +4,4 @@ Profile.pdf
 !public/*.pdf
 .env*
 public/google-services.json
+assets-originals/

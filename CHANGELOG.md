@@ -2,6 +2,14 @@
 
 Development log for the portfolio. Newest entries first.
 
+## 2026-12-29 — Remaining certificate scans and model ship photo; deploy
+
+- `public/cert-intro-5g.png`, `public/cert-iot-foundations.png`: the owner's LinkedIn Learning certificates both read "Mahmudul Islam (Robince)". As the owner chose, "(Robince)" was removed and the "Course completed by Mahmudul Islam" line re-centred, done with a canvas script in headless Chrome since Pillow isn't installed. The verify links still point to the real LinkedIn certificates.
+- `public/award-model-ship.jpg`: the owner's model ship image, resized from 2720px / 3.0 MB to 1600px / 0.34 MB.
+- `portfolioData.js`: the 5G and IoT Foundations certifications and the Model Ship achievement use these images.
+- `assets-originals/` (new, ignored by both `.gitignore` and `.vercelignore`): holds the owner's unedited originals, so they stay out of `public/` and are never published.
+- Checked with headless Chrome at 390px and 1440px. Nothing overflows sideways, and "Robince" is not in `src/` or `index.html`. Deployed to production.
+
 ## 2026-12-29 — Award links: Gadgety Awards and model ship video
 
 - `portfolioData.js`: the Best of MWC 2025 award links to https://www.gadgetyawards.com/best-of-mwc-2025/. It appears on the Awards card (`link`) and on Keocam's award badge (`awardUrl`). Model Ship & Propulsion Competition links to its YouTube video (https://www.youtube.com/watch?v=lywCML9V1zc).
