@@ -2,6 +2,16 @@
 
 Development log for the portfolio. Newest entries first.
 
+## 2026-12-28 — YouTube channel, stats on the oscilloscope, credential links
+
+- `portfolioData.js`, `icons.jsx`, `Hero.jsx`, `Contact.jsx`, `index.html`: added the YouTube channel (https://www.youtube.com/@mahmudulislam299). It appears as a new `YoutubeIcon` in the hero links, as a contact channel, in the footer and in the JSON-LD `sameAs` list.
+- `Hardware.jsx`, `Hero.jsx`, `index.css`: owner request to show the stats in the oscilloscope design. The separate stats grid is gone. The oscilloscope is now a full instrument panel: a CH1 header with RUN light, a 10×8 graticule screen (new `.scope-graticule`) with a dashed centre cross, the CH1 ground and trigger markers, and the scrolling UART trace. The stats are on-screen measurement readouts M1–M4, shown four across on tablets and 2×2 on phones and desktop so the labels don't truncate.
+- `Sections.jsx`: certifications can now take optional `issued`, `credentialId` and `url` fields. A certification with a `url` becomes a link with a "credential ↗" tag.
+- `CLAUDE.md`, `AGENTS.md`: updated the Hero/Hardware notes.
+- Checked with headless Chrome at 390, 820 and 1440px in both themes. Nothing overflows sideways.
+
+Owner action: LinkedIn's certifications page needs a login and blocks automated reads. Paste the certification names, issuers, dates, credential IDs and credential URLs, and they'll be added to `certifications`.
+
 ## 2026-12-28 — Publications section
 
 - `portfolioData.js`: new `publicationsSection`, `publications` and `researchProfiles` data. The IEEE paper "Performance Analysis of GMSK and Chirp-Binary Orthogonal Keying in AWGN and Multipath Fading Channels" (ICECE 2020, on IEEE Xplore since Apr 5, 2021) has its abstract, keywords, a key finding drawn from the abstract, and its Xplore link. Researcher IDs are ORCID, Google Scholar and Web of Science. "Publications" is added to `navigation`, and the Achievements entry now names the paper's topic.

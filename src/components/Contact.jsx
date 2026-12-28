@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { AnimatePresence, motion } from "motion/react";
 import { ArrowUpRight, CircleAlert, CircleCheck, LoaderCircle, Mail, Phone, Send } from "lucide-react";
-import { GithubIcon, LinkedinIcon } from "./icons";
+import { GithubIcon, LinkedinIcon, YoutubeIcon } from "./icons";
 import { Reveal, Section, SectionHeading, TerminalWindow } from "./ui";
 
 const EMPTY_FORM = { name: "", email: "", subject: "", message: "" };
@@ -27,6 +27,7 @@ export function Contact({ contact, socialLinks, user }) {
     { ...email, Icon: Mail },
     { ...socialLinks.find(link => link.label === "LinkedIn"), Icon: LinkedinIcon },
     { ...socialLinks.find(link => link.label === "GitHub"), Icon: GithubIcon },
+    { ...socialLinks.find(link => link.label === "YouTube"), Icon: YoutubeIcon },
     { ...contact.phone, Icon: Phone },
   ];
 

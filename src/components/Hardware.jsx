@@ -85,23 +85,61 @@ function uartPath(text, bit = 12, high = 14, low = 50) {
   return { d, width: x };
 }
 
-export function Oscilloscope({ text }) {
+// A bench oscilloscope: the UART trace of `text` scrolls across a graticule
+// screen, and `measurements` ({ label, value }) show as on-screen readouts M1..Mn.
+export function Oscilloscope({ text, measurements = [] }) {
   const { d, width } = useMemo(() => uartPath(text), [text]);
   // Enough copies to cover wide screens; the animation shifts by exactly one frame.
   const frames = Array.from({ length: Math.ceil(2400 / width) + 1 }, (_, i) => i * width);
 
   return (
-    <div className="relative overflow-hidden border-t border-line bg-surface/60">
-      <div className="flex items-center justify-between gap-4 border-b border-line px-4 py-2 font-mono text-[11px] text-subtle">
-        <span><span className="text-accent">CH1</span> UART_TX · 115200 8N1 · "{text}"</span>
-        <span className="hidden sm:inline">2V/div · 50µs/div · <span className="text-accent-2">TRIG ↑</span></span>
+    <div className="flex h-full min-w-0 flex-col overflow-hidden rounded-md border border-line bg-surface/70 font-mono backdrop-blur">
+      <div className="flex items-center justify-between gap-3 border-b border-line px-4 py-2.5 text-[11px] text-subtle">
+        <span className="flex min-w-0 items-center gap-2">
+          <span className="rounded-[3px] bg-accent px-1.5 py-px text-[10px] font-semibold text-on-accent">CH1</span>
+          <span className="truncate">UART_TX · 115200 8N1 · "{text}"</span>
+        </span>
+        <span className="flex shrink-0 items-center gap-1.5 text-accent">
+          <span className="size-1.5 animate-pulse rounded-full bg-accent shadow-[0_0_8px_var(--color-accent)]" />
+          RUN
+        </span>
       </div>
-      <div className="scope-grid relative h-16">
-        <svg aria-hidden="true" className="absolute top-0 left-0 h-16 animate-scope" width={width * frames.length} height="64" viewBox={`0 0 ${width * frames.length} 64`} style={{ "--frame": `${width}px` }}>
-          {frames.map(offset => (
-            <path key={offset} d={d} transform={`translate(${offset} 0)`} fill="none" stroke="var(--color-accent)" strokeWidth="2" className="drop-shadow-[0_0_4px_var(--color-accent)]" />
-          ))}
-        </svg>
+
+      <div className="relative flex flex-1 flex-col bg-bg/60">
+        {/* Graticule: 10 x 8 divisions with a dashed centre cross. */}
+        <div aria-hidden="true" className="scope-graticule absolute inset-0" />
+        <div aria-hidden="true" className="absolute inset-x-0 top-1/2 border-t border-dashed border-accent/20" />
+        <div aria-hidden="true" className="absolute inset-y-0 left-1/2 border-l border-dashed border-accent/20" />
+
+        <div className="relative flex min-h-[96px] flex-1 items-center sm:min-h-[120px] lg:min-h-[88px]">
+          <span aria-hidden="true" className="absolute left-0 z-10 bg-accent px-1 text-[9px] leading-4 font-bold text-on-accent">1▸</span>
+          <span aria-hidden="true" className="absolute right-0 z-10 bg-accent-2 px-1 text-[9px] leading-4 font-bold text-bg">◂T</span>
+          <div className="relative h-16 w-full overflow-hidden">
+            <svg aria-hidden="true" className="absolute top-0 left-0 h-16 animate-scope" width={width * frames.length} height="64" viewBox={`0 0 ${width * frames.length} 64`} style={{ "--frame": `${width}px` }}>
+              {frames.map(offset => (
+                <path key={offset} d={d} transform={`translate(${offset} 0)`} fill="none" stroke="var(--color-accent)" strokeWidth="2" className="drop-shadow-[0_0_4px_var(--color-accent)]" />
+              ))}
+            </svg>
+          </div>
+        </div>
+
+        {measurements.length > 0 && (
+          <dl className="relative grid grid-cols-2 gap-px border-t border-line bg-line sm:grid-cols-4 lg:grid-cols-2">
+            {measurements.map((m, i) => (
+              <div key={m.label} className="flex min-w-0 flex-col-reverse gap-0.5 bg-surface/95 px-3 py-2.5">
+                <dt className="truncate text-[10px] text-subtle">
+                  <span className="text-accent-2">M{i + 1}</span> {m.label}
+                </dt>
+                <dd className="glow text-2xl font-semibold text-accent">{m.value}</dd>
+              </div>
+            ))}
+          </dl>
+        )}
+      </div>
+
+      <div className="flex items-center justify-between gap-3 border-t border-line px-4 py-2 text-[11px] text-subtle">
+        <span>2V/div · 50µs/div</span>
+        <span>TRIG <span className="text-accent-2">↑ 1.6V</span></span>
       </div>
     </div>
   );

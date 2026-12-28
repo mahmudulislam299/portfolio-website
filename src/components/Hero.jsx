@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import { AnimatePresence, motion } from "motion/react";
 import { ArrowRight, Download, MapPin } from "lucide-react";
-import { GithubIcon, LinkedinIcon } from "./icons";
+import { GithubIcon, LinkedinIcon, YoutubeIcon } from "./icons";
 import { BootTerminal, Oscilloscope, PcbTraces } from "./Hardware";
 
 const EASE = [0.16, 1, 0.3, 1];
@@ -55,6 +55,7 @@ function CameraFeed({ src, alt }) {
 export default function Hero({ person, hero, socialLinks, user, current }) {
   const linkedin = socialLinks.find(link => link.label === "LinkedIn");
   const github = socialLinks.find(link => link.label === "GitHub");
+  const youtube = socialLinks.find(link => link.label === "YouTube");
 
   return (
     <section id="top" className="relative isolate overflow-hidden pt-28 pb-16 sm:pt-36 sm:pb-20">
@@ -112,7 +113,7 @@ export default function Hero({ person, hero, socialLinks, user, current }) {
               </a>
             )}
             <div className="flex items-center gap-1">
-              {[{ link: linkedin, Icon: LinkedinIcon }, { link: github, Icon: GithubIcon }].map(({ link, Icon }) => (
+              {[{ link: linkedin, Icon: LinkedinIcon }, { link: github, Icon: GithubIcon }, { link: youtube, Icon: YoutubeIcon }].map(({ link, Icon }) => (
                 <a key={link.label} href={link.href} target="_blank" rel="noreferrer" aria-label={link.label} className="grid size-11 place-items-center rounded-[4px] text-muted transition-colors hover:bg-surface-2 hover:text-accent">
                   <Icon size={19} />
                 </a>
@@ -143,17 +144,7 @@ export default function Hero({ person, hero, socialLinks, user, current }) {
           command={hero.bootCommand}
           output={`${person.fullName.toLowerCase()} — ${person.headline.toLowerCase()}`}
         />
-        <div className="flex flex-col overflow-hidden rounded-md border border-line bg-surface/70 backdrop-blur">
-          <dl className="grid flex-1 grid-cols-2 gap-px bg-line">
-            {hero.stats.map(stat => (
-              <div key={stat.label} className="flex flex-col-reverse justify-end gap-1 bg-surface p-5">
-                <dt className="font-mono text-xs text-subtle">{stat.label}</dt>
-                <dd className="glow font-mono text-3xl font-semibold text-accent sm:text-4xl">{stat.value}</dd>
-              </div>
-            ))}
-          </dl>
-          <Oscilloscope text={hero.scopeText} />
-        </div>
+        <Oscilloscope text={hero.scopeText} measurements={hero.stats} />
       </motion.div>
     </section>
   );

@@ -129,6 +129,14 @@
       linear-gradient(90deg, var(--color-line) 1px, transparent 1px);
     background-size: 40px 20px;
   }
+  /* Oscilloscope screen: 10 horizontal x 8 vertical divisions. */
+  .scope-graticule {
+    background-image:
+      linear-gradient(var(--color-line) 1px, transparent 1px),
+      linear-gradient(90deg, var(--color-line) 1px, transparent 1px);
+    background-size: 10% 12.5%;
+    background-position: -1px -1px;
+  }
   .scanlines {
     background: repeating-linear-gradient(to bottom, rgb(0 0 0 / 0.16) 0 1px, transparent 1px 3px);
   }

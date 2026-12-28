@@ -370,15 +370,30 @@ export function Achievements({ achievements, certifications }) {
       <Reveal className="mt-10">
         <p className="mb-4 font-mono text-xs tracking-widest text-subtle uppercase">// certifications</p>
         <div className="flex flex-wrap gap-3">
-          {certifications.map(c => (
-            <div key={c.name} className="inline-flex items-center gap-3 rounded-md border border-line bg-surface py-2.5 pr-4 pl-3">
-              <BadgeCheck size={20} className="text-accent-2" />
-              <div>
-                <p className="text-sm font-medium">{c.name}</p>
-                {c.issuer && <p className="font-mono text-xs text-subtle">{c.issuer}</p>}
-              </div>
-            </div>
-          ))}
+          {certifications.map(c => {
+            // Optional fields: issuer, issued ("Mon YYYY"), credentialId, url (credential link).
+            const meta = [c.issuer, c.issued && `issued ${c.issued}`, c.credentialId && `id ${c.credentialId}`].filter(Boolean).join(" · ");
+            const body = (
+              <>
+                <BadgeCheck size={20} className="shrink-0 text-accent-2" />
+                <div className="min-w-0">
+                  <p className="text-sm font-medium">{c.name}</p>
+                  {meta && <p className="font-mono text-xs break-words text-subtle">{meta}</p>}
+                </div>
+                {c.url && (
+                  <span className="ml-1 inline-flex shrink-0 items-center gap-1 font-mono text-[11px] text-accent">
+                    credential <ArrowUpRight size={13} />
+                  </span>
+                )}
+              </>
+            );
+            const cls = "inline-flex max-w-full min-w-0 items-center gap-3 rounded-md border border-line bg-surface py-2.5 pr-4 pl-3";
+            return c.url ? (
+              <a key={c.name} href={c.url} target="_blank" rel="noreferrer" className={`${cls} transition-colors hover:border-accent/60`}>{body}</a>
+            ) : (
+              <div key={c.name} className={cls}>{body}</div>
+            );
+          })}
         </div>
       </Reveal>
     </Section>

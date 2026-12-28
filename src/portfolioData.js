@@ -29,6 +29,7 @@ export const portfolio = {
   socialLinks: [
     { label: "LinkedIn", value: "/in/mahmudulislam299", href: "https://www.linkedin.com/in/mahmudulislam299/" },
     { label: "GitHub", value: "/mahmudulislam299", href: "https://github.com/mahmudulislam299" },
+    { label: "YouTube", value: "@mahmudulislam299", href: "https://www.youtube.com/@mahmudulislam299" },
     { label: "Email", value: "mahmudulislam299@gmail.com", href: "mailto:mahmudulislam299@gmail.com" },
   ],
 

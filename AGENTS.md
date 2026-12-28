@@ -32,8 +32,8 @@ There are no tests or linter. Run `npm run build` to verify changes.
 - `src/portfolioData.js`: **all site content** (text, projects, jobs, links). Content changes go here, not in components.
 - `src/App.jsx`: composes the sections and passes data down.
 - `src/components/Navbar.jsx`: floating nav, active-section tracking, theme toggle, mobile menu.
-- `src/components/Hero.jsx`: hero, rotating role, camera-feed photo, and a panel row with the boot terminal beside the stats and oscilloscope.
-- `src/components/Hardware.jsx`: PCB trace background, UART oscilloscope, boot terminal.
+- `src/components/Hero.jsx`: hero, rotating role, camera-feed photo, and a panel row with the boot terminal beside the oscilloscope. `hero.stats` render as the scope's on-screen measurement readouts (M1..Mn).
+- `src/components/Hardware.jsx`: PCB trace background, UART oscilloscope (graticule screen, `measurements` readouts), boot terminal.
 - `src/components/Sections.jsx`: About (with the `lsmod` tech list), Skills, Projects (with lightbox, schematic banners for image-less projects and an "also built" grid), Experience (`git log` style, with optional role `summary` and labelled `groups`), Achievements, Publications (papers from `publications`, with a collapsible abstract, plus `researchProfiles` IDs).
 - `src/components/Contact.jsx`: contact form and footer.
 - `src/components/ui.jsx`: shared `Reveal`, `ChipCard`, `TerminalWindow`, `SectionHeading`, `Section`.
