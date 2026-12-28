@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { AnimatePresence, motion } from "motion/react";
-import { BadgeCheck, Maximize2, X } from "lucide-react";
+import { ArrowUpRight, BadgeCheck, ChevronDown, Maximize2, X } from "lucide-react";
 import { DataIcon } from "./icons";
 import { ChipCard, Reveal, Section, SectionHeading, TerminalWindow } from "./ui";
 
@@ -381,6 +381,112 @@ export function Achievements({ achievements, certifications }) {
           ))}
         </div>
       </Reveal>
+    </Section>
+  );
+}
+
+function PublicationCard({ paper, number }) {
+  const [open, setOpen] = useState(false);
+  return (
+    <ChipCard className="p-6 sm:p-8">
+      <p className="flex flex-wrap items-center gap-x-3 gap-y-1 font-mono text-xs text-subtle">
+        <span className="text-accent">[{number}]</span>
+        <span className="rounded-[4px] border border-accent/40 px-1.5 py-0.5 text-[11px] tracking-wider text-accent uppercase">{paper.publisher}</span>
+        <span>{paper.type}</span>
+        <span>·</span>
+        <span className="text-accent-2">{paper.venue}</span>
+        <span>·</span>
+        <span>{paper.date}</span>
+      </p>
+      <h3 className="mt-4 text-xl leading-snug font-semibold text-balance sm:text-2xl">{paper.title}</h3>
+
+      {paper.keyFinding && (
+        <p className="mt-5 border-l-2 border-accent pl-4 text-[15px] text-fg">
+          <span className="mb-1 block font-mono text-[11px] tracking-widest text-accent uppercase">// key finding</span>
+          {paper.keyFinding}
+        </p>
+      )}
+
+      {paper.abstract && (
+        <div className="mt-5">
+          <button
+            type="button"
+            onClick={() => setOpen(o => !o)}
+            aria-expanded={open}
+            className="inline-flex items-center gap-1.5 font-mono text-xs text-muted transition-colors hover:text-accent"
+          >
+            <ChevronDown size={14} className={`transition-transform ${open ? "rotate-180" : ""}`} />
+            {open ? "hide abstract" : "cat abstract.txt"}
+          </button>
+          <AnimatePresence initial={false}>
+            {open && (
+              <motion.p
+                initial={{ height: 0, opacity: 0 }}
+                animate={{ height: "auto", opacity: 1 }}
+                exit={{ height: 0, opacity: 0 }}
+                className="overflow-hidden text-sm leading-relaxed text-muted"
+              >
+                <span className="block pt-3">{paper.abstract}</span>
+              </motion.p>
+            )}
+          </AnimatePresence>
+        </div>
+      )}
+
+      <div className="mt-6 flex flex-wrap items-center justify-between gap-4">
+        <div className="flex flex-wrap gap-2">
+          {paper.keywords?.map(k => (
+            <span key={k} className="rounded-[4px] border border-line bg-surface-2 px-2 py-1 font-mono text-[11px] text-muted">{k}</span>
+          ))}
+        </div>
+        {paper.url && (
+          <a
+            href={paper.url}
+            target="_blank"
+            rel="noreferrer"
+            className="inline-flex items-center gap-1.5 rounded-md border border-accent/50 px-3.5 py-2 font-mono text-xs text-accent transition-colors hover:bg-accent hover:text-on-accent"
+          >
+            read on IEEE Xplore <ArrowUpRight size={14} />
+          </a>
+        )}
+      </div>
+    </ChipCard>
+  );
+}
+
+export function Publications({ section, publications, profiles }) {
+  return (
+    <Section id="Publications">
+      <SectionHeading index={6} label={section.label} title={section.title} highlight={section.highlightedTitle} description={section.description} />
+      <div className="grid grid-cols-1 gap-5">
+        {publications.map((paper, i) => (
+          <Reveal key={paper.title} delay={0.05 * i}>
+            <PublicationCard paper={paper} number={i + 1} />
+          </Reveal>
+        ))}
+      </div>
+      {profiles?.length > 0 && (
+        <Reveal className="mt-10">
+          <p className="mb-4 font-mono text-xs tracking-widest text-subtle uppercase">// researcher ids</p>
+          <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
+            {profiles.map(r => (
+              <a
+                key={r.name}
+                href={r.href}
+                target="_blank"
+                rel="noreferrer"
+                className="group flex min-w-0 items-center justify-between gap-3 rounded-md border border-line bg-surface px-4 py-3 transition-colors hover:border-accent/60"
+              >
+                <span className="min-w-0">
+                  <span className="block text-sm font-medium">{r.name}</span>
+                  <span className="block truncate font-mono text-xs text-subtle">{r.id}</span>
+                </span>
+                <ArrowUpRight size={16} className="shrink-0 text-subtle transition-colors group-hover:text-accent" />
+              </a>
+            ))}
+          </div>
+        </Reveal>
+      )}
     </Section>
   );
 }

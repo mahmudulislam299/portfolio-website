@@ -61,7 +61,7 @@ export default function Navbar({ person, navigation }) {
           <span className="ml-1 inline-block h-4 w-2 animate-blink bg-accent" />
         </a>
 
-        <ul className="hidden items-center gap-0.5 md:flex">
+        <ul className="hidden items-center gap-0.5 lg:flex">
           {navigation.map(id => (
             <li key={id} className="relative">
               <a href={`#${id}`} className={`block px-3 py-2 font-mono text-[13px] transition-colors ${active === id ? "text-accent" : "text-muted hover:text-fg"}`}>
@@ -86,10 +86,10 @@ export default function Navbar({ person, navigation }) {
               </motion.span>
             </AnimatePresence>
           </button>
-          <a href="#Contact" className="hidden rounded-[4px] border border-accent/60 px-3.5 py-1.5 font-mono text-[13px] text-accent transition-colors hover:bg-accent hover:text-on-accent sm:block">
+          <a href="#Contact" className="hidden rounded-[4px] border border-accent/60 px-3.5 py-1.5 font-mono text-[13px] text-accent transition-colors hover:bg-accent hover:text-on-accent xl:block">
             ./contact
           </a>
-          <button onClick={() => setOpen(!open)} aria-label="Toggle menu" aria-expanded={open} className="grid size-9 place-items-center rounded-[4px] text-muted hover:bg-surface-2 hover:text-fg md:hidden">
+          <button onClick={() => setOpen(!open)} aria-label="Toggle menu" aria-expanded={open} className="grid size-9 place-items-center rounded-[4px] text-muted hover:bg-surface-2 hover:text-fg lg:hidden">
             {open ? <X size={18} /> : <Menu size={18} />}
           </button>
         </div>
@@ -102,7 +102,7 @@ export default function Navbar({ person, navigation }) {
             initial={{ height: 0, opacity: 0 }}
             animate={{ height: "auto", opacity: 1 }}
             exit={{ height: 0, opacity: 0 }}
-            className="overflow-hidden border-t border-line px-5 md:hidden"
+            className="overflow-hidden border-t border-line px-5 lg:hidden"
           >
             {navigation.map(id => (
               <li key={id}>

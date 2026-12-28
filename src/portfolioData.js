@@ -24,7 +24,7 @@ export const portfolio = {
       "I build embedded systems from the silicon up — bootloader, kernel, drivers, firmware and the application that ships to customers. For nearly 6 years I've taken products from schematic to production for companies in Bangladesh, the US, Finland and Hong Kong.",
   },
 
-  navigation: ["About", "Skills", "Projects", "Experience", "Achievements", "Contact"],
+  navigation: ["About", "Skills", "Projects", "Experience", "Achievements", "Publications", "Contact"],
 
   socialLinks: [
     { label: "LinkedIn", value: "/in/mahmudulislam299", href: "https://www.linkedin.com/in/mahmudulislam299/" },
@@ -232,9 +232,38 @@ export const portfolio = {
     { icon: "trophy", title: "BASIS National ICT Award 2022", subtitle: "Winner — Industrial-Agriculture (praniSheba Prohori)" },
     { icon: "award", title: "Best of MWC 2025 — Gadgety Awards", subtitle: "Keocam, for which I wrote the ESP32-S3 firmware" },
     { icon: "medal", title: "Inter-University Project Competition 2018", subtitle: "Champion" },
-    { icon: "publication", title: "IEEE Publication", subtitle: "ICECE 2020" },
+    { icon: "publication", title: "IEEE Publication", subtitle: "ICECE 2020 — GMSK vs Chirp-BOK modulation" },
     { icon: "medal", title: "Fury Race — Mechanical Festival 2016", subtitle: "Second Runners-up" },
     { icon: "medal", title: "Model Ship & Propulsion Competition", subtitle: "Second Runners-up" },
+  ],
+
+  publicationsSection: {
+    label: "Research",
+    title: "Published",
+    highlightedTitle: "research.",
+    description: "cat ~/research/papers.bib",
+  },
+
+  // Peer-reviewed papers. `keyFinding` is a one-line takeaway drawn from the abstract.
+  publications: [
+    {
+      title: "Performance Analysis of GMSK and Chirp-Binary Orthogonal Keying in AWGN and Multipath Fading Channels",
+      type: "Conference paper",
+      publisher: "IEEE",
+      venue: "ICECE 2020",
+      date: "Apr 5, 2021",
+      url: "https://ieeexplore.ieee.org/document/9393133",
+      keyFinding: "C-BOK outperforms GMSK in both AWGN and multipath fading channels, which makes it a good candidate for wireless links in multipath environments.",
+      abstract: "Gaussian Minimum Shift Keying (GMSK) is a special form of minimum shift keying, which is one of the most prominent modulation techniques, and has long been used in all the standards of Global System for Mobile Communication (GSM) in the world, since its inception. Later, it has been identified that Chirp signals offer inherent protection against fading in multipath channels. In this work, an investigation has been carried out into the performance of Chirp-Binary Orthogonal Keying (C-BOK) scheme in AWGN and multipath fading channels. Its performance has also been compared with the GMSK scheme under the same channel conditions. It has been found that C-BOK scheme offers better performance in both the AWGN and Multipath fading channels compared to the GMSK scheme. Therefore C-BOK may be a good candidate to be used as a modulation technique for wireless and other communication systems with multipath channel environment.",
+      keywords: ["GMSK", "Chirp-BOK", "AWGN", "Multipath fading", "Digital modulation", "Wireless communication"],
+    },
+  ],
+
+  // Researcher identity profiles, shown under the publications.
+  researchProfiles: [
+    { name: "ORCID", id: "0009-0003-6088-5509", href: "https://orcid.org/0009-0003-6088-5509" },
+    { name: "Google Scholar", id: "lp1eZkgAAAAJ", href: "https://scholar.google.com/citations?user=lp1eZkgAAAAJ" },
+    { name: "Web of Science", id: "RWE-7784-2026", href: "https://www.webofscience.com/wos/author/record/RWE-7784-2026" },
   ],
 
   certifications: [

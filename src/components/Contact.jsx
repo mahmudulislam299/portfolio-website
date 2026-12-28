@@ -62,7 +62,7 @@ export function Contact({ contact, socialLinks, user }) {
 
   return (
     <Section id="Contact">
-      <SectionHeading index={6} label="Contact" title="Let's build" highlight="something great." description={contact.description} />
+      <SectionHeading index={7} label="Contact" title="Let's build" highlight="something great." description={contact.description} />
       <div className="grid gap-10 lg:grid-cols-[1fr_1.15fr] lg:gap-14">
         <div className="space-y-3">
           {channels.map(({ label, value, href, Icon }, i) => (

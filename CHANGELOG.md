@@ -2,6 +2,17 @@
 
 Development log for the portfolio. Newest entries first.
 
+## 2026-12-28 — Publications section
+
+- `portfolioData.js`: new `publicationsSection`, `publications` and `researchProfiles` data. The IEEE paper "Performance Analysis of GMSK and Chirp-Binary Orthogonal Keying in AWGN and Multipath Fading Channels" (ICECE 2020, on IEEE Xplore since Apr 5, 2021) has its abstract, keywords, a key finding drawn from the abstract, and its Xplore link. Researcher IDs are ORCID, Google Scholar and Web of Science. "Publications" is added to `navigation`, and the Achievements entry now names the paper's topic.
+- `Sections.jsx`: new `Publications` section (0x06), with a datasheet-style paper card, a collapsible `cat abstract.txt`, keyword chips, a "read on IEEE Xplore" link and a row of researcher-ID cards. Contact moves to 0x07 (`Contact.jsx`), and `App.jsx` wires the section in.
+- `Navbar.jsx`: seven links no longer fit at tablet width. The inline links now show from `lg` (the menu button is used below that), and the extra "./contact" button shows from `xl`.
+- `index.html`: JSON-LD `sameAs` now includes the ORCID, Scholar and Web of Science profiles.
+- `CLAUDE.md`, `AGENTS.md`: documented the Publications section.
+- Checked with headless Chrome at 390, 820, 1024, 1280 and 1440px in both themes. Nothing overflows sideways.
+
+Owner action: IEEE Xplore and LinkedIn block automated reads, so co-authors and page numbers were not added. Send them if you want them shown. ResearchGate is not linked because no profile URL was given.
+
 ## 2026-12-28 — Richer profile info and link previews
 
 - `Sections.jsx`: each Experience role now shows how long it lasted next to its dates (for example "Jul 2024 – Present · 2 yrs 6 mos"). Companies with several roles (praniSheba) also show the total time. The figure is computed from the period strings, "Present" counts as the current month, and all 9 values were checked against Profile.pdf.
