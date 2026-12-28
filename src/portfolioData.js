@@ -243,7 +243,8 @@ export const portfolio = {
   achievements: [
     { icon: "trophy", title: "BASIS National ICT Award 2022", subtitle: "Winner — Industrial-Agriculture (praniSheba Prohori)", image: "/basis-award-2022.jpg" },
     { icon: "award", title: "Best of MWC 2025 — Gadgety Awards", subtitle: "Keocam, for which I wrote the ESP32-S3 firmware" },
-    { icon: "medal", title: "Inter-University Project Competition 2018", subtitle: "Champion" },
+    { icon: "medal", title: "Inter-University Project Competition 2018", subtitle: "Champion", image: "/award-2018-project-competition.jpg",
+      gallery: [{ src: "/award-2018-project-competition-certificate.jpg", caption: "Certificate: Team Artifex (BUET), \"Anti Abduction Device\", EEE Day Inter-University Project Presentation 2018" }] },
     { icon: "publication", title: "IEEE Publication", subtitle: "ICECE 2020 — GMSK vs Chirp-BOK modulation" },
     { icon: "medal", title: "Fury Race — Mechanical Festival 2016", subtitle: "Second Runners-up" },
     { icon: "medal", title: "Model Ship & Propulsion Competition", subtitle: "Second Runners-up" },
@@ -278,11 +279,13 @@ export const portfolio = {
     { name: "Web of Science", id: "RWE-7784-2026", href: "https://www.webofscience.com/wos/author/record/RWE-7784-2026" },
   ],
 
+  // Newest first. Optional: issued/expired ("Mon YYYY"), credentialId,
+  // url (verification link) and image (certificate scan, opens in the lightbox).
   certifications: [
-    { name: "Microsoft Certified: Azure Fundamentals", issuer: "Microsoft" },
-    { name: "Advanced Cisco Routing: RIPv2, EIGRP, and OSPF" },
-    { name: "IoT Foundations: Low-Power Wireless Networking" },
-    { name: "Introduction to 5G" },
+    { name: "Cisco Certified Network Associate (CCNA)", issuer: "Cisco", issued: "Jan 2021", expired: "Jan 2024", credentialId: "00GEQJSFPPEE1B3S", url: "https://www.credly.com/badges/f1ad9142-c5a8-41dc-ba3e-9bf0b026b68a", image: "/cert-ccna.png" },
+    { name: "Microsoft Certified: Azure Fundamentals", issuer: "Microsoft", issued: "Oct 2020", credentialId: "990420079", url: "https://www.credly.com/badges/959e86d2-acba-4bfa-b494-a93b3c42339a", image: "/cert-azure-fundamentals.png" },
+    { name: "Introduction to 5G", issuer: "LinkedIn Learning", issued: "Sep 2020", url: "https://www.linkedin.com/learning/certificates/48a79cf250f07cc03b786732a4e6f49dbfcd7ee38cf5e6a05682acb0883429ef" },
+    { name: "IoT Foundations: Low-Power Wireless Networking", issuer: "LinkedIn Learning", issued: "Apr 2020", url: "https://www.linkedin.com/learning/certificates/e8af7f7d97da5ecf73e03352e16a81b4a1cf5b5eabc9befd7d8d29fac961d0bd" },
   ],
 
   contact: {

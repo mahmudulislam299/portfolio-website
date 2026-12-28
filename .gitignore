@@ -4,3 +4,6 @@ dist/
 build/
 .vercel
 .env*
+
+# Firebase/Android config: not part of the site, never publish it.
+public/google-services.json

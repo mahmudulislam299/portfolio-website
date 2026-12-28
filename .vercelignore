@@ -3,3 +3,4 @@ Profile.pdf
 *.pdf
 !public/*.pdf
 .env*
+public/google-services.json

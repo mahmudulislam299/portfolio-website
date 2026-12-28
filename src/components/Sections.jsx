@@ -503,11 +503,14 @@ export function Achievements({ achievements, certifications }) {
             <ChipCard className="p-5" innerClassName="flex items-center gap-4">
               {a.image ? (
                 <button
-                  onClick={() => open([{ src: a.image, caption: a.title }])}
+                  onClick={() => open(photosOf(a))}
                   aria-label={`View photo: ${a.title}`}
                   className="relative size-16 shrink-0 cursor-zoom-in overflow-hidden rounded-[4px] border border-accent/50 shadow-[0_0_18px_-6px_var(--color-accent)] transition-transform hover:scale-105"
                 >
                   <img src={a.image} alt={a.title} loading="lazy" className="size-full object-cover" />
+                  {photosOf(a).length > 1 && (
+                    <span className="absolute right-0.5 bottom-0.5 rounded-[3px] bg-black/80 px-1 font-mono text-[9px] text-white">+{photosOf(a).length - 1}</span>
+                  )}
                 </button>
               ) : (
                 <span className="grid size-12 shrink-0 place-items-center rounded-[4px] border border-line bg-surface-2 text-accent">
@@ -525,31 +528,40 @@ export function Achievements({ achievements, certifications }) {
       </div>
       <Reveal className="mt-10">
         <p className="mb-4 font-mono text-xs tracking-widest text-subtle uppercase">// certifications</p>
-        <div className="flex flex-wrap gap-3">
-          {certifications.map(c => {
-            // Optional fields: issuer, issued ("Mon YYYY"), credentialId, url (credential link).
-            const meta = [c.issuer, c.issued && `issued ${c.issued}`, c.credentialId && `id ${c.credentialId}`].filter(Boolean).join(" · ");
-            const body = (
-              <>
-                <BadgeCheck size={20} className="shrink-0 text-accent-2" />
-                <div className="min-w-0">
-                  <p className="text-sm font-medium">{c.name}</p>
-                  {meta && <p className="font-mono text-xs break-words text-subtle">{meta}</p>}
+        <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+          {certifications.map(c => (
+            <div key={c.name} className="flex min-w-0 items-center gap-4 rounded-md border border-line bg-surface p-3 transition-colors hover:border-accent/40">
+              {c.image ? (
+                <button
+                  onClick={() => open([{ src: c.image, caption: c.name }])}
+                  aria-label={`View certificate: ${c.name}`}
+                  className="h-16 w-[86px] shrink-0 cursor-zoom-in overflow-hidden rounded-[4px] border border-line bg-white transition-transform hover:scale-105"
+                >
+                  <img src={c.image} alt="" loading="lazy" className="size-full object-cover" />
+                </button>
+              ) : (
+                <span className="grid h-16 w-[86px] shrink-0 place-items-center rounded-[4px] border border-line bg-surface-2 text-accent-2">
+                  <BadgeCheck size={24} />
+                </span>
+              )}
+              <div className="min-w-0 flex-1">
+                <p className="text-sm leading-snug font-medium">{c.name}</p>
+                <p className="mt-1 flex flex-wrap items-center gap-x-2 gap-y-0.5 font-mono text-[11px] text-subtle">
+                  {c.issuer && <span className="text-muted">{c.issuer}</span>}
+                  {c.issued && <span>· {c.expired ? `${c.issued} – ${c.expired}` : `issued ${c.issued}`}</span>}
+                  {c.expired && <span className="rounded-[3px] border border-line px-1 text-[10px] tracking-wider uppercase">expired</span>}
+                </p>
+                <div className="mt-1 flex min-w-0 items-center justify-between gap-3 font-mono text-[11px]">
+                  <span className="truncate text-subtle">{c.credentialId && <>id <span className="text-muted">{c.credentialId}</span></>}</span>
+                  {c.url && (
+                    <a href={c.url} target="_blank" rel="noreferrer" className="inline-flex shrink-0 items-center gap-1 text-accent hover:underline">
+                      verify <ArrowUpRight size={12} />
+                    </a>
+                  )}
                 </div>
-                {c.url && (
-                  <span className="ml-1 inline-flex shrink-0 items-center gap-1 font-mono text-[11px] text-accent">
-                    credential <ArrowUpRight size={13} />
-                  </span>
-                )}
-              </>
-            );
-            const cls = "inline-flex max-w-full min-w-0 items-center gap-3 rounded-md border border-line bg-surface py-2.5 pr-4 pl-3";
-            return c.url ? (
-              <a key={c.name} href={c.url} target="_blank" rel="noreferrer" className={`${cls} transition-colors hover:border-accent/60`}>{body}</a>
-            ) : (
-              <div key={c.name} className={cls}>{body}</div>
-            );
-          })}
+              </div>
+            </div>
+          ))}
         </div>
       </Reveal>
       <Lightbox gallery={gallery} onClose={close} onMove={move} />

@@ -2,6 +2,19 @@
 
 Development log for the portfolio. Newest entries first.
 
+## 2026-12-28 — Certifications with credentials; 2018 award photos
+
+- `portfolioData.js` (certifications, from the owner's LinkedIn details):
+  - Added **CCNA** (Cisco, Jan 2021 – Jan 2024, expired, credential 00GEQJSFPPEE1B3S, Credly link and certificate scan).
+  - Azure Fundamentals now has its issue date (Oct 2020), credential 990420079, Credly link and certificate scan.
+  - Introduction to 5G (Sep 2020) and IoT Foundations: Low-Power Wireless Networking (Apr 2020) now list LinkedIn Learning as issuer, with their certificate links. Tracking parameters were stripped from the links.
+  - **Removed** "Advanced Cisco Routing: RIPv2, EIGRP, and OSPF" at the owner's request.
+- `Sections.jsx`: certifications are now a 2-column grid of cards with a certificate thumbnail that opens the lightbox (or a badge icon), issuer, dates, an EXPIRED tag where relevant, the credential ID and a "verify ↗" link. Achievement cards now accept a `gallery` too, and a "+N" badge marks extra photos.
+- Achievements: the 2018 card gets the stage photo and the certificate. The certificate reads "Honorable Mention, Senior Category, EEE Day Inter-University Project Presentation 2018" (Team Artifex, "Anti Abduction Device"), while Profile.pdf says "Champion, Inter-University Project Competition 2018". The owner confirmed it is the same event and asked to keep the card as **Champion**.
+- `public/`: added `cert-ccna.png`, `cert-azure-fundamentals.png`, `award-2018-project-competition.jpg` and `award-2018-project-competition-certificate.jpg` (renamed from the owner's files).
+- `.gitignore`, `.vercelignore`: `public/google-services.json` (a Firebase/Android config the owner dropped into `public/`) is excluded. Anything in `public/` is served publicly, so it should be moved out of the site folder.
+- Checked with headless Chrome at 390px and 1440px in both themes, including the lightbox. Nothing overflows sideways.
+
 ## 2026-12-28 — Production deploy; keep Profile.pdf out of uploads
 
 - Deployed to https://mahmudulislam299.vercel.app with `npx vercel --prod`. The deploy includes the Publications section, the YouTube channel, the oscilloscope stats, the Toolbox stack, the opcode PCB tracks, the project photos and the Base Station and Bolus projects. The new photos and content were confirmed live.
