@@ -2,6 +2,14 @@
 
 Development log for the portfolio. Newest entries first.
 
+## 2026-12-28 — PraniSheba Base Station project; bolus photos removed
+
+- `portfolioData.js`:
+  - New project "PraniSheba Base Station" (PRJ-05, right after Prohori), from the owner's description. It covers P2P and P2M links to sensors in several locations, server-verified automatic pairing, a 3-day buffer for 100 sensor nodes, and server-side logs, remote config and threshold alerts. It uses `pranisheba-basestation.jpg` as its image (`imageFit: "contain"`), so that photo was taken out of the Prohori gallery.
+  - The owner said the bolus photos didn't look good, so PraniSheba Bolus is back to a text-only card. `pranisheba-bolus-device.jpg` and `pranisheba-bolus-farm.jpg` stay in `public/` unused.
+- `Sections.jsx`: new `cardLayout()`. A last project card left alone on its row now spans the full width (`lg`) or both columns (`md`) with a flatter `16/4` banner, so seven projects leave no gap in the grid.
+- Checked with headless Chrome at 390, 820 and 1440px. Nothing overflows sideways.
+
 ## 2026-12-28 — Project and award photos
 
 The owner added seven photos to `public/`. They were renamed to kebab-case (the originals had spaces) and placed with their projects.

@@ -247,6 +247,18 @@ function Thumbs({ photos, onOpen, className = "" }) {
 // Zig-zag bento on large screens: wide/narrow, narrow/wide, wide/narrow.
 const isWide = i => i % 6 === 0 || i % 6 === 3 || i % 6 === 4;
 
+// Grid classes for project i of count. A last card left alone on its row
+// spans the full width (lg) or both columns (md), so the grid never has a gap.
+function cardLayout(i, count) {
+  const last = i === count - 1;
+  // The zig-zag fills rows of 3 exactly, so a row starts at every i % 3 === 0.
+  const alone = last && i % 3 === 0;
+  const md = last && count % 2 === 1 ? "md:col-span-2" : "";
+  if (alone) return { span: `${md} lg:col-span-3`, aspect: "lg:aspect-[16/4]" };
+  if (isWide(i)) return { span: `${md} lg:col-span-2`, aspect: "lg:aspect-[16/7]" };
+  return { span: md, aspect: "" };
+}
+
 export function Projects({ section, projects, otherProjects }) {
   const { gallery, open, close, move } = useGallery();
   return (
@@ -255,8 +267,9 @@ export function Projects({ section, projects, otherProjects }) {
       <div className="grid gap-5 md:grid-cols-2 lg:grid-cols-3">
         {projects.map((project, i) => {
           const photos = photosOf(project);
+          const layout = cardLayout(i, projects.length);
           return (
-          <Reveal key={project.title} delay={0.05 * (i % 3)} className={`h-full ${isWide(i) ? "lg:col-span-2" : ""}`}>
+          <Reveal key={project.title} delay={0.05 * (i % 3)} className={`h-full ${layout.span}`}>
             <ChipCard pins={false} className="overflow-hidden" innerClassName="flex flex-col">
               <div className="flex items-center justify-between border-b border-line px-4 py-2.5 font-mono text-[11px] text-subtle">
                 <span className="flex items-center gap-2">
@@ -268,7 +281,7 @@ export function Projects({ section, projects, otherProjects }) {
               {project.image ? (
                 <button
                   onClick={() => open(photos)}
-                  className={`relative block w-full cursor-zoom-in overflow-hidden bg-surface-2 aspect-[16/10] ${isWide(i) ? "lg:aspect-[16/7]" : ""}`}
+                  className={`relative block w-full cursor-zoom-in overflow-hidden bg-surface-2 aspect-[16/10] ${layout.aspect}`}
                   aria-label={`Enlarge image of ${project.title}`}
                 >
                   <img src={project.image} alt={project.title} loading="lazy" className={`size-full transition-transform duration-700 ease-out group-hover:scale-105 ${project.imageFit === "contain" ? "bg-white object-contain p-4" : "object-cover"}`} />
@@ -283,7 +296,7 @@ export function Projects({ section, projects, otherProjects }) {
                   )}
                 </button>
               ) : (
-                <SchematicBanner project={project} className={`aspect-[16/10] ${isWide(i) ? "lg:aspect-[16/7]" : ""}`} />
+                <SchematicBanner project={project} className={`aspect-[16/10] ${layout.aspect}`} />
               )}
               <Thumbs photos={photos} onOpen={index => open(photos, index)} />
               <div className="flex flex-1 flex-col border-t border-line p-5 sm:p-6">
