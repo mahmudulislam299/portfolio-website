@@ -2,6 +2,15 @@
 
 Development log for the portfolio. Newest entries first.
 
+## 2026-12-28 — PraniSheba Bolus promoted to a main project
+
+The owner couldn't find the bolus project, which was a small card in "also built".
+
+- `portfolioData.js`: PraniSheba Bolus moves from `otherProjects` to `projects` as PRJ-06, next to Prohori and the Base Station. It uses the schematic banner because the owner didn't like the bolus photos. The description comes from Profile.pdf (an in-cattle biosensor whose data feeds an ML model that predicts heat cycles and detects disease). Tags: Biosensor, Firmware, Livestock health, ML data.
+- Checked with headless Chrome at 390px and 1440px. The 8-card grid fills its rows, and nothing overflows sideways.
+
+Owner action: Profile.pdf has only one line on the bolus. Send more detail (sensors, MCU, radio, battery life, deployments) or a better photo to fill out the card.
+
 ## 2026-12-28 — PraniSheba Base Station project; bolus photos removed
 
 - `portfolioData.js`:
