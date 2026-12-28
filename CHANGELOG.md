@@ -2,6 +2,12 @@
 
 Development log for the portfolio. Newest entries first.
 
+## 2026-12-29 — Award links: Gadgety Awards and model ship video
+
+- `portfolioData.js`: the Best of MWC 2025 award links to https://www.gadgetyawards.com/best-of-mwc-2025/. It appears on the Awards card (`link`) and on Keocam's award badge (`awardUrl`). Model Ship & Propulsion Competition links to its YouTube video (https://www.youtube.com/watch?v=lywCML9V1zc).
+- `Sections.jsx`: achievement cards render an optional `link: { href, label, video }` as a mono link under the subtitle, with a play icon for videos. A project `award` badge becomes a link when `awardUrl` is set.
+- Checked with headless Chrome at 1440px.
+
 ## 2026-12-28 — Certifications with credentials; 2018 award photos
 
 - `portfolioData.js` (certifications, from the owner's LinkedIn details):

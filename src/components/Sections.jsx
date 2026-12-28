@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { AnimatePresence, motion } from "motion/react";
-import { ArrowUpRight, BadgeCheck, ChevronDown, ChevronLeft, ChevronRight, Images, Maximize2, X } from "lucide-react";
+import { ArrowUpRight, BadgeCheck, ChevronDown, ChevronLeft, ChevronRight, Images, Maximize2, Play, X } from "lucide-react";
 import { DataIcon } from "./icons";
 import { ChipCard, Reveal, Section, SectionHeading, TerminalWindow } from "./ui";
 
@@ -300,11 +300,15 @@ export function Projects({ section, projects, otherProjects }) {
               )}
               <Thumbs photos={photos} onOpen={index => open(photos, index)} />
               <div className="flex flex-1 flex-col border-t border-line p-5 sm:p-6">
-                {project.award && (
-                  <p className="mb-3 inline-flex w-fit items-center gap-1.5 rounded-[3px] border border-yellow-500/30 bg-yellow-500/10 px-2 py-0.5 font-mono text-[11px] text-yellow-700 dark:text-yellow-300">
-                    <DataIcon name="trophy" size={12} /> {project.award}
-                  </p>
-                )}
+                {project.award && (() => {
+                  const cls = "mb-3 inline-flex w-fit items-center gap-1.5 rounded-[3px] border border-yellow-500/30 bg-yellow-500/10 px-2 py-0.5 font-mono text-[11px] text-yellow-700 dark:text-yellow-300";
+                  const body = <><DataIcon name="trophy" size={12} /> {project.award}</>;
+                  return project.awardUrl ? (
+                    <a href={project.awardUrl} target="_blank" rel="noreferrer" className={`${cls} transition-colors hover:border-yellow-500/60`}>
+                      {body} <ArrowUpRight size={11} />
+                    </a>
+                  ) : <p className={cls}>{body}</p>;
+                })()}
                 <p className="mb-2 font-mono text-xs text-accent">{project.subtitle}</p>
                 <h3 className="text-xl font-semibold">{project.title}</h3>
                 <p className="mt-2.5 mb-5 flex-1 text-[15px] text-muted">{project.description}</p>
@@ -520,6 +524,12 @@ export function Achievements({ achievements, certifications }) {
               <div className="min-w-0 flex-1">
                 <p className="font-medium">{a.title}</p>
                 <p className="text-sm text-muted">{a.subtitle}</p>
+                {a.link && (
+                  <a href={a.link.href} target="_blank" rel="noreferrer" className="mt-1.5 inline-flex items-center gap-1.5 font-mono text-[11px] text-accent hover:underline">
+                    {a.link.video ? <Play size={11} className="fill-current" /> : null}
+                    {a.link.label} <ArrowUpRight size={12} />
+                  </a>
+                )}
               </div>
               <span title="verified" className="size-2 shrink-0 rounded-full bg-accent shadow-[0_0_10px_var(--color-accent)]" />
             </ChipCard>

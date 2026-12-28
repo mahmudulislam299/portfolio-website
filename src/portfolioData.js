@@ -116,7 +116,7 @@ export const portfolio = {
   // `gallery` adds more photos ({ src, caption }): shown as thumbnails and in the lightbox.
   // `imageFit: "contain"` shows the whole main image on white (for product renders) instead of cropping it.
   projects: [
-    { title: "Keocam — Wearable Dashcam", subtitle: "Keotech, Hong Kong · ESP32-S3", icon: "camera", award: "Best of MWC 2025", description: "ESP32-S3 firmware for a wearable personal dashcam with loop recording, smartphone sync and emergency cloud upload. Keocam won a Best of MWC 2025 award (Gadgety Awards).", tags: ["ESP32-S3", "Loop Recording", "Smartphone Sync", "Cloud Upload"], image: "/keocam.png", featured: true },
+    { title: "Keocam — Wearable Dashcam", subtitle: "Keotech, Hong Kong · ESP32-S3", icon: "camera", award: "Best of MWC 2025", awardUrl: "https://www.gadgetyawards.com/best-of-mwc-2025/", description: "ESP32-S3 firmware for a wearable personal dashcam with loop recording, smartphone sync and emergency cloud upload. Keocam won a Best of MWC 2025 award (Gadgety Awards).", tags: ["ESP32-S3", "Loop Recording", "Smartphone Sync", "Cloud Upload"], image: "/keocam.png", featured: true },
     { title: "VuAI Occupancy Sensor", subtitle: "Avuity, US · RTOS · OTA", icon: "sensor", description: "Battery-powered AI workplace sensor: optimised RTOS firmware for power and memory, fixed camera-capture and crash bugs for a stable release, and built OTA with a server on the Linux gateway.", tags: ["FreeRTOS", "Power Profiling", "OTA", "Linux Gateway"], image: "/vuai.png",
       gallery: [{ src: "/vuai-sensor-board.jpg", caption: "VuAI sensor board: PIR lens, camera module and FCC/IC certification label" }] },
     { title: "Telecom Battery Monitoring", subtitle: "IoT · 48V Li-ion · BMS", icon: "battery", description: "Remote monitoring for 48V (50–200Ah) lithium-ion telecom tower batteries: reads voltage, current, state of charge and temperature from the BMS and sends push alerts.", tags: ["BMS", "GSM/4G", "C Firmware", "Alerts"], image: "/bms.png" },
@@ -240,14 +240,15 @@ export const portfolio = {
     },
   ],
 
+  // Optional per award: image + gallery (photos), link: { href, label, video } (source or video).
   achievements: [
     { icon: "trophy", title: "BASIS National ICT Award 2022", subtitle: "Winner — Industrial-Agriculture (praniSheba Prohori)", image: "/basis-award-2022.jpg" },
-    { icon: "award", title: "Best of MWC 2025 — Gadgety Awards", subtitle: "Keocam, for which I wrote the ESP32-S3 firmware" },
+    { icon: "award", title: "Best of MWC 2025 — Gadgety Awards", subtitle: "Keocam, for which I wrote the ESP32-S3 firmware", link: { href: "https://www.gadgetyawards.com/best-of-mwc-2025/", label: "gadgetyawards.com" } },
     { icon: "medal", title: "Inter-University Project Competition 2018", subtitle: "Champion", image: "/award-2018-project-competition.jpg",
       gallery: [{ src: "/award-2018-project-competition-certificate.jpg", caption: "Certificate: Team Artifex (BUET), \"Anti Abduction Device\", EEE Day Inter-University Project Presentation 2018" }] },
     { icon: "publication", title: "IEEE Publication", subtitle: "ICECE 2020 — GMSK vs Chirp-BOK modulation" },
     { icon: "medal", title: "Fury Race — Mechanical Festival 2016", subtitle: "Second Runners-up" },
-    { icon: "medal", title: "Model Ship & Propulsion Competition", subtitle: "Second Runners-up" },
+    { icon: "medal", title: "Model Ship & Propulsion Competition", subtitle: "Second Runners-up", link: { href: "https://www.youtube.com/watch?v=lywCML9V1zc", label: "watch video", video: true } },
   ],
 
   publicationsSection: {
