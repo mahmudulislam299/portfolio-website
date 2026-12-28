@@ -85,6 +85,16 @@ export function SectionHeading({ index, label, title, highlight, description }) 
 export function Section({ id, children, className = "" }) {
   return (
     <section id={id} className={`relative border-t border-line py-20 sm:py-28 ${className}`}>
+      {/* The top border doubles as a PCB trace: a signal sweeps along it into a labelled via. */}
+      <div aria-hidden="true" className="pointer-events-none absolute inset-x-0 -top-px h-px overflow-hidden">
+        <span className="trace-sweep absolute inset-y-0 w-56 bg-gradient-to-r from-transparent via-accent to-transparent" />
+      </div>
+      <div aria-hidden="true" className="pointer-events-none absolute inset-x-0 top-0 mx-auto max-w-6xl px-5 sm:px-8">
+        <span className="absolute right-5 -translate-y-1/2 flex items-center gap-2 bg-bg pl-2 font-mono text-[10px] tracking-wider text-subtle sm:right-8">
+          NET_{id.toUpperCase()}
+          <span className="size-[9px] rounded-full border-2 border-accent/60 bg-bg" />
+        </span>
+      </div>
       <div className="mx-auto max-w-6xl px-5 sm:px-8">{children}</div>
     </section>
   );

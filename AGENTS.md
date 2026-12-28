@@ -33,10 +33,10 @@ There are no tests or linter. Run `npm run build` to verify changes.
 - `src/App.jsx`: composes the sections and passes data down.
 - `src/components/Navbar.jsx`: floating nav, active-section tracking, theme toggle, mobile menu.
 - `src/components/Hero.jsx`: hero, rotating role, camera-feed photo, and a panel row with the boot terminal beside the oscilloscope. `hero.stats` render as the scope's on-screen measurement readouts (M1..Mn).
-- `src/components/Hardware.jsx`: PCB trace background, UART oscilloscope (graticule screen, `measurements` readouts), boot terminal.
+- `src/components/Hardware.jsx`: PCB trace background, `OpcodeRails` (fixed copper tracks in both page margins carrying ARM-opcode packets, shown from 1360px wide, packets skipped under reduced motion), UART oscilloscope (graticule screen, `measurements` readouts), boot terminal.
 - `src/components/Sections.jsx`: About (with the `lsmod` tech list), Skills (a system-stack diagram: one row per layer, ordered application → silicon, so keep the `skills` array in that order), Projects (with lightbox, schematic banners for image-less projects and an "also built" grid), Experience (`git log` style, with optional role `summary` and labelled `groups`), Achievements, Publications (papers from `publications`, with a collapsible abstract, plus `researchProfiles` IDs).
 - `src/components/Contact.jsx`: contact form and footer.
-- `src/components/ui.jsx`: shared `Reveal`, `ChipCard`, `TerminalWindow`, `SectionHeading`, `Section`.
+- `src/components/ui.jsx`: shared `Reveal`, `ChipCard`, `TerminalWindow`, `SectionHeading`, `Section` (its top border is a live trace ending in a `NET_<ID>` via).
 - `src/components/icons.jsx`: maps `icon` names used in the data file to Lucide icons.
 - `public/`: photo, project images and company logos. There is no CV yet: `person.cv` is `""`, which hides the hero cv.pdf button. To add one, put the PDF in `public/` and set `cv` to its path, for example `/Mahmudul-Islam-CV.pdf`.
 - `index.html`: title, meta description, Open Graph/Twitter tags and JSON-LD `Person` data. These need absolute URLs on the live domain. Keep them in step with `portfolioData.js` when the headline, employer or links change. Never put the email address in them.

@@ -149,6 +149,16 @@
     from { stroke-dashoffset: 100; }
     to { stroke-dashoffset: 0; }
   }
+
+  /* Signal sweeping along a section's top border. */
+  .trace-sweep {
+    left: -14rem;
+    animation: trace-sweep 7s linear infinite;
+  }
+  @keyframes trace-sweep {
+    0% { left: -14rem; }
+    70%, 100% { left: 100%; }
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {

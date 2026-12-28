@@ -188,3 +188,113 @@ export function BootTerminal({ title, lines, command, output }) {
     </TerminalWindow>
   );
 }
+
+// ---------------------------------------------------------------------------
+// Opcode rails: copper tracks fixed to both page margins, carrying instruction
+// packets (ARM mnemonics) past vias, SMD pads and disassembly silkscreen.
+// Drawn for the left rail in a 180 x 900 box; the right rail mirrors x.
+
+const RAIL_W = 180;
+const RAIL_TRACES = [
+  { d: "M10 0 V900" },
+  { d: "M24 0 V180 L60 216 V380 L24 416 V900", packets: [["LDR", 9, 0], ["BL", 9, -4.5]] },
+  { d: "M38 0 V120 L96 178 H150", via: true },
+  { d: "M66 260 V330 L120 384 V520", via: true, start: true, packets: [["MOV", 6, -2]] },
+  { d: "M52 900 V640 L110 582 V470 L140 440 H170", via: true, packets: [["PUSH", 11, -3], ["NOP", 11, -8.5]] },
+  { d: "M38 900 V760 L80 718 H130", via: true, packets: [["STR", 7, -1]] },
+];
+const RAIL_PADS = [[118, 640, "R12"], [96, 820, "C4"], [128, 300, "U3"]];
+const RAIL_SILK = [
+  { x: 31, y: 440, text: "08000400  PUSH {R4, LR}" },
+  { x: 64, y: 770, text: "08000402  LDR R0, [R1]" },
+  { x: 48, y: 40, text: "0xE59F1004" },
+];
+const RIGHT_OPS = { LDR: "CMP", BL: "BNE", MOV: "SVC", PUSH: "POP", NOP: "B", STR: "ADD" };
+const RIGHT_SILK = ["08000404  CMP R0, #0", "08000406  BNE loop", "0x4770BD10"];
+
+const mirrorPath = d => d.replace(/([MHL])\s*(-?\d+)/g, (_, cmd, x) => `${cmd}${RAIL_W - Number(x)}`);
+
+function lastPoint(d) {
+  let x = 0, y = 0;
+  for (const [, cmd, a, b] of d.matchAll(/([MHVL])\s*(-?\d+)(?:\s+(-?\d+))?/g)) {
+    if (cmd === "H") x = +a;
+    else if (cmd === "V") y = +a;
+    else { x = +a; y = +b; }
+  }
+  return [x, y];
+}
+const firstPoint = d => d.match(/M\s*(-?\d+)\s+(-?\d+)/).slice(1).map(Number);
+
+function Rail({ side, animate }) {
+  const right = side === "right";
+  const traces = RAIL_TRACES.map(t => ({ ...t, d: right ? mirrorPath(t.d) : t.d }));
+  const fx = x => (right ? RAIL_W - x : x);
+
+  return (
+    <svg
+      viewBox={`0 0 ${RAIL_W} 900`}
+      preserveAspectRatio={right ? "xMaxYMid slice" : "xMinYMid slice"}
+      className={`absolute top-0 h-full w-[min(210px,max(0px,calc((100vw-72rem)/2-8px)))] ${right ? "right-0" : "left-0"}`}
+      fill="none"
+    >
+      {traces.map((t, i) => (
+        <g key={i}>
+          <path id={`rail-${side}-${i}`} d={t.d} stroke="var(--color-line)" strokeWidth="2.5" strokeLinejoin="round" />
+          <path d={t.d} pathLength="100" className="pcb-pulse" stroke="var(--color-accent)" strokeWidth="2" strokeLinecap="round" opacity="0.7" style={{ "--dur": `${7 + i}s`, "--delay": `${-i * 1.7}s` }} />
+          {t.via && (() => { const [x, y] = lastPoint(t.d); return <circle cx={x} cy={y} r="4.5" stroke="var(--color-accent)" strokeOpacity="0.45" strokeWidth="2" fill="var(--color-bg)" />; })()}
+          {t.start && (() => { const [x, y] = firstPoint(t.d); return <circle cx={x} cy={y} r="4.5" stroke="var(--color-accent)" strokeOpacity="0.45" strokeWidth="2" fill="var(--color-bg)" />; })()}
+        </g>
+      ))}
+
+      {RAIL_PADS.map(([x, y, ref]) => (
+        <g key={ref} transform={`translate(${fx(x)} ${y})`}>
+          <rect x="-9" y="-4" width="6" height="8" rx="1" fill="var(--color-line)" />
+          <rect x="3" y="-4" width="6" height="8" rx="1" fill="var(--color-line)" />
+          <text y="-9" textAnchor="middle" className="fill-subtle font-mono" fontSize="7" opacity="0.7">{ref}</text>
+        </g>
+      ))}
+
+      {RAIL_SILK.map((s, i) => (
+        <text
+          key={i}
+          transform={`translate(${fx(s.x)} ${s.y}) rotate(90)`}
+          className="fill-subtle font-mono"
+          fontSize="8"
+          opacity="0.55"
+          letterSpacing="0.5"
+        >
+          {right ? RIGHT_SILK[i] : s.text}
+        </text>
+      ))}
+
+      {animate && traces.flatMap((t, i) =>
+        (t.packets ?? []).map(([op, dur, begin]) => {
+          const label = right ? RIGHT_OPS[op] : op;
+          const w = label.length * 5 + 10;
+          return (
+            <g key={`${i}-${op}`}>
+              <rect x={-w / 2} y="-6.5" width={w} height="13" rx="2" fill="var(--color-bg)" stroke="var(--color-accent)" strokeWidth="1" className="drop-shadow-[0_0_4px_var(--color-accent)]" />
+              <text textAnchor="middle" y="3" fontSize="8" className="fill-accent font-mono" fontWeight="600">{label}</text>
+              <animateMotion dur={`${dur}s`} begin={`${begin}s`} repeatCount="indefinite" keyPoints={right ? "1;0" : "0;1"} keyTimes="0;1" calcMode="linear">
+                <mpath href={`#rail-${side}-${i}`} />
+              </animateMotion>
+            </g>
+          );
+        }),
+      )}
+    </svg>
+  );
+}
+
+export function OpcodeRails() {
+  const [animate, setAnimate] = useState(false);
+  useEffect(() => {
+    setAnimate(!window.matchMedia("(prefers-reduced-motion: reduce)").matches);
+  }, []);
+  return (
+    <div aria-hidden="true" className="pointer-events-none fixed inset-0 -z-10 hidden min-[1360px]:block">
+      <Rail side="left" animate={animate} />
+      <Rail side="right" animate={animate} />
+    </div>
+  );
+}

@@ -2,6 +2,16 @@
 
 Development log for the portfolio. Newest entries first.
 
+## 2026-12-28 — Opcode PCB tracks
+
+The owner asked for an "optcode pcb track design", read here as opcode PCB tracks.
+
+- `Hardware.jsx`: new `OpcodeRails`, fixed copper tracks in both page margins with 45° bends, vias, SMD pads (R12, C4, U3) and rotated disassembly silkscreen (`08000400  PUSH {R4, LR}`, `0xE59F1004`…). Instruction packets (`LDR`, `BL`, `MOV`, `PUSH`, `NOP`, `STR` on the left; `CMP`, `BNE`, `SVC`, `POP`, `B`, `ADD` on the right) travel along the tracks using SVG `animateMotion`. The right rail is the left one mirrored. The rails show only from 1360px wide, where the margins have room, and are capped at 210px. Packets are not rendered under `prefers-reduced-motion`. `aria-hidden` and `pointer-events-none` mean they never get in the way of content.
+- `ui.jsx`, `index.css`: every `Section`'s top border is now a live trace. A signal (`.trace-sweep`) runs along it into a via labelled `NET_<SECTION>`.
+- `App.jsx`: mounts `OpcodeRails`.
+- `CLAUDE.md`, `AGENTS.md`: documented both.
+- Checked with headless Chrome at 1280, 1440 and 1920px in both themes. Nothing overflows sideways. Full-page captures stretch fixed layers, so the rail checks used real-viewport screenshots.
+
 ## 2026-12-28 — Toolbox redesigned as a system stack
 
 Owner asked for a better design for the 0x02 Toolbox section. The six identical cards with tree lists looked generic.

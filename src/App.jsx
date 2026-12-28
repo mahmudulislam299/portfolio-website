@@ -1,6 +1,7 @@
 import { portfolio } from "./portfolioData";
 import Navbar from "./components/Navbar";
 import Hero from "./components/Hero";
+import { OpcodeRails } from "./components/Hardware";
 import { About, Achievements, Experience, Projects, Publications, Skills } from "./components/Sections";
 import { Contact, Footer } from "./components/Contact";
 
@@ -13,6 +14,7 @@ export default function App() {
 
   return (
     <>
+      <OpcodeRails />
       <Navbar person={p.person} navigation={p.navigation} />
       <main>
         <Hero person={p.person} hero={p.hero} socialLinks={p.socialLinks} user={user} current={current} />
