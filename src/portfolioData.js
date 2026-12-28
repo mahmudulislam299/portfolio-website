@@ -16,7 +16,9 @@ export const portfolio = {
     specialties: ["SoC Bring-up", "U-Boot", "Kernel", "Drivers", "Camera Systems", "H.265 Streaming", "Edge AI"],
     education: "BSc EEE, BUET",
     photo: "/myphoto.png",
-    cv: "/Mahmudul-Islam-CV.pdf",
+    // Path to a CV in /public, e.g. "/Mahmudul-Islam-CV.pdf". The cv.pdf button is
+    // hidden while this is empty, so the site never links to a missing file.
+    cv: "",
     availability: "Open to connect",
     introduction:
       "I build embedded systems from the silicon up — bootloader, kernel, drivers, firmware and the application that ships to customers. For nearly 6 years I've taken products from schematic to production for companies in Bangladesh, the US, Finland and Hong Kong.",

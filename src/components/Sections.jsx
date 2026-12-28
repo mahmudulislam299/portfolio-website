@@ -233,6 +233,39 @@ function SchematicBanner({ project, className = "" }) {
   );
 }
 
+const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+
+// "Jul 2024" -> months since year 0; "Present" -> the current month.
+const toMonthIndex = text => {
+  if (/present/i.test(text)) {
+    const now = new Date();
+    return now.getFullYear() * 12 + now.getMonth();
+  }
+  const [month, year] = text.trim().split(/\s+/);
+  return Number(year) * 12 + MONTHS.indexOf(month);
+};
+
+// "Jul 2024 – Present" -> [start, end] month indexes.
+const periodRange = period => period.split(/\s+[–-]\s+/).map(toMonthIndex);
+
+// Inclusive month count formatted like LinkedIn: "2 yrs 6 mos", "4 mos".
+const formatDuration = (start, end) => {
+  const months = end - start + 1;
+  const years = Math.floor(months / 12);
+  const rest = months % 12;
+  return [
+    years && `${years} yr${years > 1 ? "s" : ""}`,
+    rest && `${rest} mo${rest > 1 ? "s" : ""}`,
+  ].filter(Boolean).join(" ");
+};
+
+const roleDuration = role => formatDuration(...periodRange(role.period));
+
+const companyDuration = job => {
+  const ranges = job.roles.map(role => periodRange(role.period));
+  return formatDuration(Math.min(...ranges.map(r => r[0])), Math.max(...ranges.map(r => r[1])));
+};
+
 // Bullet list rendered like the added lines of a diff.
 function Diff({ points }) {
   return (
@@ -277,7 +310,10 @@ export function Experience({ experience, user }) {
                     </div>
                     <div className="min-w-0 flex-1">
                       <h3 className="text-lg font-semibold">{job.company}</h3>
-                      <p className="font-mono text-xs text-subtle">{job.location}</p>
+                      <p className="font-mono text-xs text-subtle">
+                        {job.location}
+                        {job.roles.length > 1 && <> · <span className="text-accent-2">{companyDuration(job)}</span></>}
+                      </p>
                     </div>
                   </div>
                   <div className="mt-5 space-y-5">
@@ -288,7 +324,7 @@ export function Experience({ experience, user }) {
                             {role.title}
                             {role.current && <span className="ml-2 rounded-[3px] bg-accent/15 px-1.5 py-0.5 font-mono text-[10px] text-accent uppercase">active</span>}
                           </p>
-                          <p className="font-mono text-xs text-subtle">{role.period}</p>
+                          <p className="font-mono text-xs text-subtle">{role.period} · {roleDuration(role)}</p>
                         </div>
                         {role.summary && <p className="mt-2 text-[15px] text-muted italic">{role.summary}</p>}
                         {role.points?.length > 0 && <Diff points={role.points} />}

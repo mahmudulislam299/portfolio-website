@@ -52,7 +52,7 @@ function CameraFeed({ src, alt }) {
   );
 }
 
-export default function Hero({ person, hero, socialLinks, user }) {
+export default function Hero({ person, hero, socialLinks, user, current }) {
   const linkedin = socialLinks.find(link => link.label === "LinkedIn");
   const github = socialLinks.find(link => link.label === "GitHub");
 
@@ -96,13 +96,21 @@ export default function Hero({ person, hero, socialLinks, user }) {
             {person.introduction}
           </motion.p>
 
+          {current && (
+            <motion.p custom={3} variants={item} initial="hidden" animate="show" className="mt-5 font-mono text-[13px] text-subtle">
+              <span className="text-accent-2">//</span> currently: <span className="text-fg">{current.title}</span> @ <span className="text-accent">{current.company}</span>
+            </motion.p>
+          )}
+
           <motion.div custom={4} variants={item} initial="hidden" animate="show" className="mt-9 flex flex-wrap items-center gap-3">
             <a href="#Projects" className="group inline-flex items-center gap-2 rounded-[4px] bg-accent px-5 py-3 font-mono text-sm font-semibold text-on-accent shadow-[0_0_30px_-6px_var(--color-accent)] transition hover:brightness-110">
               ./view_projects <ArrowRight size={16} className="transition-transform group-hover:translate-x-0.5" />
             </a>
-            <a href={person.cv} download className="inline-flex items-center gap-2 rounded-[4px] border border-line bg-surface/70 px-5 py-3 font-mono text-sm backdrop-blur transition-colors hover:border-accent/60 hover:text-accent">
-              <Download size={15} /> cv.pdf
-            </a>
+            {person.cv && (
+              <a href={person.cv} download className="inline-flex items-center gap-2 rounded-[4px] border border-line bg-surface/70 px-5 py-3 font-mono text-sm backdrop-blur transition-colors hover:border-accent/60 hover:text-accent">
+                <Download size={15} /> cv.pdf
+              </a>
+            )}
             <div className="flex items-center gap-1">
               {[{ link: linkedin, Icon: LinkedinIcon }, { link: github, Icon: GithubIcon }].map(({ link, Icon }) => (
                 <a key={link.label} href={link.href} target="_blank" rel="noreferrer" aria-label={link.label} className="grid size-11 place-items-center rounded-[4px] text-muted transition-colors hover:bg-surface-2 hover:text-accent">

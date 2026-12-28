@@ -8,12 +8,14 @@ export default function App() {
   const p = portfolio;
   // Shell username shown in terminal titles and the git log, e.g. "mahmudul".
   const user = p.person.firstName.toLowerCase();
+  const currentJob = p.experience.find(job => job.roles.some(role => role.current));
+  const current = currentJob && { company: currentJob.company, title: currentJob.roles.find(role => role.current).title };
 
   return (
     <>
       <Navbar person={p.person} navigation={p.navigation} />
       <main>
-        <Hero person={p.person} hero={p.hero} socialLinks={p.socialLinks} user={user} />
+        <Hero person={p.person} hero={p.hero} socialLinks={p.socialLinks} user={user} current={current} />
         <About about={p.about} techStack={p.techStack} user={user} />
         <Skills section={p.skillsSection} skills={p.skills} />
         <Projects section={p.projectsSection} projects={p.projects} otherProjects={p.otherProjects} />

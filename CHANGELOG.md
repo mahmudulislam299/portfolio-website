@@ -2,6 +2,17 @@
 
 Development log for the portfolio. Newest entries first.
 
+## 2026-12-28 — Richer profile info and link previews
+
+- `Sections.jsx`: each Experience role now shows how long it lasted next to its dates (for example "Jul 2024 – Present · 2 yrs 6 mos"). Companies with several roles (praniSheba) also show the total time. The figure is computed from the period strings, "Present" counts as the current month, and all 9 values were checked against Profile.pdf.
+- `Hero.jsx`, `App.jsx`: the hero now has a "// currently: <title> @ <company>" line, taken from the role marked `current` in the data. It updates when the data changes.
+- `portfolioData.js`, `Hero.jsx`: `cv` is now `""`, and the cv.pdf button is hidden while it is empty. The live `/Mahmudul-Islam-CV.pdf` link was returning the SPA page because the file doesn't exist.
+- `index.html`: link previews and SEO, which covers an absolute `og:image`, `og:url`/`og:type`, `twitter:card`, a canonical URL and JSON-LD `Person` data (job, employer, BUET, Dhaka, LinkedIn/GitHub). The email address is deliberately left out.
+- `CLAUDE.md`, `AGENTS.md`: documented the empty-`cv` behaviour and the metadata in `index.html`.
+- Checked with `npm run build` and headless Chrome at 1440px and 390px. At phone width, scrollWidth is 390.
+
+Owner action: add a CV PDF to `public/` and set `person.cv` to show the button again. Changes reach the live site only after the next `npx vercel --prod`.
+
 ## 2026-12-15 — Broaden focus beyond cameras
 
 Owner feedback: the site read as camera-only, and it should show the full range of embedded product work.
