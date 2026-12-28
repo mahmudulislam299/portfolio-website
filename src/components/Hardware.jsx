@@ -107,7 +107,7 @@ export function Oscilloscope({ text }) {
   );
 }
 
-export function BootTerminal({ lines, command, output }) {
+export function BootTerminal({ title, lines, command, output }) {
   const reduced = typeof window !== "undefined" && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
   const [shown, setShown] = useState(reduced ? lines.length : 0);
   const [typed, setTyped] = useState(reduced ? command.length : 0);
@@ -126,7 +126,7 @@ export function BootTerminal({ lines, command, output }) {
   const done = shown === lines.length && typed === command.length;
 
   return (
-    <TerminalWindow title="root@robince: ~" bodyClassName="min-h-[236px] text-[12px] sm:text-[13px]">
+    <TerminalWindow title={title} bodyClassName="min-h-[236px] text-[12px] sm:text-[13px]">
       {lines.slice(0, shown).map(line => {
         const ok = line.includes("[  OK  ]");
         return (

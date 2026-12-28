@@ -21,7 +21,9 @@ export function Reveal({ children, delay = 0, className = "", as = "div" }) {
 
 // IC-package card: pins on both edges, a cursor-following glow, and corner
 // brackets that appear on hover. Pass `pins={false}` for a plain panel.
-export function ChipCard({ children, className = "", pins = true, ...props }) {
+// `className` styles the outer shell (padding, margin); `innerClassName` lays
+// out the children (flex, gap).
+export function ChipCard({ children, className = "", innerClassName = "", pins = true, ...props }) {
   const ref = useRef(null);
   const x = useMotionValue(-400);
   const y = useMotionValue(-400);
@@ -38,12 +40,12 @@ export function ChipCard({ children, className = "", pins = true, ...props }) {
       ref={ref}
       onMouseMove={onMove}
       onMouseLeave={() => { x.set(-400); y.set(-400); }}
-      className={`group relative h-full rounded-md border border-line bg-surface transition-[border-color,transform] duration-300 hover:-translate-y-1 hover:border-accent/50 ${pins ? "ic" : ""} ${className}`}
+      className={`group relative h-full min-w-0 rounded-md border border-line bg-surface transition-[border-color,transform] duration-300 hover:-translate-y-1 hover:border-accent/50 ${pins ? "ic" : ""} ${className}`}
       {...props}
     >
       <motion.div aria-hidden="true" className="pointer-events-none absolute inset-0 rounded-md" style={{ background }} />
       <div aria-hidden="true" className="hud pointer-events-none absolute -inset-px rounded-md opacity-0 transition-opacity duration-300 group-hover:opacity-100" />
-      <div className="relative h-full">{children}</div>
+      <div className={`relative h-full min-w-0 ${innerClassName}`}>{children}</div>
     </div>
   );
 }

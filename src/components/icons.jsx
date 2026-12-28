@@ -1,6 +1,7 @@
 import {
   Award, BatteryCharging, BrainCircuit, Briefcase, Camera, CircuitBoard, Cloud, Cpu, FileText,
-  Globe, GraduationCap, MapPin, Medal, Network, Radio, Router, ScanEye, Terminal, Trophy, Users,
+  Globe, GraduationCap, Languages, Lock, MapPin, Medal, Network, Radar, Radio, Router, ScanEye, ShieldCheck, Terminal,
+  Trophy, Users,
 } from "lucide-react";
 
 // Names used by the `icon` fields in portfolioData.js.
@@ -24,6 +25,11 @@ const ICONS = {
   location: MapPin,
   experience: Briefcase,
   clients: Users,
+  language: Languages,
+  lock: Lock,
+  radar: Radar,
+  security: ShieldCheck,
+  award: Award,
 };
 
 export function DataIcon({ name, ...props }) {

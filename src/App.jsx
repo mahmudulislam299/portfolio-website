@@ -6,17 +6,20 @@ import { Contact, Footer } from "./components/Contact";
 
 export default function App() {
   const p = portfolio;
+  // Shell username shown in terminal titles and the git log, e.g. "mahmudul".
+  const user = p.person.firstName.toLowerCase();
+
   return (
     <>
       <Navbar person={p.person} navigation={p.navigation} />
       <main>
-        <Hero person={p.person} hero={p.hero} socialLinks={p.socialLinks} />
-        <About about={p.about} techStack={p.techStack} />
+        <Hero person={p.person} hero={p.hero} socialLinks={p.socialLinks} user={user} />
+        <About about={p.about} techStack={p.techStack} user={user} />
         <Skills section={p.skillsSection} skills={p.skills} />
-        <Projects section={p.projectsSection} projects={p.projects} />
-        <Experience experience={p.experience} />
+        <Projects section={p.projectsSection} projects={p.projects} otherProjects={p.otherProjects} />
+        <Experience experience={p.experience} user={user} />
         <Achievements achievements={p.achievements} certifications={p.certifications} />
-        <Contact contact={p.contact} socialLinks={p.socialLinks} />
+        <Contact contact={p.contact} socialLinks={p.socialLinks} user={user} />
       </main>
       <Footer person={p.person} socialLinks={p.socialLinks} />
     </>

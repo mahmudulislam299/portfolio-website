@@ -17,7 +17,7 @@ const shortHash = text => {
 const toModuleName = tech =>
   tech.toLowerCase().replace(/\+\+/g, "pp").replace(/[^a-z0-9.]+/g, "_").replace(/^_|_$/g, "");
 
-export function About({ about, techStack }) {
+export function About({ about, techStack, user }) {
   return (
     <Section id="About">
       <SectionHeading index={1} label={about.label} title={about.title} highlight={about.highlightedTitle} />
@@ -31,7 +31,7 @@ export function About({ about, techStack }) {
           <div className="mt-8 grid grid-cols-2 gap-3">
             {about.facts.map((fact, i) => (
               <Reveal key={fact.title} delay={0.05 * i}>
-                <ChipCard pins={false} className="flex items-center gap-3 p-4">
+                <ChipCard pins={false} className="p-4" innerClassName="flex items-center gap-3">
                   <span className="grid size-10 shrink-0 place-items-center rounded-[4px] border border-line bg-surface-2 text-accent">
                     <DataIcon name={fact.icon} size={18} />
                   </span>
@@ -45,7 +45,7 @@ export function About({ about, techStack }) {
           </div>
         </div>
         <Reveal delay={0.1}>
-          <TerminalWindow title="~/robince — lsmod">
+          <TerminalWindow title={`~/${user} — lsmod`}>
             <p><span className="text-accent-2">$</span> lsmod | grep skills</p>
             <div className="mt-2 grid grid-cols-[1fr_auto] gap-x-4 text-muted sm:grid-cols-[1fr_auto_1fr_auto]">
               <span className="text-subtle">Module</span>
@@ -140,7 +140,7 @@ function Lightbox({ image, onClose }) {
 // Zig-zag bento on large screens: wide/narrow, narrow/wide, wide/narrow.
 const isWide = i => i % 6 === 0 || i % 6 === 3 || i % 6 === 4;
 
-export function Projects({ section, projects }) {
+export function Projects({ section, projects, otherProjects }) {
   const [preview, setPreview] = useState(null);
   return (
     <Section id="Projects">
@@ -148,7 +148,7 @@ export function Projects({ section, projects }) {
       <div className="grid gap-5 md:grid-cols-2 lg:grid-cols-3">
         {projects.map((project, i) => (
           <Reveal key={project.title} delay={0.05 * (i % 3)} className={`h-full ${isWide(i) ? "lg:col-span-2" : ""}`}>
-            <ChipCard pins={false} className="flex flex-col overflow-hidden">
+            <ChipCard pins={false} className="overflow-hidden" innerClassName="flex flex-col">
               <div className="flex items-center justify-between border-b border-line px-4 py-2.5 font-mono text-[11px] text-subtle">
                 <span className="flex items-center gap-2">
                   <DataIcon name={project.icon} size={13} className="text-accent" />
@@ -156,18 +156,27 @@ export function Projects({ section, projects }) {
                 </span>
                 {project.featured ? <span className="text-accent">★ featured</span> : <span>datasheet</span>}
               </div>
-              <button
-                onClick={() => setPreview({ src: project.image, alt: project.title })}
-                className={`relative block w-full cursor-zoom-in overflow-hidden bg-surface-2 aspect-[16/10] ${isWide(i) ? "lg:aspect-[16/7]" : ""}`}
-                aria-label={`Enlarge image of ${project.title}`}
-              >
-                <img src={project.image} alt={project.title} loading="lazy" className="size-full object-cover transition-transform duration-700 ease-out group-hover:scale-105" />
-                <div aria-hidden="true" className="scanlines pointer-events-none absolute inset-0 opacity-30" />
-                <span className="absolute right-3 bottom-3 grid size-8 place-items-center rounded-[4px] bg-black/60 text-white opacity-0 backdrop-blur transition-opacity group-hover:opacity-100">
-                  <Maximize2 size={14} />
-                </span>
-              </button>
+              {project.image ? (
+                <button
+                  onClick={() => setPreview({ src: project.image, alt: project.title })}
+                  className={`relative block w-full cursor-zoom-in overflow-hidden bg-surface-2 aspect-[16/10] ${isWide(i) ? "lg:aspect-[16/7]" : ""}`}
+                  aria-label={`Enlarge image of ${project.title}`}
+                >
+                  <img src={project.image} alt={project.title} loading="lazy" className="size-full object-cover transition-transform duration-700 ease-out group-hover:scale-105" />
+                  <div aria-hidden="true" className="scanlines pointer-events-none absolute inset-0 opacity-30" />
+                  <span className="absolute right-3 bottom-3 grid size-8 place-items-center rounded-[4px] bg-black/60 text-white opacity-0 backdrop-blur transition-opacity group-hover:opacity-100">
+                    <Maximize2 size={14} />
+                  </span>
+                </button>
+              ) : (
+                <SchematicBanner project={project} className={`aspect-[16/10] ${isWide(i) ? "lg:aspect-[16/7]" : ""}`} />
+              )}
               <div className="flex flex-1 flex-col border-t border-line p-5 sm:p-6">
+                {project.award && (
+                  <p className="mb-3 inline-flex w-fit items-center gap-1.5 rounded-[3px] border border-yellow-500/30 bg-yellow-500/10 px-2 py-0.5 font-mono text-[11px] text-yellow-700 dark:text-yellow-300">
+                    <DataIcon name="trophy" size={12} /> {project.award}
+                  </p>
+                )}
                 <p className="mb-2 font-mono text-xs text-accent">{project.subtitle}</p>
                 <h3 className="text-xl font-semibold">{project.title}</h3>
                 <p className="mt-2.5 mb-5 flex-1 text-[15px] text-muted">{project.description}</p>
@@ -179,15 +188,69 @@ export function Projects({ section, projects }) {
           </Reveal>
         ))}
       </div>
+
+      {otherProjects?.length > 0 && (
+        <>
+          <Reveal as="p" className="mt-14 mb-5 font-mono text-xs tracking-widest text-subtle uppercase">// also built</Reveal>
+          <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+            {otherProjects.map((project, i) => (
+              <Reveal key={project.title} delay={0.04 * i} className="h-full">
+                <ChipCard className="p-5">
+                  <div className="mb-3 flex items-center gap-3">
+                    <span className="grid size-9 shrink-0 place-items-center rounded-[4px] border border-line bg-surface-2 text-accent">
+                      <DataIcon name={project.icon} size={17} />
+                    </span>
+                    <h3 className="font-semibold">{project.title}</h3>
+                  </div>
+                  <p className="mb-4 text-sm text-muted">{project.description}</p>
+                  <div className="flex flex-wrap gap-1.5">
+                    {project.tags.map(tag => <span key={tag} className="tag">{tag}</span>)}
+                  </div>
+                </ChipCard>
+              </Reveal>
+            ))}
+          </div>
+        </>
+      )}
       <Lightbox image={preview} onClose={() => setPreview(null)} />
     </Section>
   );
 }
 
-export function Experience({ experience }) {
+// Stand-in banner for projects without a photo: the project icon drawn as an
+// IC package on a dotted board, labelled with its subtitle.
+function SchematicBanner({ project, className = "" }) {
+  return (
+    <div aria-hidden="true" className={`bg-dots relative grid w-full place-items-center overflow-hidden bg-surface-2 ${className}`}>
+      <div className="absolute inset-x-0 top-1/2 h-px bg-gradient-to-r from-transparent via-accent/40 to-transparent" />
+      <div className="absolute inset-y-0 left-1/2 w-px bg-gradient-to-b from-transparent via-accent/25 to-transparent" />
+      <div className="ic relative grid size-28 place-items-center rounded-md border border-accent/50 bg-surface text-accent shadow-[0_0_40px_-10px_var(--color-accent)] transition-transform duration-500 group-hover:scale-105 sm:size-32">
+        <DataIcon name={project.icon} size={44} strokeWidth={1.5} />
+        <span className="absolute top-2 left-2 size-1.5 rounded-full bg-accent/70" />
+      </div>
+      <p className="absolute bottom-3 left-4 font-mono text-[11px] text-subtle">{project.subtitle}</p>
+    </div>
+  );
+}
+
+// Bullet list rendered like the added lines of a diff.
+function Diff({ points }) {
+  return (
+    <ul className="mt-2.5 space-y-1.5 text-[15px]">
+      {points.map(point => (
+        <li key={point} className="flex gap-2.5 text-muted">
+          <span className="font-mono text-accent">+</span>
+          {point}
+        </li>
+      ))}
+    </ul>
+  );
+}
+
+export function Experience({ experience, user }) {
   return (
     <Section id="Experience">
-      <SectionHeading index={4} label="Career" title="Commit history of" highlight="my career." description="git log --graph --author=robince" />
+      <SectionHeading index={4} label="Career" title="Commit history of" highlight="my career." description={`git log --graph --author=${user}`} />
       <ol className="relative">
         {experience.map((job, i) => {
           const first = i === 0;
@@ -209,8 +272,8 @@ export function Experience({ experience }) {
                 </p>
                 <ChipCard pins={false} className="mt-3 p-5 sm:p-6">
                   <div className="flex flex-wrap items-center gap-4">
-                    <div className="size-12 shrink-0 overflow-hidden rounded-[4px] border border-line bg-white p-1">
-                      <img src={job.logo} alt={`${job.company} logo`} loading="lazy" className="size-full object-contain" />
+                    <div className="grid size-12 shrink-0 place-items-center overflow-hidden rounded-[4px] border border-line bg-white p-1 font-mono text-sm font-semibold text-neutral-700">
+                      {job.logo ? <img src={job.logo} alt={`${job.company} logo`} loading="lazy" className="size-full object-contain" /> : job.company.slice(0, 2).toUpperCase()}
                     </div>
                     <div className="min-w-0 flex-1">
                       <h3 className="text-lg font-semibold">{job.company}</h3>
@@ -227,14 +290,14 @@ export function Experience({ experience }) {
                           </p>
                           <p className="font-mono text-xs text-subtle">{role.period}</p>
                         </div>
-                        <ul className="mt-3 space-y-1.5 text-[15px]">
-                          {role.points.map(point => (
-                            <li key={point} className="flex gap-2.5 text-muted">
-                              <span className="font-mono text-accent">+</span>
-                              {point}
-                            </li>
-                          ))}
-                        </ul>
+                        {role.summary && <p className="mt-2 text-[15px] text-muted italic">{role.summary}</p>}
+                        {role.points?.length > 0 && <Diff points={role.points} />}
+                        {role.groups?.map(group => (
+                          <div key={group.label} className="mt-4">
+                            <p className="font-mono text-xs text-accent-2">// {group.label}</p>
+                            <Diff points={group.points} />
+                          </div>
+                        ))}
                       </div>
                     ))}
                   </div>
@@ -255,7 +318,7 @@ export function Achievements({ achievements, certifications }) {
       <div className="grid gap-4 sm:grid-cols-2">
         {achievements.map((a, i) => (
           <Reveal key={a.title} delay={0.05 * i} className="h-full">
-            <ChipCard className="flex items-center gap-4 p-5">
+            <ChipCard className="p-5" innerClassName="flex items-center gap-4">
               <span className="grid size-12 shrink-0 place-items-center rounded-[4px] border border-line bg-surface-2 text-accent">
                 <DataIcon name={a.icon} size={22} />
               </span>
@@ -276,7 +339,7 @@ export function Achievements({ achievements, certifications }) {
               <BadgeCheck size={20} className="text-accent-2" />
               <div>
                 <p className="text-sm font-medium">{c.name}</p>
-                <p className="font-mono text-xs text-subtle">{c.issuer}</p>
+                {c.issuer && <p className="font-mono text-xs text-subtle">{c.issuer}</p>}
               </div>
             </div>
           ))}

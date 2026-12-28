@@ -8,8 +8,12 @@ Almost all visible content lives in `src/portfolioData.js`.
 - `hero.scopeText` — text encoded as UART frames on the oscilloscope.
 - `techStack` — shown as the `lsmod` module list in About.
 - `skills`, `projects`, `achievements`, `certifications` — copy an existing object to add one.
+  A project with no `image` gets a generated schematic banner; `award` adds a trophy badge.
+- `otherProjects` — smaller builds shown as compact cards under the main projects.
 - `experience` — one entry per company; add several `roles` to show promotions at the same company.
-  Mark the current role with `current: true`.
+  Mark the current role with `current: true`. A role can have a `summary`, plus either `points`
+  (a flat list) or `groups` (labelled sub-lists). `logo` is optional; initials are shown without it.
+- The site uses the name "Mahmudul" only. Don't add a nickname.
 - `icon` fields use names from `src/components/icons.jsx` (e.g. `"firmware"`, `"camera"`, `"trophy"`).
 - Put images and the CV in `public/` and reference them as `/file-name.png`.
 

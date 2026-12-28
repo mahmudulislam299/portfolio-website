@@ -4,20 +4,22 @@
 //
 // Icon fields take a name from the icon map in src/components/icons.jsx
 // (e.g. "firmware", "linux", "camera", "trophy").
+//
+// Content source: LinkedIn profile export (December 2026).
 
 export const portfolio = {
   person: {
     firstName: "Mahmudul",
     fullName: "Mahmudul Islam",
-    nickname: "Robince",
     location: "Dhaka, Bangladesh",
-    headline: "Firmware & Embedded System Engineer",
+    headline: "Embedded Linux & Firmware Engineer",
+    specialties: ["SoC Bring-up", "U-Boot", "Kernel", "Drivers", "Camera Systems", "H.265 Streaming", "Edge AI"],
     education: "BSc EEE, BUET",
     photo: "/myphoto.png",
     cv: "/Mahmudul-Islam-CV.pdf",
-    availability: "Open to opportunities",
+    availability: "Open to connect",
     introduction:
-      "I build intelligent connected devices — AI-powered cameras, IoT products and embedded Linux systems — from hardware interfaces all the way to the cloud. 5+ years shipping production firmware across IoT, Embedded Linux and Edge AI.",
+      "I build embedded systems from the silicon up — bootloader, kernel, drivers, firmware and the application that ships to customers. For nearly 6 years I've taken products from schematic to production for companies in Bangladesh, the US, Finland and Hong Kong.",
   },
 
   navigation: ["About", "Skills", "Projects", "Experience", "Achievements", "Contact"],
@@ -30,155 +32,218 @@ export const portfolio = {
 
   hero: {
     typingStrings: [
+      "Embedded Linux Engineer",
       "Firmware Engineer",
-      "Embedded Linux Developer",
       "IoT Product Builder",
-      "Edge AI Engineer",
+      "RTOS Developer",
       "Hardware Designer",
+      "Edge AI Engineer",
     ],
     // Played line by line in the hero terminal; the last line is typed out.
     bootLines: [
-      "[    0.000] booting mahmudul.fw v5.0 ...",
-      "[  OK  ] Mounted /dev/embedded_linux",
-      "[  OK  ] Loaded firmware: C/C++ · FreeRTOS",
-      "[  OK  ] Started edge-ai.service",
-      "[  OK  ] Linked: MQTT · BLE · LTE · RTSP",
+      "[    0.000] U-Boot → Linux kernel → Buildroot rootfs",
+      "[  OK  ] Started FreeRTOS (STM32 · ESP32-S3 · nRF52)",
+      "[  OK  ] Linked: Wi-Fi · BLE · LoRa · Sub-GHz · 4G",
+      "[  OK  ] Sensor network online (100 nRF nodes, TDM)",
+      "[  OK  ] Started edge-ai.service (NCNN)",
     ],
     bootCommand: "whoami",
     stats: [
-      { value: "5+", label: "years_shipping" },
-      { value: "6", label: "products_live" },
-      { value: "40+", label: "devices_flashed" },
-      { value: "3", label: "countries_served" },
+      { value: "~6", label: "years_in_embedded" },
+      { value: "10+", label: "products_built" },
+      { value: "5+", label: "chip_platforms" },
+      { value: "4", label: "countries_served" },
     ],
     // Encoded as UART frames on the hero oscilloscope.
-    scopeText: "ROBINCE",
+    scopeText: "MAHMUDUL",
   },
 
-  // Shown in the scrolling tech marquee under the hero.
+  // Shown as the `lsmod` module list in About.
   techStack: [
-    "C / C++", "Embedded Linux", "FreeRTOS", "Ingenic T31", "OpenWRT", "Yocto", "MQTT", "BLE",
-    "LTE / GSM", "RTSP / SRT", "H.265", "NCNN", "KiCad", "Altium", "Azure IoT", "Docker",
+    "C", "C++", "FreeRTOS", "Embedded Linux", "U-Boot", "Buildroot", "Device Drivers", "Ingenic T23/T31",
+    "ESP32-S3", "STM32", "nRF52840", "MIPI CSI-2", "H.265", "OpenWRT", "NCNN", "BLE",
+    "LoRa", "Sub-GHz RF", "GSM / 4G", "MQTT", "KiCad", "Raspberry Pi",
   ],
 
   about: {
     label: "About",
-    title: "Turning silicon into",
-    highlightedTitle: "smart products.",
+    title: "Building embedded systems",
+    highlightedTitle: "from the silicon up.",
     paragraphs: [
-      "I'm a Firmware & Embedded System Engineer with 5+ years of experience developing firmware, IoT devices, Embedded Linux solutions, AI-enabled camera systems and cloud-connected edge devices.",
-      "From bare-metal C on microcontrollers to Linux BSPs and Edge AI pipelines, I work across the full embedded stack. Currently at Teton Electronics, building next-generation smart camera platforms on Ingenic SoCs.",
+      "My work spans firmware and RTOS, embedded Linux, wireless connectivity, hardware design and on-device AI. I've taken embedded products — IoT sensors, gateways, wearables, motor controllers and cameras — from schematic to production for companies in Bangladesh, the US, Finland and Hong Kong.",
+      "At Teton Electronics I work across Embedded Linux platforms (U-Boot, kernel, Buildroot and drivers on Ingenic SoCs), ESP32-S3 firmware for Keocam — a Best of MWC 2025 winner — sub-GHz RF on STM32 and mmWave radar sensing.",
+      "Before that I built low-power RTOS sensors and OTA for a US client, a 4G OpenWRT gateway for a Finnish company, TRIAC motor control and an Ethernet switch driver, and led an IoT team whose livestock-monitoring network won the BASIS National ICT Award.",
+      "I'm open to connecting with embedded engineers, IoT architects, hardware founders and technology leaders building the next generation of intelligent devices.",
     ],
     facts: [
       { icon: "education", title: "BSc in EEE", subtitle: "BUET · 2016–2021" },
-      { icon: "location", title: "Based in", subtitle: "Dhaka, Bangladesh" },
+      { icon: "clients", title: "Clients", subtitle: "BD · US · FI · HK" },
       { icon: "publication", title: "IEEE Published", subtitle: "ICECE 2020" },
-      { icon: "clients", title: "Clients", subtitle: "USA · Finland · Remote" },
+      { icon: "language", title: "Languages", subtitle: "English · Bengali (native)" },
     ],
   },
 
   skillsSection: {
-    label: "Expertise",
+    label: "Toolbox",
     title: "Full-stack",
     highlightedTitle: "embedded engineering.",
-    description: "From bare-metal firmware to cloud-connected AI systems.",
+    description: "Bootloader to cloud: the tools and platforms I ship with.",
   },
 
   skills: [
-    { category: "Firmware Development", icon: "firmware", items: ["C / C++", "FreeRTOS", "Device Drivers", "Embedded Architecture", "Real-time Control", "Bare-metal"] },
-    { category: "Embedded Linux", icon: "linux", items: ["Linux Kernel / BSP", "OpenWRT", "BusyBox", "Cross-compilation", "Shell Scripting", "Yocto / OE"] },
-    { category: "Networking & Comms", icon: "network", items: ["TCP/IP", "MQTT / HTTP", "BLE / Wi-Fi", "GSM / LTE", "SRT / RTSP", "MIPI CSI-2"] },
-    { category: "Hardware & Interfaces", icon: "hardware", items: ["I2C / SPI / UART", "KiCad", "Altium Designer", "Schematic Capture", "Li-ion BMS", "Power Electronics"] },
-    { category: "AI & Computer Vision", icon: "ai", items: ["Edge AI", "NCNN", "Human Detection", "MobileNet", "Camera Pipeline", "Video Analytics"] },
-    { category: "Cloud & IoT", icon: "cloud", items: ["Azure IoT Hub", "MQTT Broker", "OTA Updates", "MongoDB", "Docker", "IoT Gateway"] },
+    { category: "Firmware & RTOS", icon: "firmware", items: ["C / C++", "FreeRTOS", "Device Drivers", "Power Optimisation", "OTA Updates", "Bash Automation"] },
+    { category: "Embedded Linux", icon: "linux", items: ["U-Boot", "Linux Kernel", "Buildroot / BusyBox", "OpenWRT", "Cross-compilation", "SoC Bring-up"] },
+    { category: "Connectivity & Security", icon: "network", items: ["Wi-Fi AP/STA", "BLE", "LoRa", "Sub-GHz RF", "GSM / 4G", "MQTT", "BLE Security Audits"] },
+    { category: "Hardware & Platforms", icon: "hardware", items: ["Ingenic T23/T31 · ESP32-S3", "STM32 · nRF52840", "UART · SPI · I2C · SDIO · USB", "KiCad / Eagle PCB", "Oscilloscope · Logic Analyser", "Power Profiling"] },
+    { category: "Camera & Video", icon: "camera", items: ["Sensor Bring-up", "ISP Tuning", "MIPI CSI-2", "HEVC / H.265", "SRT · RTSP · RTMP · WebRTC", "MediaMTX"] },
+    { category: "Edge AI & Sensing", icon: "ai", items: ["NCNN", "NanoDet-Plus", "MIPS32r2 Cross-compile", "mmWave Radar", "Person Detection", "Biosensors"] },
   ],
 
   projectsSection: {
     label: "Selected work",
     title: "Products I've",
     highlightedTitle: "helped ship.",
-    description: "End-to-end embedded products — hardware, firmware, networking, AI and cloud.",
+    description: "End-to-end embedded products — hardware, firmware, video, AI and cloud.",
   },
 
+  // Projects without an `image` get a generated schematic-style banner.
   projects: [
-    { title: "Keo Cam — AI Body Camera", subtitle: "Embedded Linux · Edge AI · Cloud", icon: "camera", description: "Full-stack AI-enabled body camera on the Ingenic T31 SoC. HEVC/H.265 encoding, RTSP/SRT live streaming, BLE provisioning, remote monitoring and cloud connectivity.", tags: ["Ingenic T31", "HEVC/H.265", "RTSP/SRT", "BLE", "Edge AI"], image: "/keocam.png", featured: true },
-    { title: "AI Human Detection Camera", subtitle: "Computer Vision · NCNN · Edge", icon: "vision", description: "Real-time human detection on embedded hardware using the NCNN inference engine and MobileNet, optimized for low-power edge deployment.", tags: ["NCNN", "MobileNet", "Computer Vision", "Embedded Linux"], image: "https://images.unsplash.com/photo-1620712943543-bcc4688e7485?w=900&q=80" },
-    { title: "Remote Battery Monitoring", subtitle: "IoT · Telecom · GSM/4G", icon: "battery", description: "Monitors 48V Li-ion backup batteries at telecom towers — voltage, current, SOC and temperature — with GSM/4G telemetry and real-time alerting.", tags: ["GSM/4G", "Li-ion BMS", "C Firmware", "Cloud"], image: "/bms.png" },
-    { title: "4G OpenWRT Cellular Router", subtitle: "OpenWRT · Networking", icon: "router", description: "OpenWRT-based cellular router with UART data ingestion, eMMC local storage and 4G/LTE uplink, delivered with full technical documentation.", tags: ["OpenWRT", "4G/LTE", "UART", "eMMC"], image: "/tespack_project.png" },
-    { title: "VuAI Workplace AI Sensor", subtitle: "RTOS · OTA · Power", icon: "sensor", description: "RTOS firmware optimization, power profiling and OTA updates via a Linux-based IoT gateway for a production workplace AI sensing device.", tags: ["FreeRTOS", "Power Optimization", "OTA", "Linux Gateway"], image: "/vuai.png" },
-    { title: "praniSheba IoT Base Station", subtitle: "TDM Sensor Network · KiCad", icon: "network", description: "Remote cowshed environment monitoring (NH3, CH4, temperature, humidity) over a custom TDM-based nRF sensor network with Wi-Fi and GSM uplink.", tags: ["nRF TDM", "Wi-Fi", "GSM", "KiCad PCB"], image: "/prianisheba_basestation.png" },
+    { title: "Keocam — Wearable Dashcam", subtitle: "Keotech, Hong Kong · ESP32-S3", icon: "camera", award: "Best of MWC 2025", description: "ESP32-S3 firmware for a wearable personal dashcam with loop recording, smartphone sync and emergency cloud upload. Keocam won a Best of MWC 2025 award (Gadgety Awards).", tags: ["ESP32-S3", "Loop Recording", "Smartphone Sync", "Cloud Upload"], image: "/keocam.png", featured: true },
+    { title: "VuAI Occupancy Sensor", subtitle: "Avuity, US · RTOS · OTA", icon: "sensor", description: "Battery-powered AI workplace sensor: optimised RTOS firmware for power and memory, fixed camera-capture and crash bugs for a stable release, and built OTA with a server on the Linux gateway.", tags: ["FreeRTOS", "Power Profiling", "OTA", "Linux Gateway"], image: "/vuai.png" },
+    { title: "Telecom Battery Monitoring", subtitle: "IoT · 48V Li-ion · BMS", icon: "battery", description: "Remote monitoring for 48V (50–200Ah) lithium-ion telecom tower batteries: reads voltage, current, state of charge and temperature from the BMS and sends push alerts.", tags: ["BMS", "GSM/4G", "C Firmware", "Alerts"], image: "/bms.png" },
+    { title: "praniSheba Prohori V2/V3", subtitle: "Cowshed monitoring · TDM sensor network", icon: "network", award: "BASIS National ICT Award 2022", description: "Real-time ammonia, methane, temperature and humidity monitoring over Wi-Fi and cellular. Designed a base station that collects data from up to 100 nRF sensor nodes using time-division multiplexing, and took the product to production.", tags: ["nRF TDM", "Wi-Fi", "GSM", "KiCad PCB", "40+ units"], image: "/prianisheba_basestation.png" },
+    { title: "4G Router + Sensor Gateway", subtitle: "Tespack, Finland · OpenWRT", icon: "router", description: "Dual-purpose OpenWRT device: a 4G LTE router that shares its connection while also acting as a sensor gateway — UART ingestion, eMMC buffering so no data is lost offline, and cloud upload over the same link.", tags: ["OpenWRT", "4G LTE", "UART", "eMMC"], image: "/tespack_project.png" },
+    { title: "Embedded Linux IP Camera", subtitle: "Teton · Ingenic T23/T31 (MIPS)", icon: "vision", description: "Full stack from U-Boot, kernel and Buildroot rootfs to drivers. Brought up 5 sensors with ISP tuning, built H.265 streaming over SRT/RTSP/RTMP/WebRTC, and ran NanoDet-Plus person detection on-device.", tags: ["U-Boot", "Buildroot", "IMX335", "H.265", "NCNN"] },
   ],
 
-  // Roles at the same company are grouped under one entry.
+  // Smaller builds shown as compact cards under the main projects.
+  otherProjects: [
+    { title: "Sub-GHz RF Remote Lock", icon: "lock", description: "STM32F103 firmware with the CMT2300A sub-GHz transceiver.", tags: ["STM32", "CMT2300A"] },
+    { title: "mmWave Presence Sensing", icon: "radar", description: "LD2410D, RD-03D and C4001 radar integration for presence and intrusion sensing.", tags: ["mmWave", "Radar"] },
+    { title: "BLE Security Audits", icon: "security", description: "Firmware auditing and protocol analysis of BLE devices (ST17H66), finding weaknesses in pairing and command handling.", tags: ["BLE", "Security"] },
+    { title: "PraniSheba Bolus", icon: "sensor", description: "Firmware for an in-cattle biosensor whose data feeds an ML model that predicts heat cycles and detects disease.", tags: ["Biosensor", "ML data"] },
+    { title: "TRIAC Motor Control + KSZ8863", icon: "firmware", description: "Zero-cross detection and phase-angle firing for AC motors, plus a driver for a 3-port managed Ethernet switch.", tags: ["TRIAC", "Ethernet driver"] },
+    { title: "Medical ECG SoC Evaluation", icon: "ai", description: "R&D evaluating i.MX93, RK3568 and i.MX8M Plus for a medical-grade ECG device with on-device AI.", tags: ["i.MX93", "RK3568"] },
+  ],
+
+  // Roles at the same company are grouped under one entry. A role can use
+  // `points` for a flat list, or `groups` for labelled sub-lists.
   experience: [
     {
-      company: "Teton Electronics Ltd", logo: "/TE.jpeg", location: "Dhaka, Bangladesh",
+      company: "Teton Electronics", logo: "/TE.jpeg", location: "Dhaka, Bangladesh",
       roles: [
-        { title: "Embedded System Engineer", period: "Jul 2024 – Present", current: true, points: [
-          "Firmware for smart camera & IoT products on Ingenic T31/T23 SoCs running Embedded Linux",
-          "IMX327 / GC4653 sensor integration, MIPI CSI-2 and an HEVC/H.265 RTSP/SRT streaming pipeline",
-          "OTA firmware architecture and cross-team integration with hardware & software partners",
-        ] },
+        {
+          title: "Embedded System Engineer", period: "Jul 2024 – Present", current: true,
+          summary: "Firmware and embedded Linux engineer for Teton's camera, IoT and client hardware products.",
+          groups: [
+            { label: "Embedded Linux camera platform (Ingenic T23/T31, MIPS)", points: [
+              "Build and maintain the full software stack: U-Boot, Linux kernel, Buildroot/BusyBox rootfs and device drivers",
+              "Bring up camera sensors (IMX327, IMX335, GC4653, GC2053, SC2336) and tune the ISP, including day/night switching and fixing white-balance flicker",
+              "Built live HEVC/H.265 streaming over SRT, RTSP, RTMP and WebRTC using MediaMTX",
+              "Deployed on-device person detection: cross-compiled NCNN for MIPS32r2 and ran NanoDet-Plus in a parallel thread on the video pipeline, driving a GPIO relay alarm",
+              "Built Wi-Fi AP/STA onboarding with a connection watchdog and automatic fallback to AP mode",
+            ] },
+            { label: "Client products", points: [
+              "Keocam (Keotech, Hong Kong): ESP32-S3 firmware for a wearable dashcam — Best of MWC 2025 (Gadgety Awards)",
+              "RF remote lock: firmware on STM32F103 with the CMT2300A sub-GHz transceiver",
+              "mmWave radar integration (LD2410D, RD-03D, C4001) for presence and intrusion sensing",
+            ] },
+            { label: "R&D", points: [
+              "Evaluating SoCs and SoMs (i.MX93, RK3568, i.MX8M Plus) for a medical-grade ECG device with on-device AI",
+            ] },
+          ],
+        },
       ],
     },
     {
-      company: "ACluster LLC", logo: "/AC.png", location: "USA · Remote",
+      company: "AClusterLLC", logo: "/AC.png", location: "Maryland, United States",
       roles: [
         { title: "Embedded Software Engineer", period: "Apr 2024 – Jul 2024", points: [
-          "TRIAC-based AC motor controller firmware with phase-angle speed control",
-          "Driver-level support for managed Ethernet switch embedded systems",
+          "Firmware for TRIAC-based AC motor controllers with zero-cross detection and phase-angle firing for smooth variable-speed operation",
+          "Device driver for the KSZ8863 3-port managed Ethernet switch: initialisation, register configuration and per-port management",
+          "C prototype of an Amazon-style automated product sorting system with simulated sensor inputs",
         ] },
       ],
     },
     {
-      company: "Tespack Ltd", logo: "/TP.jpeg", location: "Helsinki, Finland · Remote",
+      company: "Tespack Ltd", logo: "/TP.jpeg", location: "Helsinki, Finland",
       roles: [
         { title: "Embedded Project Consultant", period: "Oct 2023 – Jan 2024", points: [
-          "Led 4G cellular router development on OpenWRT",
-          "UART pipeline, eMMC storage and cellular data transmission",
+          "Led development of a dual-purpose OpenWRT device: a 4G LTE router that also works as a sensor gateway",
+          "Built the sensor data path: UART ingestion, eMMC buffering so nothing is lost when the network drops, and cloud upload over the same 4G link",
+          "Configured the cellular modem, routing and networking so data upload and router traffic run side by side",
+          "Wrote build and setup documentation so Tespack's in-house team could reproduce and maintain the device",
         ] },
       ],
     },
     {
-      company: "Binate Solutions (for Avuity LLC)", logo: "/BS.jpeg", location: "Dhaka, Bangladesh",
+      company: "Binate Solutions Ltd.", logo: "/BS.jpeg", location: "Dhaka, Bangladesh",
       roles: [
-        { title: "Embedded Software Engineer", period: "Jul 2023 – Mar 2024", points: [
-          "Optimized the VuAI workplace AI sensor for performance, memory and power on RTOS",
-          "Resolved camera capture failures and production instability",
-          "OTA firmware updates via a Linux-based IoT gateway",
-        ] },
+        {
+          title: "Embedded Software Engineer", period: "Jul 2023 – Mar 2024",
+          summary: "On Avuity LLC's (US) IoT and AI team, reporting to their Director of IoT and AI, working on VuAI — a battery-powered, AI-based workplace occupancy sensor.",
+          points: [
+            "Optimised RTOS firmware for performance, memory and power on a battery-powered camera sensor",
+            "Fixed critical field bugs, including camera capture failures and random crashes, and delivered a stable production release",
+            "Measured and reduced power across deep-sleep and light-sleep modes with a power profiler kit, and added accurate uptime tracking",
+            "Built over-the-air firmware updates, including the OTA server on the Linux-based IoT gateway",
+            "Ran unit, integration and system testing, and documented the hardware block diagram",
+          ],
+        },
       ],
     },
     {
       company: "adorsho praniSheba Ltd", logo: "/AP.png", location: "Dhaka, Bangladesh",
       roles: [
-        { title: "Senior IoT Engineer", period: "Oct 2022 – Jun 2023", points: [
-          "Led the IoT team; authored PRDs and product roadmaps",
-          "Hardware research, PCB layout (KiCad), firmware and end-to-end delivery",
+        {
+          title: "Senior IoT Engineer", period: "Oct 2022 – Jun 2023",
+          summary: "Led the IoT team, reporting to the CTO. Owned PRDs, development roadmaps and client communication.",
+          points: [
+            "Led development of praniSheba Prohori V2/V3, real-time cowshed monitoring that won the BASIS National ICT Award 2022",
+            "Designed a base station collecting data from up to 100 nRF sensor nodes using time-division multiplexing",
+            "Built firmware for PraniSheba Bolus, an in-cattle biosensor feeding an ML model for heat-cycle prediction and disease detection",
+            "Built remote monitoring for 48V (50–200Ah) Li-ion telecom tower batteries with push alerts",
+            "Designed schematics and PCBs, and demonstrated products to government bodies including Bangladesh Fire Service & Civil Defence",
+          ],
+        },
+        { title: "IoT Engineer", period: "Jul 2021 – Oct 2022", points: [
+          "Designed schematics, PCBs and custom footprints in KiCad and Eagle",
+          "Wrote reusable firmware libraries: asynchronous GSM driver, TDM sensor network and flash-memory data logger",
+          "Took Prohori from prototype to production: assembled and quality-tested 40+ devices",
+          "Automated firmware flashing and production testing with Bash scripts",
         ] },
-        { title: "IoT Engineer", period: "Mar 2021 – Oct 2022", points: [
-          "Multi-product IoT development: hardware design, firmware and PCB",
-          "Custom firmware libraries: async GSM, TDM sensor network, flash handler",
-          "Assembled and tested 40+ IoT devices; automated flashing with Bash",
+        { title: "IoT Intern", period: "Mar 2021 – Jun 2021", points: [
+          "Diagnosed faults in the battery-capacity measurement system and designed an improved version",
+          "Deployed and field-tested devices at the company's R&D farm",
         ] },
+      ],
+    },
+    {
+      company: "UDVASH", location: "Dhaka, Bangladesh",
+      roles: [
+        { title: "Chemistry Instructor", period: "Jan 2016 – Dec 2017", points: [] },
       ],
     },
   ],
 
   achievements: [
-    { icon: "trophy", title: "BASIS National ICT Award 2022", subtitle: "Winner — Industrial-Agriculture category" },
-    { icon: "medal", title: "Inter-University Project Competition", subtitle: "Champion — 2018" },
-    { icon: "publication", title: "IEEE Publication", subtitle: "ICECE 2020 — Signal Processing" },
-    { icon: "globe", title: "International Client Projects", subtitle: "USA · Finland · Remote engineering" },
+    { icon: "trophy", title: "BASIS National ICT Award 2022", subtitle: "Winner — Industrial-Agriculture (praniSheba Prohori)" },
+    { icon: "award", title: "Best of MWC 2025 — Gadgety Awards", subtitle: "Keocam, for which I wrote the ESP32-S3 firmware" },
+    { icon: "medal", title: "Inter-University Project Competition 2018", subtitle: "Champion" },
+    { icon: "publication", title: "IEEE Publication", subtitle: "ICECE 2020" },
+    { icon: "medal", title: "Fury Race — Mechanical Festival 2016", subtitle: "Second Runners-up" },
+    { icon: "medal", title: "Model Ship & Propulsion Competition", subtitle: "Second Runners-up" },
   ],
 
   certifications: [
-    { name: "Microsoft Azure Fundamentals", issuer: "Microsoft", icon: "cloud" },
-    { name: "Cisco Certified Network Associate", issuer: "Cisco (CCNA)", icon: "network" },
+    { name: "Microsoft Certified: Azure Fundamentals", issuer: "Microsoft" },
+    { name: "Advanced Cisco Routing: RIPv2, EIGRP, and OSPF" },
+    { name: "IoT Foundations: Low-Power Wireless Networking" },
+    { name: "Introduction to 5G" },
   ],
 
   contact: {
-    description: "Open to embedded systems roles, IoT consulting, PCB design, firmware projects and Edge AI. Available for remote and international work.",
+    description: "Open to connecting with embedded engineers, IoT architects, hardware founders and technology leaders building the next generation of intelligent devices.",
     phone: { label: "Phone", value: "+880 1811 177722", href: "tel:+8801811177722" },
   },
 };

@@ -56,7 +56,7 @@ export default function Navbar({ person, navigation }) {
     >
       <nav className="mx-auto flex h-16 max-w-6xl items-center justify-between px-5 sm:px-8">
         <a href="#top" className="flex items-center gap-1 font-mono text-sm">
-          <span className="text-accent">{person.nickname.toLowerCase()}@portfolio</span>
+          <span className="text-accent">{person.firstName.toLowerCase()}<span className="hidden sm:inline">@portfolio</span></span>
           <span className="text-subtle">:~$</span>
           <span className="ml-1 inline-block h-4 w-2 animate-blink bg-accent" />
         </a>

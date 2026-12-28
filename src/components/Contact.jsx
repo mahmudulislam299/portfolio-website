@@ -18,7 +18,7 @@ function Field({ flag, children, className = "" }) {
   );
 }
 
-export function Contact({ contact, socialLinks }) {
+export function Contact({ contact, socialLinks, user }) {
   const [form, setForm] = useState(EMPTY_FORM);
   const [status, setStatus] = useState({ type: "idle", message: "" });
   const email = socialLinks.find(link => link.label === "Email");
@@ -87,7 +87,7 @@ export function Contact({ contact, socialLinks }) {
         </div>
 
         <Reveal delay={0.1}>
-          <TerminalWindow title="~/robince — send_message.sh" bodyClassName="p-5 sm:p-6">
+          <TerminalWindow title={`~/${user} — send_message.sh`} bodyClassName="p-5 sm:p-6">
             <form onSubmit={onSubmit}>
               <p className="mb-5"><span className="text-accent-2">$</span> ./send_message.sh <span className="text-subtle"></span></p>
               <div className="grid gap-4 sm:grid-cols-2">

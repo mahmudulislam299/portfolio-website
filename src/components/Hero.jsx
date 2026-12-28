@@ -6,7 +6,7 @@ import { BootTerminal, Oscilloscope, PcbTraces } from "./Hardware";
 
 const EASE = [0.16, 1, 0.3, 1];
 
-const toCommand = word => word.toLowerCase().replace(/[^a-z0-9]+/g, "_");
+const toCommand = word => word.toLowerCase().replace(/[^a-z0-9.]+/g, "_");
 
 function RotatingRole({ words, interval = 2600 }) {
   const [index, setIndex] = useState(0);
@@ -52,12 +52,12 @@ function CameraFeed({ src, alt }) {
   );
 }
 
-export default function Hero({ person, hero, socialLinks }) {
+export default function Hero({ person, hero, socialLinks, user }) {
   const linkedin = socialLinks.find(link => link.label === "LinkedIn");
   const github = socialLinks.find(link => link.label === "GitHub");
 
   return (
-    <section id="top" className="relative isolate overflow-hidden pt-28 sm:pt-36">
+    <section id="top" className="relative isolate overflow-hidden pt-28 pb-16 sm:pt-36 sm:pb-20">
       <PcbTraces />
       <div aria-hidden="true" className="absolute top-0 left-1/2 -z-10 h-[460px] w-[900px] -translate-x-1/2 rounded-full bg-accent/10 blur-[120px]" />
 
@@ -117,33 +117,36 @@ export default function Hero({ person, hero, socialLinks }) {
           initial={{ opacity: 0, y: 24 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 1, delay: 0.25, ease: EASE }}
-          className="relative mx-auto w-full max-w-md lg:max-w-none lg:pl-16"
+          className="relative mx-auto w-full max-w-sm lg:max-w-[420px] lg:justify-self-end"
         >
           <CameraFeed src={person.photo} alt={person.fullName} />
-          <div className="relative z-10 mx-4 -mt-24 sm:mx-10 lg:absolute lg:bottom-10 lg:-left-6 lg:m-0 lg:w-[330px]">
-            <BootTerminal lines={hero.bootLines} command={hero.bootCommand} output={`${person.fullName.toLowerCase()} — ${person.headline.toLowerCase()}`} />
-          </div>
         </motion.div>
       </div>
 
-      <div className="mx-auto mt-20 max-w-6xl px-5 sm:px-8">
-        <motion.div
-          initial={{ opacity: 0, y: 20 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ delay: 0.6, duration: 0.8, ease: EASE }}
-          className="overflow-hidden rounded-md border border-line bg-surface/70 backdrop-blur"
-        >
-          <dl className="grid grid-cols-2 gap-px bg-line lg:grid-cols-4">
+      <motion.div
+        initial={{ opacity: 0, y: 20 }}
+        animate={{ opacity: 1, y: 0 }}
+        transition={{ delay: 0.6, duration: 0.8, ease: EASE }}
+        className="mx-auto mt-16 grid max-w-6xl grid-cols-1 gap-5 px-5 sm:px-8 lg:grid-cols-2"
+      >
+        <BootTerminal
+          title={`root@${user}: ~`}
+          lines={hero.bootLines}
+          command={hero.bootCommand}
+          output={`${person.fullName.toLowerCase()} — ${person.headline.toLowerCase()}`}
+        />
+        <div className="flex flex-col overflow-hidden rounded-md border border-line bg-surface/70 backdrop-blur">
+          <dl className="grid flex-1 grid-cols-2 gap-px bg-line">
             {hero.stats.map(stat => (
-              <div key={stat.label} className="flex flex-col-reverse gap-1 bg-surface p-5 sm:p-6">
+              <div key={stat.label} className="flex flex-col-reverse justify-end gap-1 bg-surface p-5">
                 <dt className="font-mono text-xs text-subtle">{stat.label}</dt>
                 <dd className="glow font-mono text-3xl font-semibold text-accent sm:text-4xl">{stat.value}</dd>
               </div>
             ))}
           </dl>
           <Oscilloscope text={hero.scopeText} />
-        </motion.div>
-      </div>
+        </div>
+      </motion.div>
     </section>
   );
 }

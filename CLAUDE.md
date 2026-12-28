@@ -1,7 +1,7 @@
 # CLAUDE.md
 
-Personal portfolio for Mahmudul Islam (Robince), Firmware & Embedded System Engineer.
-Deployed on Vercel with `vercel --prod`.
+Personal portfolio for Mahmudul Islam, Embedded Linux & Firmware Engineer.
+Live at https://mahmudulislam299.vercel.app. The folder is linked to the Vercel project `mahmudulislam299`; deploy with `npx vercel --prod`.
 
 ## Stack
 
@@ -22,14 +22,19 @@ npm run preview   # serve the built dist/
 
 There are no tests or linter. Run `npm run build` to verify changes.
 
+## Content source
+
+- Site content follows the owner's LinkedIn profile export (`Profile.pdf` in the repo root, which is untracked). When the profile changes, update `src/portfolioData.js` from the new PDF, and don't invent facts that aren't in it.
+- Use the name **Mahmudul** only. Don't use the nickname "Robince" anywhere: not in the UI, terminal usernames, meta tags or the oscilloscope text. The shell username in the UI comes from `person.firstName` (`user` in `App.jsx`).
+
 ## Layout
 
 - `src/portfolioData.js`: **all site content** (text, projects, jobs, links). Content changes go here, not in components.
 - `src/App.jsx`: composes the sections and passes data down.
 - `src/components/Navbar.jsx`: floating nav, active-section tracking, theme toggle, mobile menu.
-- `src/components/Hero.jsx`: hero, rotating role, camera-feed photo, stats.
+- `src/components/Hero.jsx`: hero, rotating role, camera-feed photo, and a panel row with the boot terminal beside the stats and oscilloscope.
 - `src/components/Hardware.jsx`: PCB trace background, UART oscilloscope, boot terminal.
-- `src/components/Sections.jsx`: About (with the `lsmod` tech list), Skills, Projects (with lightbox), Experience (`git log` style), Achievements.
+- `src/components/Sections.jsx`: About (with the `lsmod` tech list), Skills, Projects (with lightbox, schematic banners for image-less projects and an "also built" grid), Experience (`git log` style, with optional role `summary` and labelled `groups`), Achievements.
 - `src/components/Contact.jsx`: contact form and footer.
 - `src/components/ui.jsx`: shared `Reveal`, `ChipCard`, `TerminalWindow`, `SectionHeading`, `Section`.
 - `src/components/icons.jsx`: maps `icon` names used in the data file to Lucide icons.
@@ -41,7 +46,10 @@ There are no tests or linter. Run `npm run build` to verify changes.
 - Use semantic color utilities (`bg-bg`, `bg-surface`, `text-fg`, `text-muted`, `text-subtle`, `border-line`, `text-accent`, `text-on-accent`) rather than raw colors, so light and dark mode both work. Dark mode is class-based (`.dark` on `<html>`, set before first paint in `index.html`) and is the default.
 - Section ids must match the strings in `portfolio.navigation`, because the nav links and active-state tracking depend on them.
 - New `icon` values must be added to the map in `icons.jsx`.
-- Keep layouts responsive down to about 360px. Check at phone width as well as desktop.
+- `ChipCard`: `className` styles the outer shell (padding, margin). Put layout classes such as `flex` and `gap` in `innerClassName`, because children render inside an inner wrapper.
+- Never place overlays (terminals, cards, badges) over the hero photo. The owner's face must stay unobstructed.
+- Inside a CSS grid, use `grid-cols-1` or `minmax(0,1fr)` and `min-w-0` wherever there's `truncate` or `whitespace-pre` text, or long lines will widen the page on phones.
+- Keep layouts responsive down to about 360px. Check at phone width (390px) as well as desktop, and confirm `document.documentElement.scrollWidth` equals the viewport width.
 
 ## Development log (required)
 

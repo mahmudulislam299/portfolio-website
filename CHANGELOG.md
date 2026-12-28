@@ -2,6 +2,58 @@
 
 Development log for the portfolio. Newest entries first.
 
+## 2026-12-15 — Broaden focus beyond cameras
+
+Owner feedback: the site read as camera-only, and it should show the full range of embedded product work.
+
+- `portfolioData.js`:
+  - Removed the `camera_sensors_brought_up` and `devices_to_production` stats. They're replaced by `products_built: 10+` (12 products are listed in the profile) and `chip_platforms: 5+` (Ingenic, ESP32-S3, STM32, nRF52840, Raspberry Pi).
+  - Rotating hero roles are now Embedded Linux, Firmware, IoT Product Builder, RTOS, Hardware Designer and Edge AI. The camera-specific "SoC Bring-up", "Camera Systems" and "H.265 Streaming" are gone.
+  - Boot-terminal lines now cover bootloader, FreeRTOS on MCUs, wireless links, the TDM sensor network and Edge AI, instead of a camera pipeline.
+  - About text now lists the breadth of products (sensors, gateways, wearables, motor control, cameras) and pre-Teton work.
+  - Skills reordered so camera and video comes after firmware, Linux, connectivity and hardware.
+  - Projects reordered so the two camera projects aren't adjacent.
+  - `lsmod`: swapped MediaMTX for OpenWRT.
+  - The Clients fact is shortened to "BD · US · FI · HK" so it no longer truncates.
+- `index.html`: the meta description now covers IoT, RTOS, Linux, connectivity, hardware and Edge AI.
+
+## 2026-12-15 — Content from LinkedIn PDF, no nickname, photo unobstructed
+
+Owner feedback: drop "Robince", stop the boot terminal covering the photo, and rebuild the content from the LinkedIn profile PDF.
+
+- **Name**: removed "Robince" everywhere. This covers the `person.nickname` field, the hero "aka" line, the navbar prompt (now `mahmudul@portfolio:~$`), the terminal titles (`root@mahmudul`, `~/mahmudul`), the git-log author, the oscilloscope text (now "MAHMUDUL") and the `index.html` meta tags. `App.jsx` derives a `user` from `person.firstName` and passes it down.
+- **Hero layout** (`Hero.jsx`): the boot terminal no longer overlaps the photo. It now sits in a two-column panel beside the stats and oscilloscope. Also:
+  - rotating roles keep dots (`h.265_streaming`)
+  - added bottom padding to the hero
+  - on phones the navbar prompt shortens to `mahmudul:~$`
+- **Content** (`portfolioData.js`), from `Profile.pdf`:
+  - Headline is now "Embedded Linux & Firmware Engineer", with new intro and About text (silicon-up summary; clients in BD, US, Finland and Hong Kong).
+  - Stats: ~6 years, 5 camera sensors brought up, 40+ devices to production, 4 countries.
+  - Boot lines, tech stack and all 6 skill groups were rewritten to match the PDF toolbox.
+  - Projects:
+    - Keocam corrected to ESP32-S3 (it was wrongly listed as Ingenic T31), with the Best of MWC 2025 badge.
+    - New "Embedded Linux IP Camera" project on Ingenic T23/T31.
+    - Prohori now carries the BASIS award badge.
+    - New `otherProjects` "also built" grid: RF lock, mmWave, BLE security, Bolus, TRIAC/KSZ8863, ECG SoC evaluation.
+  - Experience:
+    - all roles now have the PDF's full bullets
+    - Teton's bullets are split into labelled groups
+    - added role summaries
+    - added the IoT Intern role and UDVASH (Chemistry Instructor)
+  - Achievements: added Best of MWC 2025, Fury Race 2016 and Model Ship competition entries.
+  - Certifications replaced with the PDF's four. The old CCNA entry was removed because it isn't in the profile.
+  - Added a Languages fact.
+- **Components**:
+  - `Sections.jsx`: `SchematicBanner` for projects with no image; award badge; "also built" grid; `Diff` bullet list with role `summary` and `groups`; initials fallback for companies with no logo; optional certification issuer.
+  - `icons.jsx`: added language, lock, radar, security and award icons.
+- **Bug fix** (`ui.jsx`): `ChipCard` layout classes were being applied to the outer shell, while children sat in an inner wrapper. That silently broke `flex` layouts (fact cards stacked) and caused horizontal overflow on phones. Layout classes now go in a new `innerClassName` prop, and both wrappers get `min-w-0`.
+- Updated `CLAUDE.md`: content-source rule, no-nickname rule, keep-the-photo-clear rule, and the `ChipCard` and grid overflow conventions.
+
+**Open items**
+- `public/Mahmudul-Islam-CV.pdf` is still missing, so the cv.pdf button doesn't work. `Profile.pdf` could be used as the CV if the owner wants it public.
+- The IEEE paper is listed as "ICECE 2020" from the old site data; the PDF only says "IEEE-published".
+- The "Embedded Linux IP Camera" project has no photo, so it shows a generated schematic banner. Add an image to `public/` and set `image` to replace it.
+
 ## 2026-12-14 — First Vercel deploy of the redesign
 
 - Linked the local folder to the Vercel project `mahmudulislam299` and deployed to production at https://mahmudulislam299.vercel.app.
