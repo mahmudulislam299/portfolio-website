@@ -2,6 +2,11 @@
 
 Development log for the portfolio. Newest entries first.
 
+## 2026-12-28 — Production deploy; keep Profile.pdf out of uploads
+
+- Deployed to https://mahmudulislam299.vercel.app with `npx vercel --prod`. The deploy includes the Publications section, the YouTube channel, the oscilloscope stats, the Toolbox stack, the opcode PCB tracks, the project photos and the Base Station and Bolus projects. The new photos and content were confirmed live.
+- `.vercelignore` (new): excludes `Profile.pdf`, other root PDFs (a CV in `public/` is still allowed) and `.env*`. The CLI had uploaded the untracked `Profile.pdf` as deploy source. It was never served publicly (`/Profile.pdf` falls through to the SPA page), but it shouldn't leave the machine.
+
 ## 2026-12-28 — PraniSheba Bolus promoted to a main project
 
 The owner couldn't find the bolus project, which was a small card in "also built".

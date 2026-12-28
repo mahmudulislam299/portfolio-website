@@ -1,0 +1,5 @@
+# Personal files that must never be uploaded to Vercel.
+Profile.pdf
+*.pdf
+!public/*.pdf
+.env*
