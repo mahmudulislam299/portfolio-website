@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useState } from "react";
 import { AnimatePresence, motion } from "motion/react";
 import { ArrowUpRight, BadgeCheck, ChevronDown, ChevronLeft, ChevronRight, Images, Maximize2, Play, X } from "lucide-react";
-import { DataIcon } from "./icons";
+import { DataIcon, Flag } from "./icons";
 import { ChipCard, Reveal, Section, SectionHeading, TerminalWindow } from "./ui";
 
 const pad = n => String(n).padStart(2, "0");
@@ -42,7 +42,10 @@ function Fact({ fact }) {
         <ul className="mt-3 grid grid-cols-1 gap-2 border-t border-line pt-3 sm:grid-cols-2">
           {fact.regions.map(r => (
             <li key={r.code} className="flex min-w-0 items-center gap-2.5" title={r.name}>
-              <span className="grid h-6 w-8 shrink-0 place-items-center rounded-[3px] border border-accent/50 font-mono text-[10px] font-semibold text-accent">{r.code}</span>
+              <span className="flex shrink-0 items-center gap-1.5 rounded-[3px] border border-accent/40 py-1 pr-1.5 pl-1">
+                <Flag code={r.code} />
+                <span className="font-mono text-[10px] font-semibold text-accent">{r.code}</span>
+              </span>
               <span className="min-w-0">
                 <span className="block font-mono text-[10px] text-subtle">{r.name}</span>
                 <span className="block truncate text-[13px] text-muted">{r.clients}</span>
@@ -533,10 +536,10 @@ function JobChip({ job, refdes, current }) {
             type="button"
             onClick={() => setOpen(o => !o)}
             aria-expanded={open}
-            className="inline-flex items-center gap-1.5 font-mono text-xs text-muted transition-colors hover:text-accent"
+            className="action-btn"
           >
             <ChevronDown size={14} className={`transition-transform ${open ? "rotate-180" : ""}`} />
-            {open ? "collapse" : <>git show <span className="text-accent">+{hidden} lines</span></>}
+            {open ? "collapse" : <>git show · see more <span className="count">+{hidden} lines</span></>}
           </button>
         )}
       </div>
@@ -723,10 +726,10 @@ function PublicationCard({ paper, number }) {
             type="button"
             onClick={() => setOpen(o => !o)}
             aria-expanded={open}
-            className="inline-flex items-center gap-1.5 font-mono text-xs text-muted transition-colors hover:text-accent"
+            className="action-btn"
           >
             <ChevronDown size={14} className={`transition-transform ${open ? "rotate-180" : ""}`} />
-            {open ? "hide abstract" : "cat abstract.txt"}
+            {open ? "hide abstract" : <>cat abstract.txt <span className="count">read abstract</span></>}
           </button>
           <AnimatePresence initial={false}>
             {open && (
@@ -936,10 +939,10 @@ export function Gallery({ projects, otherProjects, achievements, certifications 
             type="button"
             onClick={expanded ? collapse : () => setExpanded(true)}
             aria-expanded={expanded}
-            className="inline-flex items-center gap-2 rounded-[4px] border border-accent/50 px-4 py-2 font-mono text-xs text-accent transition-colors hover:bg-accent hover:text-on-accent"
+            className="action-btn px-5 py-2.5 text-[13px]"
           >
-            <ChevronDown size={14} className={`transition-transform ${expanded ? "rotate-180" : ""}`} />
-            {expanded ? "show fewer frames" : `load ${rest} more frame${rest > 1 ? "s" : ""}`}
+            <ChevronDown size={15} className={`transition-transform ${expanded ? "rotate-180" : ""}`} />
+            {expanded ? "show fewer photos" : <>see more photos <span className="count">+{rest}</span></>}
           </button>
           <span className="h-px flex-1 bg-gradient-to-l from-transparent to-line" />
         </div>

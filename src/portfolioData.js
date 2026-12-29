@@ -92,8 +92,6 @@ export const portfolio = {
         { code: "FI", name: "Finland", clients: "Tespack" },
         { code: "HK", name: "Hong Kong", clients: "Keotech (Keocam)" },
       ] },
-      { icon: "publication", title: "IEEE Published", subtitle: "ICECE 2020" },
-      { icon: "language", title: "Languages", subtitle: "English · Bengali (native)" },
     ],
   },
 

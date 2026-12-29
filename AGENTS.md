@@ -53,6 +53,7 @@ There are no tests or linter. Run `npm run build` to verify changes.
   Each skin overrides the same tokens in `src/index.css` for light and dark. The owner chose blueprint as the default but wants all of them kept, so keep every skin working, and use only semantic colour tokens so new UI works in every skin.
 - Section ids must match the strings in `portfolio.navigation`, because the nav links and active-state tracking depend on them.
 - New `icon` values must be added to the map in `icons.jsx`.
+- Social links (LinkedIn, GitHub, YouTube) use their brand colours through `.brand-tile` and `.brand-<name>` in `index.css`. Countries use the SVG `Flag` component from `icons.jsx`, because Windows doesn't render flag emoji. Expand and "see more" buttons use `.action-btn` so they read clearly as buttons.
 - `ChipCard`: `className` styles the outer shell (padding, margin). Put layout classes such as `flex` and `gap` in `innerClassName`, because children render inside an inner wrapper.
 - Never place overlays (terminals, cards, badges) over the hero photo. The owner's face must stay unobstructed.
 - Inside a CSS grid, use `grid-cols-1` or `minmax(0,1fr)` and `min-w-0` wherever there's `truncate` or `whitespace-pre` text, or long lines will widen the page on phones.

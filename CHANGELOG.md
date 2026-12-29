@@ -2,6 +2,24 @@
 
 Development log for the portfolio. Newest entries first.
 
+## 2026-12-29 — Brand-coloured socials, country flags, clearer actions, highlighted contact form; deploy
+
+- `index.css`, `Hero.jsx`, `Contact.jsx`: LinkedIn, GitHub and YouTube now use their own brand colours so they stand out.
+  - New `.brand-tile` with `.brand-linkedin`, `.brand-github` and `.brand-youtube` gives a tinted tile with a brand-colour glow on hover. It is used for the hero icons and the contact connector pins.
+  - The footer links are drawn in brand colour.
+  - Each brand has light and dark values.
+- `icons.jsx`, `Sections.jsx`: the "Clients & teams" country rows show a small SVG flag before the country code (BD, US, FI, HK). New `Flag` component; SVG because Windows doesn't render flag emoji.
+- `portfolioData.js`: removed the "IEEE Published" and "Languages" About facts, at the owner's request.
+- `index.css`, `Sections.jsx`: new `.action-btn` style for the "see more" actions: a tinted, glowing button with a filled count chip. It is used for:
+  - "cat abstract.txt · read abstract" in Publications
+  - "git show · see more +N lines" in Experience
+  - "see more photos +N" in Gallery (was "load N more frames")
+- `Contact.jsx`, `index.css`: the `send_message.sh` form stands out more.
+  - It has a glowing border that slowly cycles between the two accent colours (`.send-ring`).
+  - A "● fastest way to reach me" badge sits on its top-right edge.
+  - A plain-language invite line sits under the command.
+- Checked at 390px and 1440px in the blueprint skin; `scrollWidth` equals the viewport on phones. Pushed to GitHub and deployed.
+
 ## 2026-12-29 — Blueprint is the default theme; deploy
 
 - At the owner's request **blueprint** is now the default skin.

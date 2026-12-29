@@ -112,9 +112,9 @@ export default function Hero({ person, hero, socialLinks, user, current }) {
                 <Download size={15} /> cv.pdf
               </a>
             )}
-            <div className="flex items-center gap-1">
-              {[{ link: linkedin, Icon: LinkedinIcon }, { link: github, Icon: GithubIcon }, { link: youtube, Icon: YoutubeIcon }].map(({ link, Icon }) => (
-                <a key={link.label} href={link.href} target="_blank" rel="noreferrer" aria-label={link.label} className="grid size-11 place-items-center rounded-[4px] text-muted transition-colors hover:bg-surface-2 hover:text-accent">
+            <div className="flex items-center gap-2">
+              {[{ link: linkedin, Icon: LinkedinIcon, brand: "brand-linkedin" }, { link: github, Icon: GithubIcon, brand: "brand-github" }, { link: youtube, Icon: YoutubeIcon, brand: "brand-youtube" }].map(({ link, Icon, brand }) => (
+                <a key={link.label} href={link.href} target="_blank" rel="noreferrer" aria-label={link.label} className={`brand-tile ${brand} grid size-11 place-items-center rounded-[4px]`}>
                   <Icon size={19} />
                 </a>
               ))}

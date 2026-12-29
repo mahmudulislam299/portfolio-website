@@ -61,3 +61,47 @@ export function YoutubeIcon({ size = 18, ...props }) {
     </svg>
   );
 }
+
+// Small country flags (3:2), drawn as SVG because Windows doesn't render flag
+// emoji. Simplified, but recognisable at 20px.
+const FLAGS = {
+  BD: (
+    <>
+      <rect width="30" height="20" fill="#006a4e" />
+      <circle cx="13.5" cy="10" r="6" fill="#f42a41" />
+    </>
+  ),
+  US: (
+    <>
+      <rect width="30" height="20" fill="#fff" />
+      {[0, 2, 4, 6, 8, 10, 12].map(n => <rect key={n} y={(n * 20) / 13} width="30" height={20 / 13} fill="#b22234" />)}
+      <rect width="13" height={(20 / 13) * 7} fill="#3c3b6e" />
+      {[[2.5, 2], [6.5, 2], [10.5, 2], [4.5, 4.8], [8.5, 4.8], [2.5, 7.6], [6.5, 7.6], [10.5, 7.6]].map(([x, y]) => <circle key={`${x}-${y}`} cx={x} cy={y} r="0.7" fill="#fff" />)}
+    </>
+  ),
+  FI: (
+    <>
+      <rect width="30" height="20" fill="#fff" />
+      <rect x="8" width="5" height="20" fill="#002f6c" />
+      <rect y="7.5" width="30" height="5" fill="#002f6c" />
+    </>
+  ),
+  HK: (
+    <>
+      <rect width="30" height="20" fill="#de2910" />
+      {[0, 72, 144, 216, 288].map(a => (
+        <ellipse key={a} cx="15" cy="6.4" rx="1.9" ry="3.6" fill="#fff" transform={`rotate(${a} 15 10)`} />
+      ))}
+    </>
+  ),
+};
+
+export function Flag({ code, className = "" }) {
+  const flag = FLAGS[code];
+  if (!flag) return null;
+  return (
+    <svg viewBox="0 0 30 20" aria-hidden="true" className={`h-[15px] w-[22px] shrink-0 overflow-hidden rounded-[2px] shadow-[0_0_0_1px_rgba(0,0,0,0.18)] ${className}`}>
+      {flag}
+    </svg>
+  );
+}

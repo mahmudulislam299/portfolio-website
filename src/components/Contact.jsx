@@ -41,7 +41,7 @@ function Connector({ pins }) {
       <ul className="relative flex flex-1 flex-col justify-evenly py-2">
         {/* The header's spine: every pin's pad sits on it. */}
         <span aria-hidden="true" className="absolute top-4 bottom-4 left-[29px] w-px bg-line" />
-        {pins.map(({ label, value, href, Icon, signal }, i) => (
+        {pins.map(({ label, value, href, Icon, signal, brand }, i) => (
           <li key={label}>
             <a
               href={href}
@@ -56,7 +56,7 @@ function Connector({ pins }) {
                 {i + 1}
               </span>
               <span className="hidden w-[64px] shrink-0 font-mono text-[11px] text-accent-2 sm:block">{signal}</span>
-              <span className="grid size-8 shrink-0 place-items-center rounded-[4px] border border-line bg-surface-2 text-muted transition-colors group-hover:text-accent">
+              <span className={`grid size-8 shrink-0 place-items-center rounded-[4px] ${brand ? `brand-tile ${brand}` : "border border-line bg-surface-2 text-muted transition-colors group-hover:text-accent"}`}>
                 <Icon size={15} />
               </span>
               <span className="min-w-0 flex-1">
@@ -120,9 +120,9 @@ export function Contact({ contact, socialLinks, person, user }) {
 
   const pins = [
     { ...email, Icon: Mail, signal: "SMTP_TX" },
-    { ...socialLinks.find(link => link.label === "LinkedIn"), Icon: LinkedinIcon, signal: "NET_LI" },
-    { ...socialLinks.find(link => link.label === "GitHub"), Icon: GithubIcon, signal: "GIT_SRC" },
-    { ...socialLinks.find(link => link.label === "YouTube"), Icon: YoutubeIcon, signal: "VID_OUT" },
+    { ...socialLinks.find(link => link.label === "LinkedIn"), Icon: LinkedinIcon, signal: "NET_LI", brand: "brand-linkedin" },
+    { ...socialLinks.find(link => link.label === "GitHub"), Icon: GithubIcon, signal: "GIT_SRC", brand: "brand-github" },
+    { ...socialLinks.find(link => link.label === "YouTube"), Icon: YoutubeIcon, signal: "VID_OUT", brand: "brand-youtube" },
     { ...contact.phone, Icon: Phone, signal: "GSM_RX" },
   ];
 
@@ -194,10 +194,17 @@ export function Contact({ contact, socialLinks, person, user }) {
         </Reveal>
 
         <Reveal delay={0.1} className="min-w-0">
-          <div ref={formRef}>
-            <TerminalWindow title={`~/${user} — send_message.sh`} bodyClassName="p-5 sm:p-6">
+          <div ref={formRef} className="relative">
+            {/* Call-out badge: this form is the main way to get in touch. */}
+            <span className="absolute -top-3 right-4 z-10 inline-flex items-center gap-2 rounded-[4px] bg-accent px-2.5 py-1 font-mono text-[11px] font-semibold text-on-accent shadow-[0_0_24px_-4px_var(--color-accent)]">
+              <span className="size-1.5 animate-pulse rounded-full bg-on-accent" />
+              fastest way to reach me
+            </span>
+            <div className="send-ring rounded-[7px] p-px">
+            <TerminalWindow title={`~/${user} — send_message.sh`} className="border-0" bodyClassName="p-5 pt-7 sm:p-6 sm:pt-8">
               <form onSubmit={onSubmit}>
-                <p className="mb-5"><span className="text-accent-2">$</span> ./send_message.sh <span className="text-subtle">--to {user}</span></p>
+                <p className="mb-1"><span className="text-accent-2">$</span> ./send_message.sh <span className="text-subtle">--to {user}</span></p>
+                <p className="mb-5 font-sans text-[15px] text-muted">Have a board to bring up, a product to ship or a role to fill? Drop a message and I'll get back to you.</p>
                 <div className="grid gap-4 sm:grid-cols-2">
                   <Field flag="name">
                     <input name="name" value={form.name} onChange={onChange} required placeholder="Your name" className={inputClass} />
@@ -252,6 +259,7 @@ export function Contact({ contact, socialLinks, person, user }) {
                 </AnimatePresence>
               </form>
             </TerminalWindow>
+            </div>
           </div>
         </Reveal>
       </div>
@@ -260,6 +268,9 @@ export function Contact({ contact, socialLinks, person, user }) {
   );
 }
 
+// Social links that are shown in their brand colour.
+const BRAND = { LinkedIn: "brand-linkedin", GitHub: "brand-github", YouTube: "brand-youtube" };
+
 export function Footer({ person, socialLinks }) {
   return (
     <footer className="border-t border-line">
@@ -267,7 +278,7 @@ export function Footer({ person, socialLinks }) {
         <p className="font-mono text-xs"><span className="text-accent">EOF</span> · © {new Date().getFullYear()} {person.fullName} · {person.location}</p>
         <div className="flex gap-5">
           {socialLinks.map(link => (
-            <a key={link.label} href={link.href} target="_blank" rel="noreferrer" className="font-mono text-xs transition-colors hover:text-accent">
+            <a key={link.label} href={link.href} target="_blank" rel="noreferrer" className={`font-mono text-xs transition-opacity ${BRAND[link.label] ? `${BRAND[link.label]} text-[var(--brand)] hover:opacity-80` : "transition-colors hover:text-accent"}`}>
               {link.label}
             </a>
           ))}
