@@ -2,6 +2,18 @@
 
 Development log for the portfolio. Newest entries first.
 
+## 2026-12-29 — Four colour themes: pcb, neo · holo, blueprint, phosphor
+
+- At the owner's request every theme is kept, switchable from the navbar.
+  - `Navbar.jsx`: the palette button now opens a menu (`SkinMenu`, `SKINS`) listing each theme with two colour dots and a short description. It closes on outside click or Escape, and the choice is saved as localStorage `skin`.
+  - `index.html`: the pre-paint script now applies any of the skins.
+- `src/index.css`: the first blue skin is back as **blueprint** (`.theme-blueprint`), restored from commit `3443958`. The holographic skin stays as **neo · holo** (`.theme-neo`), and **pcb** stays the default.
+- `src/index.css`: new **phosphor** skin (`.theme-phosphor`), a warm amber CRT like an old bench oscilloscope or serial terminal.
+  - Dark: `#ffb000` amber and `#ff7a3d` orange on `#0a0703`, with glowing headings, a soft vignette and faint scanlines behind the content.
+  - Light: cream datasheet paper with burnt-orange `#b45309`.
+- Checked the menu at 1440px and 390px. Picking a theme updates `<html>` and localStorage, and survives a reload. Captured phosphor (dark and light) and blueprint (dark) at 1440px.
+- **Owner decision pending:** which themes to keep.
+
 ## 2026-12-29 — Neo skin reworked as a holographic HUD
 
 - The owner said the first neo skin was "not the blue I wanted": they wanted the holographic look of futuristic videos. `src/index.css` rewrites `.theme-neo`:

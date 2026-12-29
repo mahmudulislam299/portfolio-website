@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { AnimatePresence, motion, useScroll, useSpring } from "motion/react";
 import { Menu, Moon, Palette, Sun, X } from "lucide-react";
 
@@ -33,23 +33,96 @@ function useTheme() {
   return [dark, toggle];
 }
 
-// Colour skin: "pcb" (green) or "neo" (blue, futuristic). Kept alongside the
-// light/dark theme so the owner can compare both and choose one later.
+// Colour skins. "pcb" is the default (no class); the others add
+// .theme-<id> to <html>. The owner will choose which to keep later.
+// Keep the ids in step with the pre-paint script in index.html.
+const SKINS = [
+  { id: "pcb", label: "pcb", note: "green circuit board", dots: ["#3dff9a", "#22d3ee"] },
+  { id: "neo", label: "neo · holo", note: "holographic HUD", dots: ["#00e5ff", "#ff4fd8"] },
+  { id: "blueprint", label: "blueprint", note: "flat blue", dots: ["#4cc3ff", "#a78bfa"] },
+  { id: "phosphor", label: "phosphor", note: "amber CRT", dots: ["#ffb000", "#ff7a3d"] },
+];
+
 function useSkin() {
-  const [neo, setNeo] = useState(() => document.documentElement.classList.contains("theme-neo"));
-  const toggle = () => {
-    const next = !neo;
-    document.documentElement.classList.toggle("theme-neo", next);
-    try { localStorage.setItem("skin", next ? "neo" : "pcb"); } catch {}
-    setNeo(next);
+  const [skin, setSkin] = useState(() => SKINS.find(s => document.documentElement.classList.contains(`theme-${s.id}`))?.id ?? "pcb");
+  const choose = id => {
+    const root = document.documentElement;
+    SKINS.forEach(s => root.classList.remove(`theme-${s.id}`));
+    if (id !== "pcb") root.classList.add(`theme-${id}`);
+    try { localStorage.setItem("skin", id); } catch {}
+    setSkin(id);
   };
-  return [neo, toggle];
+  return [skin, choose];
+}
+
+// Palette button with a small menu listing every skin.
+function SkinMenu() {
+  const [skin, choose] = useSkin();
+  const [open, setOpen] = useState(false);
+  const ref = useRef(null);
+  useEffect(() => {
+    if (!open) return;
+    const onDown = e => { if (!ref.current?.contains(e.target)) setOpen(false); };
+    const onKey = e => { if (e.key === "Escape") setOpen(false); };
+    document.addEventListener("pointerdown", onDown);
+    document.addEventListener("keydown", onKey);
+    return () => { document.removeEventListener("pointerdown", onDown); document.removeEventListener("keydown", onKey); };
+  }, [open]);
+  const current = SKINS.find(s => s.id === skin);
+
+  return (
+    <div ref={ref} className="relative">
+      <button
+        onClick={() => setOpen(o => !o)}
+        aria-haspopup="menu"
+        aria-expanded={open}
+        aria-label={`Colour theme: ${current.label}. Change theme`}
+        className="flex h-9 items-center gap-1.5 rounded-[4px] border border-line px-2 font-mono text-[11px] text-muted transition-colors hover:border-accent/60 hover:text-accent"
+      >
+        <Palette size={15} />
+        <span className="hidden sm:inline lg:hidden xl:inline">{current.label}</span>
+        <span aria-hidden="true" className="size-2 rounded-full bg-accent shadow-[0_0_8px_var(--color-accent)]" />
+      </button>
+      <AnimatePresence>
+        {open && (
+          <motion.ul
+            role="menu"
+            initial={{ opacity: 0, y: -6 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={{ opacity: 0, y: -6 }}
+            transition={{ duration: 0.15 }}
+            className="absolute right-0 mt-2 w-56 overflow-hidden rounded-md border border-line bg-bg/95 p-1 font-mono text-xs shadow-2xl shadow-black/30 backdrop-blur-xl"
+          >
+            <li className="px-2.5 pt-1.5 pb-2 text-[10px] tracking-widest text-subtle uppercase">// colour theme</li>
+            {SKINS.map(s => (
+              <li key={s.id}>
+                <button
+                  role="menuitemradio"
+                  aria-checked={skin === s.id}
+                  onClick={() => { choose(s.id); setOpen(false); }}
+                  className={`flex w-full items-center gap-3 rounded-[4px] px-2.5 py-2 text-left transition-colors hover:bg-surface-2 ${skin === s.id ? "text-accent" : "text-muted"}`}
+                >
+                  <span aria-hidden="true" className="flex shrink-0 -space-x-1">
+                    {s.dots.map(d => <span key={d} className="size-3 rounded-full border border-black/30" style={{ background: d, boxShadow: `0 0 6px ${d}` }} />)}
+                  </span>
+                  <span className="min-w-0 flex-1">
+                    <span className="block">{s.label}</span>
+                    <span className="block text-[10px] text-subtle">{s.note}</span>
+                  </span>
+                  {skin === s.id && <span aria-hidden="true">●</span>}
+                </button>
+              </li>
+            ))}
+          </motion.ul>
+        )}
+      </AnimatePresence>
+    </div>
+  );
 }
 
 export default function Navbar({ person, navigation }) {
   const active = useActiveSection(navigation);
   const [dark, toggleTheme] = useTheme();
-  const [neo, toggleSkin] = useSkin();
   const [open, setOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
   const { scrollYProgress } = useScroll();
@@ -89,16 +162,7 @@ export default function Navbar({ person, navigation }) {
         </ul>
 
         <div className="flex items-center gap-1.5">
-          <button
-            onClick={toggleSkin}
-            aria-label={neo ? "Switch to the green PCB colour theme" : "Switch to the blue neo colour theme"}
-            title={neo ? "Theme: neo (blue). Click for PCB (green)" : "Theme: PCB (green). Click for neo (blue)"}
-            className="flex h-9 items-center gap-1.5 rounded-[4px] border border-line px-2 font-mono text-[11px] text-muted transition-colors hover:border-accent/60 hover:text-accent"
-          >
-            <Palette size={15} />
-            <span className="hidden sm:inline lg:hidden xl:inline">{neo ? "neo" : "pcb"}</span>
-            <span aria-hidden="true" className="size-2 rounded-full bg-accent shadow-[0_0_8px_var(--color-accent)]" />
-          </button>
+          <SkinMenu />
           <button
             onClick={toggleTheme}
             aria-label={dark ? "Switch to light theme" : "Switch to dark theme"}

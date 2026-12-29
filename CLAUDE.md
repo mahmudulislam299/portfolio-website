@@ -44,7 +44,13 @@ There are no tests or linter. Run `npm run build` to verify changes.
 ## Conventions
 
 - The design direction is a **hardware/terminal theme**: IC chips, PCB traces, oscilloscope, shell prompts and git log. Keep new UI in that language: mono labels, square-ish corners (`rounded-[4px]` / `rounded-md`), `ChipCard` for cards and accent glow used sparingly.
-- Use semantic color utilities (`bg-bg`, `bg-surface`, `text-fg`, `text-muted`, `text-subtle`, `border-line`, `text-accent`, `text-on-accent`) rather than raw colors, so light and dark mode both work. Dark mode is class-based (`.dark` on `<html>`, set before first paint in `index.html`) and is the default. There are two colour skins, chosen with the navbar palette button: the default green **PCB** skin and a holographic sci-fi HUD **neo** skin (glowing cyan, violet and magenta glass, scanlines and a grid floor, kept behind the content) (`.theme-neo` on `<html>`, saved as localStorage `skin`, applied before first paint). Neo overrides the same tokens in `src/index.css`, for light and dark, and adds those background layers (`body::before` / `body::after`) and the Chakra Petch heading font. The owner hasn't chosen which skin to keep yet, so keep both working, and use only semantic colour tokens so new UI works in both.
+- Use semantic color utilities (`bg-bg`, `bg-surface`, `text-fg`, `text-muted`, `text-subtle`, `border-line`, `text-accent`, `text-on-accent`) rather than raw colors, so light and dark mode both work. Dark mode is class-based (`.dark` on `<html>`, set before first paint in `index.html`) and is the default. There are four colour skins, chosen from the palette menu in the navbar (`SKINS` in `Navbar.jsx`, saved as localStorage `skin` and applied before first paint by the script in `index.html`; keep the ids in step in both places):
+  - **pcb**: green, the default (no class).
+  - **neo · holo**: a holographic sci-fi HUD (`.theme-neo`): glowing cyan, violet and magenta glass, scanlines and a grid floor, all kept behind the content.
+  - **blueprint**: flat blue and violet with a blueprint grid (`.theme-blueprint`).
+  - **phosphor**: an amber CRT (`.theme-phosphor`).
+
+  Each skin overrides the same tokens in `src/index.css` for light and dark. The owner hasn't chosen which to keep, so keep all of them working, and use only semantic colour tokens so new UI works in every skin.
 - Section ids must match the strings in `portfolio.navigation`, because the nav links and active-state tracking depend on them.
 - New `icon` values must be added to the map in `icons.jsx`.
 - `ChipCard`: `className` styles the outer shell (padding, margin). Put layout classes such as `flex` and `gap` in `innerClassName`, because children render inside an inner wrapper.

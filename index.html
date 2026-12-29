@@ -47,8 +47,12 @@
       let theme = "dark";
       try { theme = localStorage.getItem("theme") || "dark"; } catch {}
       if (theme === "dark") document.documentElement.classList.add("dark");
-      // Colour skin: "pcb" (green, default) or "neo" (blue, futuristic).
-      try { if (localStorage.getItem("skin") === "neo") document.documentElement.classList.add("theme-neo"); } catch {}
+      // Colour skin: "pcb" (green, default), "neo" (holographic), "blueprint"
+      // (flat blue) or "phosphor" (amber CRT). Keep in step with SKINS in Navbar.jsx.
+      try {
+        const skin = localStorage.getItem("skin");
+        if (["neo", "blueprint", "phosphor"].includes(skin)) document.documentElement.classList.add("theme-" + skin);
+      } catch {}
     </script>
   </head>
   <body>

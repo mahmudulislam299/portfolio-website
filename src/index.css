@@ -154,6 +154,92 @@
   text-shadow: 0 0 10px rgb(0 229 255 / 0.7), 0 0 28px rgb(0 229 255 / 0.4);
 }
 
+/* "Blueprint" skin: the first blue skin, kept as an option. Flat blue and
+   violet with a faint blueprint grid. */
+.theme-blueprint {
+  --font-display: "Chakra Petch", "Space Grotesk", ui-sans-serif, sans-serif;
+  --color-bg: #f1f4fb;
+  --color-surface: #ffffff;
+  --color-surface-2: #e5ebf7;
+  --color-line: rgb(25 45 110 / 0.14);
+  --color-fg: #0a1224;
+  --color-muted: #3c4a68;
+  --color-subtle: #63708e;
+  --color-accent: #2563eb;
+  --color-accent-2: #7c3aed;
+  --color-on-accent: #ffffff;
+}
+.dark.theme-blueprint {
+  --color-bg: #03060f;
+  --color-surface: #070d1c;
+  --color-surface-2: #0c1529;
+  --color-line: rgb(110 170 255 / 0.14);
+  --color-fg: #e3ebff;
+  --color-muted: #9aa9c9;
+  --color-subtle: #5d6c8f;
+  --color-accent: #4cc3ff;
+  --color-accent-2: #a78bfa;
+  --color-on-accent: #020816;
+}
+.theme-blueprint body {
+  background-image:
+    radial-gradient(1200px 600px at 85% -10%, color-mix(in oklab, var(--color-accent-2) 14%, transparent), transparent 70%),
+    radial-gradient(900px 500px at 0% 30%, color-mix(in oklab, var(--color-accent) 10%, transparent), transparent 70%),
+    linear-gradient(color-mix(in oklab, var(--color-accent) 5%, transparent) 1px, transparent 1px),
+    linear-gradient(90deg, color-mix(in oklab, var(--color-accent) 5%, transparent) 1px, transparent 1px);
+  background-size: auto, auto, 48px 48px, 48px 48px;
+  background-attachment: fixed;
+}
+.theme-blueprint h1, .theme-blueprint h2 {
+  letter-spacing: -0.01em;
+}
+
+/* "Phosphor" skin: a warm amber CRT, like an old bench oscilloscope or a
+   serial terminal. Glowing amber text, a soft vignette and faint scanlines
+   (behind the content). The light variant is cream datasheet paper. */
+.theme-phosphor {
+  --color-bg: #f6f1e7;
+  --color-surface: #fffdf8;
+  --color-surface-2: #efe6d6;
+  --color-line: rgb(90 50 0 / 0.15);
+  --color-fg: #1f1405;
+  --color-muted: #5a4528;
+  --color-subtle: #85704f;
+  --color-accent: #b45309;
+  --color-accent-2: #c2410c;
+  --color-on-accent: #ffffff;
+}
+.dark.theme-phosphor {
+  --color-bg: #0a0703;
+  --color-surface: #120d06;
+  --color-surface-2: #1b1409;
+  --color-line: rgb(255 176 0 / 0.13);
+  --color-fg: #ffe9c2;
+  --color-muted: #d4ab6c;
+  --color-subtle: #8c6c3e;
+  --color-accent: #ffb000;
+  --color-accent-2: #ff7a3d;
+  --color-on-accent: #1a0f00;
+}
+.theme-phosphor body {
+  background-image: radial-gradient(1400px 800px at 50% 30%, color-mix(in oklab, var(--color-accent) 7%, transparent), transparent 75%);
+  background-attachment: fixed;
+}
+.dark.theme-phosphor body::after {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: -5;
+  pointer-events: none;
+  background:
+    radial-gradient(ellipse at center, transparent 55%, rgb(0 0 0 / 0.55) 100%),
+    repeating-linear-gradient(to bottom, rgb(255 176 0 / 0.04) 0 1px, transparent 1px 3px);
+}
+.dark.theme-phosphor h1,
+.dark.theme-phosphor h2 {
+  text-shadow: 0 0 20px rgb(255 176 0 / 0.3);
+}
+
 @layer base {
   html {
     scroll-behavior: smooth;
