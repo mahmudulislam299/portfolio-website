@@ -2,6 +2,15 @@
 
 Development log for the portfolio. Newest entries first.
 
+## 2026-12-30 — Responsive polish for phone, tablet and desktop; deploy
+
+- Navbar: desktop links now appear from `xl` (1280px) and the hamburger menu covers everything below it, because at 1024px the 8 links pushed the theme buttons off-screen. Link padding is tighter below `2xl`, and the `@portfolio` and skin labels hide between `xl` and `2xl` (`src/components/Navbar.jsx`).
+- Boot terminal: at 1024px the text steps down to 12px so every `[  OK  ]` line fits in the two-column panel row. On phones the detail wraps onto its own indented line instead of being cut off (`src/components/Hardware.jsx`).
+- Project cards: when cards in a row have different heights (some have thumbnail strips), the photo or schematic banner now takes up the spare height. Text and tags sit together with no blank gap above the tags (`src/components/Sections.jsx`).
+- Checked: no horizontal overflow at 360, 390, 430, 768, 1024, 1280, 1440 and 1920px. Phone, tablet portrait and landscape, and desktop captures reviewed in the blueprint skin.
+- Docs: the Navbar notes in `CLAUDE.md` and `AGENTS.md` now give the `xl` breakpoint.
+- Owner action still open: test the contact form once FormSubmit is back up; add a CV PDF; optionally compress the 6–9 MB PNGs.
+
 ## 2026-12-29 — BUET logo, Clients card beside lsmod, blinking contact badge; deploy
 
 - `public/buet-logo.png` (new): the official BUET logo, a 330px PNG render of `File:BUET_LOGO.svg` from Wikipedia. The degree card shows it in place of the cap icon. New optional `logo` field on `about.facts`.

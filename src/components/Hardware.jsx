@@ -187,7 +187,14 @@ export function Oscilloscope({ text, measurements = [] }) {
 // "[  OK  ] stage   detail": the stage name gets its own colour.
 function OkLine({ rest }) {
   const [, gap, stage, tail] = rest.match(/^(\s*)(\S+)(.*)$/) ?? [null, "", "", rest];
-  return <><span className="text-subtle">[</span><span className="text-accent">  OK  </span><span className="text-subtle">]</span>{gap}<span className="text-accent-2">{stage}</span>{tail}</>;
+  // Phones: the detail wraps onto its own indented line instead of being cut off.
+  return (
+    <>
+      <span className="text-subtle">[</span><span className="text-accent">  OK  </span><span className="text-subtle">]</span>{gap}<span className="text-accent-2">{stage}</span>
+      <span className="hidden sm:inline">{tail}</span>
+      <span className="block pl-[4ch] whitespace-normal text-muted sm:hidden">{tail.trim()}</span>
+    </>
+  );
 }
 
 export function BootTerminal({ title, lines, command, output }) {
@@ -209,11 +216,11 @@ export function BootTerminal({ title, lines, command, output }) {
   const done = shown === lines.length && typed === command.length;
 
   return (
-    <TerminalWindow title={title} bodyClassName="min-h-[236px] text-[12px] sm:text-[13px]">
+    <TerminalWindow title={title} bodyClassName="min-h-[236px] text-[12px] sm:text-[13px] lg:text-[12px] xl:text-[13px]">
       {lines.slice(0, shown).map(line => {
         const ok = line.includes("[  OK  ]");
         return (
-          <p key={line} className="truncate whitespace-pre text-muted">
+          <p key={line} className="text-muted sm:truncate sm:whitespace-pre">
             {ok ? <OkLine rest={line.slice(8)} /> : <span className="text-subtle">{line}</span>}
           </p>
         );

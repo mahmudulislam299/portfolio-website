@@ -81,7 +81,7 @@ function SkinMenu() {
         className="flex h-9 items-center gap-1.5 rounded-[4px] border border-line px-2 font-mono text-[11px] text-muted transition-colors hover:border-accent/60 hover:text-accent"
       >
         <Palette size={15} />
-        <span className="hidden sm:inline lg:hidden xl:inline">{current.label}</span>
+        <span className="hidden sm:inline xl:hidden 2xl:inline">{current.label}</span>
         <span aria-hidden="true" className="size-2 rounded-full bg-accent shadow-[0_0_8px_var(--color-accent)]" />
       </button>
       <AnimatePresence>
@@ -144,19 +144,19 @@ export default function Navbar({ person, navigation }) {
     >
       <nav className="mx-auto flex h-16 max-w-6xl items-center justify-between px-5 sm:px-8">
         <a href="#top" className="flex items-center gap-1 font-mono text-sm">
-          <span className="text-accent">{person.firstName.toLowerCase()}<span className="hidden sm:inline lg:hidden xl:inline">@portfolio</span></span>
+          <span className="text-accent">{person.firstName.toLowerCase()}<span className="hidden sm:inline xl:hidden 2xl:inline">@portfolio</span></span>
           <span className="text-subtle">:~$</span>
           <span className="ml-1 inline-block h-4 w-2 animate-blink bg-accent" />
         </a>
 
-        <ul className="hidden items-center gap-0.5 lg:flex">
+        <ul className="hidden items-center gap-0.5 xl:flex">
           {navigation.map(id => (
             <li key={id} className="relative">
-              <a href={`#${id}`} className={`block px-2 py-2 font-mono text-[13px] xl:px-3 transition-colors ${active === id ? "text-accent" : "text-muted hover:text-fg"}`}>
+              <a href={`#${id}`} className={`block px-2 py-2 font-mono text-[13px] 2xl:px-3 transition-colors ${active === id ? "text-accent" : "text-muted hover:text-fg"}`}>
                 <span className="text-subtle">./</span>{id.toLowerCase()}
               </a>
               {active === id && (
-                <motion.span layoutId="nav-active" className="absolute inset-x-2 -bottom-px xl:inset-x-3 h-px bg-accent shadow-[0_0_10px_var(--color-accent)]" transition={{ type: "spring", stiffness: 400, damping: 35 }} />
+                <motion.span layoutId="nav-active" className="absolute inset-x-2 -bottom-px 2xl:inset-x-3 h-px bg-accent shadow-[0_0_10px_var(--color-accent)]" transition={{ type: "spring", stiffness: 400, damping: 35 }} />
               )}
             </li>
           ))}
@@ -175,7 +175,7 @@ export default function Navbar({ person, navigation }) {
               </motion.span>
             </AnimatePresence>
           </button>
-          <button onClick={() => setOpen(!open)} aria-label="Toggle menu" aria-expanded={open} className="grid size-9 place-items-center rounded-[4px] text-muted hover:bg-surface-2 hover:text-fg lg:hidden">
+          <button onClick={() => setOpen(!open)} aria-label="Toggle menu" aria-expanded={open} className="grid size-9 place-items-center rounded-[4px] text-muted hover:bg-surface-2 hover:text-fg xl:hidden">
             {open ? <X size={18} /> : <Menu size={18} />}
           </button>
         </div>
@@ -188,7 +188,7 @@ export default function Navbar({ person, navigation }) {
             initial={{ height: 0, opacity: 0 }}
             animate={{ height: "auto", opacity: 1 }}
             exit={{ height: 0, opacity: 0 }}
-            className="overflow-hidden border-t border-line px-5 lg:hidden"
+            className="overflow-hidden border-t border-line px-5 xl:hidden"
           >
             {navigation.map(id => (
               <li key={id}>

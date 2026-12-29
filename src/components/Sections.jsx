@@ -327,7 +327,7 @@ export function Projects({ section, projects, otherProjects }) {
               {project.image ? (
                 <button
                   onClick={() => open(photos)}
-                  className={`relative block w-full cursor-zoom-in overflow-hidden bg-surface-2 aspect-[16/10] ${layout.aspect}`}
+                  className={`relative block w-full flex-1 cursor-zoom-in overflow-hidden bg-surface-2 aspect-[16/10] ${layout.aspect}`}
                   aria-label={`Enlarge image of ${project.title}`}
                 >
                   <img src={project.image} alt={project.title} loading="lazy" className={`size-full transition-transform duration-700 ease-out group-hover:scale-105 ${project.imageFit === "contain" ? "bg-white object-contain p-4" : "object-cover"}`} />
@@ -342,10 +342,10 @@ export function Projects({ section, projects, otherProjects }) {
                   )}
                 </button>
               ) : (
-                <SchematicBanner project={project} className={`aspect-[16/10] ${layout.aspect}`} />
+                <SchematicBanner project={project} className={`flex-1 aspect-[16/10] ${layout.aspect}`} />
               )}
               <Thumbs photos={photos} onOpen={index => open(photos, index)} />
-              <div className="flex flex-1 flex-col border-t border-line p-5 sm:p-6">
+              <div className="flex flex-col border-t border-line p-5 sm:p-6">
                 {project.award && (() => {
                   const cls = "mb-3 inline-flex w-fit items-center gap-1.5 rounded-[3px] border border-yellow-500/30 bg-yellow-500/10 px-2 py-0.5 font-mono text-[11px] text-yellow-700 dark:text-yellow-300";
                   const body = <><DataIcon name="trophy" size={12} /> {project.award}</>;
@@ -357,7 +357,7 @@ export function Projects({ section, projects, otherProjects }) {
                 })()}
                 <p className="mb-2 font-mono text-xs text-accent">{project.subtitle}</p>
                 <h3 className="text-xl font-semibold">{project.title}</h3>
-                <p className="mt-2.5 mb-5 flex-1 text-[15px] text-muted">{project.description}</p>
+                <p className="mt-2.5 mb-5 text-[15px] text-muted">{project.description}</p>
                 <div className="flex flex-wrap gap-1.5">
                   {project.tags.map(tag => <span key={tag} className="tag">{tag}</span>)}
                 </div>
