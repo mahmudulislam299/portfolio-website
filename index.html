@@ -14,7 +14,7 @@
     <meta property="og:image" content="https://mahmudulislam299.vercel.app/myphoto.png" />
     <meta property="og:image:alt" content="Portrait of Mahmudul Islam" />
     <meta name="twitter:card" content="summary_large_image" />
-    <meta name="theme-color" content="#050807" />
+    <meta name="theme-color" content="#03060f" />
     <!-- Structured data so search engines can show a person card. -->
     <script type="application/ld+json">
       {
@@ -38,7 +38,7 @@
         "knowsAbout": ["Embedded Linux", "Firmware", "FreeRTOS", "IoT", "Device Drivers", "U-Boot", "BLE", "Edge AI", "PCB Design"]
       }
     </script>
-    <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='8' fill='%23050807' stroke='%233dff9a' stroke-width='2'/><text x='16' y='22' font-family='monospace' font-weight='700' font-size='14' text-anchor='middle' fill='%233dff9a'>MI</text></svg>" />
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='8' fill='%2303060f' stroke='%234cc3ff' stroke-width='2'/><text x='16' y='22' font-family='monospace' font-weight='700' font-size='14' text-anchor='middle' fill='%234cc3ff'>MI</text></svg>" />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&family=Chakra+Petch:wght@500;600;700&display=swap" rel="stylesheet" />
@@ -47,12 +47,13 @@
       let theme = "dark";
       try { theme = localStorage.getItem("theme") || "dark"; } catch {}
       if (theme === "dark") document.documentElement.classList.add("dark");
-      // Colour skin: "pcb" (green, default), "neo" (holographic), "blueprint"
-      // (flat blue) or "phosphor" (amber CRT). Keep in step with SKINS in Navbar.jsx.
+      // Colour skin: "blueprint" (flat blue, the default), "pcb" (green), "neo"
+      // (holographic) or "phosphor" (amber CRT). Keep in step with SKINS in Navbar.jsx.
+      let skin = "blueprint";
       try {
-        const skin = localStorage.getItem("skin");
-        if (["neo", "blueprint", "phosphor"].includes(skin)) document.documentElement.classList.add("theme-" + skin);
+        skin = localStorage.getItem("skin") || "blueprint";
       } catch {}
+      if (["neo", "blueprint", "phosphor"].includes(skin)) document.documentElement.classList.add("theme-" + skin);
     </script>
   </head>
   <body>

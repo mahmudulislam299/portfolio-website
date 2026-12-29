@@ -33,13 +33,14 @@ function useTheme() {
   return [dark, toggle];
 }
 
-// Colour skins. "pcb" is the default (no class); the others add
-// .theme-<id> to <html>. The owner will choose which to keep later.
+// Colour skins. "pcb" is the base palette (no class); the others add
+// .theme-<id> to <html>. "blueprint" is the default for new visitors (set by
+// the pre-paint script in index.html when nothing is saved).
 // Keep the ids in step with the pre-paint script in index.html.
 const SKINS = [
+  { id: "blueprint", label: "blueprint", note: "flat blue · default", dots: ["#4cc3ff", "#a78bfa"] },
   { id: "pcb", label: "pcb", note: "green circuit board", dots: ["#3dff9a", "#22d3ee"] },
   { id: "neo", label: "neo · holo", note: "holographic HUD", dots: ["#00e5ff", "#ff4fd8"] },
-  { id: "blueprint", label: "blueprint", note: "flat blue", dots: ["#4cc3ff", "#a78bfa"] },
   { id: "phosphor", label: "phosphor", note: "amber CRT", dots: ["#ffb000", "#ff7a3d"] },
 ];
 

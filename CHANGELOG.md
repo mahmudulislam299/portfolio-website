@@ -2,6 +2,15 @@
 
 Development log for the portfolio. Newest entries first.
 
+## 2026-12-29 — Blueprint is the default theme; deploy
+
+- At the owner's request **blueprint** is now the default skin.
+  - `index.html`: the pre-paint script applies `theme-blueprint` when localStorage has no saved `skin`. A saved choice, including "pcb", is still respected.
+  - `index.html`: `theme-color` and the favicon switched from green to blueprint blue (`#03060f` / `#4cc3ff`).
+  - `Navbar.jsx`: blueprint is listed first in the theme menu, marked "default".
+- All four themes are kept and stay switchable from the menu.
+- Pushed to GitHub and deployed to production.
+
 ## 2026-12-29 — Four colour themes: pcb, neo · holo, blueprint, phosphor
 
 - At the owner's request every theme is kept, switchable from the navbar.
