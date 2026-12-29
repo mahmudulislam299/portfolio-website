@@ -2,6 +2,16 @@
 
 Development log for the portfolio. Newest entries first.
 
+## 2026-12-29 — Neo skin reworked as a holographic HUD
+
+- The owner said the first neo skin was "not the blue I wanted": they wanted the holographic look of futuristic videos. `src/index.css` rewrites `.theme-neo`:
+  - Colours: glowing cyan `#00e5ff` with violet `#8f7bff` and magenta `#ff4fd8` (new `--color-holo-3`) on space-black `#01030b`. Surfaces are translucent glass, with backdrop blur on `bg-surface` panels.
+  - Background: a deep cyan glow at the top, a fixed perspective grid floor that scrolls slowly, and faint video scanlines with a slow bright sweep. The scanlines sit behind the content (z -5), so nothing is drawn over the hero photo.
+  - Text: the gradient text shimmers cyan → violet → magenta. Headings get an RGB-split chromatic glow and the hero name a rare holographic flicker. `.glow` readouts are brighter.
+  - Light variant: icy blue `#0091d5` / `#8b5cf6` on `#eaf6ff`, with glass surfaces.
+- All animations stop under reduced motion (global rule). The PCB skin is unchanged and still the default.
+- Checked in real-viewport captures at 1440px and 390px (neo dark).
+
 ## 2026-12-29 — "Neo" blue futuristic colour skin with a toggle
 
 - `src/index.css`: added the `.theme-neo` skin, a blue alternative to the green PCB look.

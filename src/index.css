@@ -48,46 +48,110 @@
   color-scheme: dark;
 }
 
-/* "Neo" skin: a bluish, futuristic alternative to the green PCB look, toggled
-   from the navbar (.theme-neo on <html>, saved as localStorage "skin").
-   .theme-neo is the light variant; .dark.theme-neo the dark one. */
+/* "Neo" skin: a holographic, sci-fi HUD alternative to the green PCB look,
+   toggled from the navbar (.theme-neo on <html>, saved as localStorage "skin").
+   Glowing cyan on deep space-black, see-through glass panels, scanlines, a slow
+   scan sweep, iridescent cyan → violet → magenta gradients and a glowing grid
+   floor. .theme-neo is the (icy) light variant; .dark.theme-neo the dark one. */
 .theme-neo {
   --font-display: "Chakra Petch", "Space Grotesk", ui-sans-serif, sans-serif;
-  --color-bg: #f1f4fb;
-  --color-surface: #ffffff;
-  --color-surface-2: #e5ebf7;
-  --color-line: rgb(25 45 110 / 0.14);
-  --color-fg: #0a1224;
-  --color-muted: #3c4a68;
-  --color-subtle: #63708e;
-  --color-accent: #2563eb;
-  --color-accent-2: #7c3aed;
+  --color-bg: #eaf6ff;
+  --color-surface: rgb(255 255 255 / 0.72);
+  --color-surface-2: rgb(214 238 255 / 0.7);
+  --color-line: rgb(0 140 210 / 0.22);
+  --color-fg: #04182b;
+  --color-muted: #2c5370;
+  --color-subtle: #5a7f99;
+  --color-accent: #0091d5;
+  --color-accent-2: #8b5cf6;
+  --color-holo-3: #d946ef;
   --color-on-accent: #ffffff;
 }
 .dark.theme-neo {
-  --color-bg: #03060f;
-  --color-surface: #070d1c;
-  --color-surface-2: #0c1529;
-  --color-line: rgb(110 170 255 / 0.14);
-  --color-fg: #e3ebff;
-  --color-muted: #9aa9c9;
-  --color-subtle: #5d6c8f;
-  --color-accent: #4cc3ff;
-  --color-accent-2: #a78bfa;
-  --color-on-accent: #020816;
+  --color-bg: #01030b;
+  --color-surface: rgb(6 24 48 / 0.55);
+  --color-surface-2: rgb(10 40 72 / 0.55);
+  --color-line: rgb(0 229 255 / 0.2);
+  --color-fg: #dcf8ff;
+  --color-muted: #8ccbe2;
+  --color-subtle: #4f8aa6;
+  --color-accent: #00e5ff;
+  --color-accent-2: #8f7bff;
+  --color-holo-3: #ff4fd8;
+  --color-on-accent: #00121c;
 }
-/* Faint blueprint grid and a cool glow behind everything. */
+
+/* Deep space glow and a perspective grid floor behind everything. */
 .theme-neo body {
   background-image:
-    radial-gradient(1200px 600px at 85% -10%, color-mix(in oklab, var(--color-accent-2) 14%, transparent), transparent 70%),
-    radial-gradient(900px 500px at 0% 30%, color-mix(in oklab, var(--color-accent) 10%, transparent), transparent 70%),
-    linear-gradient(color-mix(in oklab, var(--color-accent) 5%, transparent) 1px, transparent 1px),
-    linear-gradient(90deg, color-mix(in oklab, var(--color-accent) 5%, transparent) 1px, transparent 1px);
-  background-size: auto, auto, 48px 48px, 48px 48px;
+    radial-gradient(1100px 620px at 50% -12%, color-mix(in oklab, var(--color-accent) 20%, transparent), transparent 70%),
+    radial-gradient(800px 500px at 100% 40%, color-mix(in oklab, var(--color-holo-3) 9%, transparent), transparent 70%),
+    radial-gradient(800px 500px at 0% 70%, color-mix(in oklab, var(--color-accent-2) 11%, transparent), transparent 70%);
   background-attachment: fixed;
 }
-.theme-neo h1, .theme-neo h2 {
-  letter-spacing: -0.01em;
+.theme-neo body::before {
+  content: "";
+  position: fixed;
+  inset: auto -50% 0 -50%;
+  height: 46vh;
+  z-index: -20;
+  pointer-events: none;
+  background-image:
+    linear-gradient(color-mix(in oklab, var(--color-accent) 35%, transparent) 1px, transparent 1px),
+    linear-gradient(90deg, color-mix(in oklab, var(--color-accent) 35%, transparent) 1px, transparent 1px);
+  background-size: 64px 64px;
+  transform: perspective(420px) rotateX(62deg);
+  transform-origin: 50% 100%;
+  mask-image: linear-gradient(to top, black, transparent 85%);
+  opacity: 0.35;
+  animation: holo-floor 6s linear infinite;
+}
+/* Video scanlines plus a slow bright sweep. Kept behind the content (z -5) so
+   nothing is drawn over the hero photo; they show through the glass panels. */
+.theme-neo body::after {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: -5;
+  pointer-events: none;
+  background:
+    linear-gradient(to bottom, transparent 0%, color-mix(in oklab, var(--color-accent) 7%, transparent) 50%, transparent 100%) 0 -30vh / 100% 30vh no-repeat,
+    repeating-linear-gradient(to bottom, rgb(0 229 255 / 0.05) 0 1px, transparent 1px 3px);
+  animation: holo-sweep 9s linear infinite;
+}
+@keyframes holo-floor { to { background-position: 0 64px, 0 0; } }
+@keyframes holo-sweep { to { background-position: 0 130vh, 0 0; } }
+
+/* Iridescent gradient text that slowly shifts, and an RGB-split glow on headings. */
+.theme-neo .text-gradient {
+  background-image: linear-gradient(90deg, var(--color-accent), var(--color-accent-2), var(--color-holo-3), var(--color-accent));
+  background-size: 300% 100%;
+  animation: holo-shift 8s linear infinite;
+}
+@keyframes holo-shift { to { background-position: 300% 0; } }
+.dark.theme-neo h1,
+.dark.theme-neo h2 {
+  text-shadow:
+    -1px 0 rgb(255 79 216 / 0.35),
+    1px 0 rgb(0 229 255 / 0.45),
+    0 0 22px rgb(0 229 255 / 0.35);
+}
+.dark.theme-neo h1 { animation: holo-flicker 7s steps(1) infinite; }
+@keyframes holo-flicker {
+  0%, 100% { opacity: 1; }
+  92% { opacity: 1; }
+  93% { opacity: 0.72; }
+  94% { opacity: 1; }
+  96% { opacity: 0.85; }
+  97% { opacity: 1; }
+}
+/* Glass panels: anything on the surface colour blurs what's behind it. */
+.theme-neo .bg-surface,
+.theme-neo [class*="bg-surface/"] {
+  backdrop-filter: blur(10px) saturate(140%);
+}
+.dark.theme-neo .glow {
+  text-shadow: 0 0 10px rgb(0 229 255 / 0.7), 0 0 28px rgb(0 229 255 / 0.4);
 }
 
 @layer base {
