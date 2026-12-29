@@ -2,7 +2,7 @@ import { useMemo, useRef, useState } from "react";
 import { AnimatePresence, motion } from "motion/react";
 import { ArrowUpRight, CircleAlert, CircleCheck, LoaderCircle, Mail, Phone, Send } from "lucide-react";
 import { GithubIcon, LinkedinIcon, YoutubeIcon } from "./icons";
-import { ChipCard, Reveal, Section, SectionHeading, TerminalWindow } from "./ui";
+import { ChipCard, Reveal, SdShell, Section, SectionHeading, TerminalWindow } from "./ui";
 
 const EMPTY_FORM = { name: "", email: "", subject: "", message: "" };
 
@@ -88,19 +88,23 @@ function Interrupts({ topics, onPick }) {
       </p>
       <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
         {topics.map((t, i) => (
-          <button
-            key={t.title}
-            type="button"
-            onClick={() => onPick(t.title)}
-            className="group flex min-w-0 items-start gap-3 rounded-md border border-line bg-surface p-4 text-left transition-colors hover:border-accent/60"
-          >
-            <span className="shrink-0 rounded-[3px] border border-accent/40 px-1.5 py-0.5 font-mono text-[10px] text-accent transition-colors group-hover:bg-accent group-hover:text-on-accent">
-              IRQ{String(i).padStart(2, "0")}
-            </span>
-            <span className="min-w-0">
-              <span className="block text-sm font-medium">{t.title}</span>
-              <span className="block font-mono text-[11px] text-subtle">{t.detail}</span>
-            </span>
+          <button key={t.title} type="button" onClick={() => onPick(t.title)} className="min-w-0 text-left">
+            <SdShell pins={8}>
+              <span className="flex flex-1 flex-col p-4 pt-2.5">
+                <span className="flex items-center justify-between font-mono text-[10px] tracking-wider text-subtle">
+                  <span className="rounded-[3px] border border-accent/40 px-1.5 py-px text-accent transition-colors group-hover:bg-accent group-hover:text-on-accent">IRQ{String(i).padStart(2, "0")}</span>
+                  <span className="text-accent-2">microSD · HC</span>
+                </span>
+                <span className="mt-2.5 block flex-1 rounded-[4px] border border-line bg-surface-2/70 px-3 py-2.5">
+                  <span className="block text-sm font-medium">{t.title}</span>
+                  <span className="block font-mono text-[11px] text-subtle">{t.detail}</span>
+                </span>
+                <span className="mt-2 flex items-center justify-between font-mono text-[10px] text-subtle">
+                  <span>/dev/mmcblk{i}</span>
+                  <span className="transition-colors group-hover:text-accent">raise ↵</span>
+                </span>
+              </span>
+            </SdShell>
           </button>
         ))}
       </div>

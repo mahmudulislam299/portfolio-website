@@ -130,3 +130,28 @@ export function Section({ id, children, className = "" }) {
     </section>
   );
 }
+
+// SD card outline: a cut top-right corner. Two stacked layers make the border.
+const SD_SHAPE = "polygon(0 0, calc(100% - 22px) 0, 100% 22px, 100% 100%, 0 100%)";
+
+// SD card shell: gold contacts along the top, a write-protect switch on the
+// left edge (LOCK when `locked`, R/W otherwise) and the children as the label.
+export function SdShell({ children, locked = false, pins = 9, className = "" }) {
+  return (
+    <div className={`group relative h-full min-w-0 pl-2 ${className}`}>
+      <span aria-hidden="true" className="absolute top-12 left-0 flex h-11 w-2.5 flex-col rounded-l-[3px] border border-r-0 border-line bg-surface-2 py-0.5">
+        <span className={`mx-auto h-4 w-1.5 rounded-[1px] transition-transform ${locked ? "translate-y-5 bg-subtle/60" : "bg-accent/80"}`} />
+      </span>
+      <div className="h-full bg-line p-px transition-colors duration-300 group-hover:bg-accent/60" style={{ clipPath: SD_SHAPE, borderRadius: 6 }}>
+        <div className="relative flex h-full flex-col bg-surface" style={{ clipPath: SD_SHAPE, borderRadius: 5 }}>
+          <div aria-hidden="true" className="flex items-start gap-1.5 pr-9 pl-4">
+            {Array.from({ length: pins }, (_, p) => (
+              <span key={p} className={`w-2.5 rounded-b-[2px] bg-amber-400/25 dark:bg-amber-300/15 ${p === 0 ? "h-3" : "h-4"}`} />
+            ))}
+          </div>
+          {children}
+        </div>
+      </div>
+    </div>
+  );
+}

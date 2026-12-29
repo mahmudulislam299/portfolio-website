@@ -2,6 +2,21 @@
 
 Development log for the portfolio. Newest entries first.
 
+## 2026-12-29 — Interrupt topics as SD cards, certifications as SIM cards; deploy
+
+- `ui.jsx`: new shared `SdShell`, the SD card outline from the previous change: a cut corner, gold contacts, and a write-protect switch with LOCK or R/W.
+- `Contact.jsx`: each `/proc/interrupts` topic is now a microSD card. Each shows an IRQnn tag, a `microSD · HC` mark, the topic on a printed label and `/dev/mmcblkN` with a "raise ↵" hint. Clicking one still fills in the form's subject.
+- `Sections.jsx`: certifications are now SIM cards (new `SimCard` and `SimChip`, replacing `SdCard`).
+  - Card: a chamfered top-right corner and a gold 6-pad contact module inside dashed micro/nano punch-out outlines.
+  - Header: `SIMn · ISSUER` as the carrier, with ● ACTIVE or ○ EXPIRED (CCNA).
+  - Scan: the certificate scan is a thumbnail (on phones, a "scan" link) that opens the lightbox.
+  - Footer: the credential ID printed as the ICCID, the year and a verify button.
+- Follow-up at the owner's request:
+  - SIM cards keep their shape but lose the gold. The contact module is drawn in line colour and turns accent on hover.
+  - The SD card contacts in `SdShell` are a faint amber tint (`amber-400/25`, `amber-300/15` in dark mode), so they no longer stand out.
+- Pushed to GitHub and deployed to production with Vercel. The deploy includes every change since commit `485f054`.
+- Checked at 390px (light) and 1440px (dark); `scrollWidth` equals the viewport on phones.
+
 ## 2026-12-29 — Certifications as SD cards; push
 
 - `Sections.jsx`: each certification is now an SD card (new `SdCard`, using the `SD_SHAPE` clip-path). It has a cut top-right corner, 9 gold contacts along the top, and a write-protect switch on the left edge that slides to LOCK for expired certificates (CCNA) and shows R/W otherwise. An `SDn · ISSUER` silkscreen sits above a printed label holding the certificate scan (opens the lightbox), the name and the dates. A speed-class style ring shows the issue year ('21, '20), next to the credential ID and a verify button.
