@@ -48,6 +48,48 @@
   color-scheme: dark;
 }
 
+/* "Neo" skin: a bluish, futuristic alternative to the green PCB look, toggled
+   from the navbar (.theme-neo on <html>, saved as localStorage "skin").
+   .theme-neo is the light variant; .dark.theme-neo the dark one. */
+.theme-neo {
+  --font-display: "Chakra Petch", "Space Grotesk", ui-sans-serif, sans-serif;
+  --color-bg: #f1f4fb;
+  --color-surface: #ffffff;
+  --color-surface-2: #e5ebf7;
+  --color-line: rgb(25 45 110 / 0.14);
+  --color-fg: #0a1224;
+  --color-muted: #3c4a68;
+  --color-subtle: #63708e;
+  --color-accent: #2563eb;
+  --color-accent-2: #7c3aed;
+  --color-on-accent: #ffffff;
+}
+.dark.theme-neo {
+  --color-bg: #03060f;
+  --color-surface: #070d1c;
+  --color-surface-2: #0c1529;
+  --color-line: rgb(110 170 255 / 0.14);
+  --color-fg: #e3ebff;
+  --color-muted: #9aa9c9;
+  --color-subtle: #5d6c8f;
+  --color-accent: #4cc3ff;
+  --color-accent-2: #a78bfa;
+  --color-on-accent: #020816;
+}
+/* Faint blueprint grid and a cool glow behind everything. */
+.theme-neo body {
+  background-image:
+    radial-gradient(1200px 600px at 85% -10%, color-mix(in oklab, var(--color-accent-2) 14%, transparent), transparent 70%),
+    radial-gradient(900px 500px at 0% 30%, color-mix(in oklab, var(--color-accent) 10%, transparent), transparent 70%),
+    linear-gradient(color-mix(in oklab, var(--color-accent) 5%, transparent) 1px, transparent 1px),
+    linear-gradient(90deg, color-mix(in oklab, var(--color-accent) 5%, transparent) 1px, transparent 1px);
+  background-size: auto, auto, 48px 48px, 48px 48px;
+  background-attachment: fixed;
+}
+.theme-neo h1, .theme-neo h2 {
+  letter-spacing: -0.01em;
+}
+
 @layer base {
   html {
     scroll-behavior: smooth;

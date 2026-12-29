@@ -2,6 +2,18 @@
 
 Development log for the portfolio. Newest entries first.
 
+## 2026-12-29 — "Neo" blue futuristic colour skin with a toggle
+
+- `src/index.css`: added the `.theme-neo` skin, a blue alternative to the green PCB look.
+  - Light: `#2563eb` blue accent and `#7c3aed` violet on pale blue-grey.
+  - Dark: `#4cc3ff` electric blue and `#a78bfa` violet on deep navy `#03060f`.
+  - Both add a faint 48px blueprint grid, soft blue/violet glows in the page background, and the Chakra Petch heading font.
+  - The PCB skin is unchanged and still the default.
+- `index.html`: loads Chakra Petch and applies the saved skin (localStorage `skin` = "neo") before first paint, like the light/dark theme.
+- `Navbar.jsx`: new palette button next to the light/dark toggle (`useSkin`). It switches PCB ↔ neo, shows the current skin name from 640px (hidden at 1024–1279px so the 8 links still fit) and a dot in the current accent colour.
+- Checked at 390, 1024 and 1440px in neo dark and neo light.
+- **Owner decision pending:** keep PCB, keep neo, or keep both. If one is dropped, remove its tokens and the toggle.
+
 ## 2026-12-29 — Certifications as display modules with large scans; deploy
 
 - `Sections.jsx`: the owner didn't like the SIM card look and wanted the certificate photos big enough to read. `SimCard` and `SimChip` are replaced by `CertDisplay`.

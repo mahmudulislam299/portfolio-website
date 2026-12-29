@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { AnimatePresence, motion, useScroll, useSpring } from "motion/react";
-import { Menu, Moon, Sun, X } from "lucide-react";
+import { Menu, Moon, Palette, Sun, X } from "lucide-react";
 
 function useActiveSection(ids) {
   const [active, setActive] = useState(null);
@@ -33,9 +33,23 @@ function useTheme() {
   return [dark, toggle];
 }
 
+// Colour skin: "pcb" (green) or "neo" (blue, futuristic). Kept alongside the
+// light/dark theme so the owner can compare both and choose one later.
+function useSkin() {
+  const [neo, setNeo] = useState(() => document.documentElement.classList.contains("theme-neo"));
+  const toggle = () => {
+    const next = !neo;
+    document.documentElement.classList.toggle("theme-neo", next);
+    try { localStorage.setItem("skin", next ? "neo" : "pcb"); } catch {}
+    setNeo(next);
+  };
+  return [neo, toggle];
+}
+
 export default function Navbar({ person, navigation }) {
   const active = useActiveSection(navigation);
   const [dark, toggleTheme] = useTheme();
+  const [neo, toggleSkin] = useSkin();
   const [open, setOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
   const { scrollYProgress } = useScroll();
@@ -75,6 +89,16 @@ export default function Navbar({ person, navigation }) {
         </ul>
 
         <div className="flex items-center gap-1.5">
+          <button
+            onClick={toggleSkin}
+            aria-label={neo ? "Switch to the green PCB colour theme" : "Switch to the blue neo colour theme"}
+            title={neo ? "Theme: neo (blue). Click for PCB (green)" : "Theme: PCB (green). Click for neo (blue)"}
+            className="flex h-9 items-center gap-1.5 rounded-[4px] border border-line px-2 font-mono text-[11px] text-muted transition-colors hover:border-accent/60 hover:text-accent"
+          >
+            <Palette size={15} />
+            <span className="hidden sm:inline lg:hidden xl:inline">{neo ? "neo" : "pcb"}</span>
+            <span aria-hidden="true" className="size-2 rounded-full bg-accent shadow-[0_0_8px_var(--color-accent)]" />
+          </button>
           <button
             onClick={toggleTheme}
             aria-label={dark ? "Switch to light theme" : "Switch to dark theme"}
