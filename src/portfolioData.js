@@ -42,13 +42,18 @@ export const portfolio = {
       "Hardware Designer",
       "Edge AI Engineer",
     ],
-    // Played line by line in the hero terminal; the last line is typed out.
+    // Played line by line in the hero terminal, as a boot log of the stack I
+    // work on, bottom to top. Each "[  OK  ]" line is "stage  detail"; the
+    // stage name is highlighted. Keep every detail backed by the profile.
     bootLines: [
-      "[    0.000] U-Boot → Linux kernel → Buildroot rootfs",
-      "[  OK  ] Started FreeRTOS (STM32 · ESP32-S3 · nRF52)",
-      "[  OK  ] Linked: Wi-Fi · BLE · LoRa · Sub-GHz · 4G",
-      "[  OK  ] Sensor network online (100 nRF nodes, TDM)",
-      "[  OK  ] Started edge-ai.service (NCNN)",
+      "Booting the stack, silicon → cloud ...",
+      "[  OK  ] hardware   KiCad schematics & PCBs, bench bring-up",
+      "[  OK  ] boot       U-Boot → Linux kernel → Buildroot rootfs",
+      "[  OK  ] drivers    camera sensors, Ethernet switch, GPIO",
+      "[  OK  ] firmware   FreeRTOS on ESP32-S3 · STM32 · nRF52",
+      "[  OK  ] radio      Wi-Fi · BLE · LoRa · Sub-GHz · 4G LTE",
+      "[  OK  ] edge-ai    NanoDet-Plus on NCNN, on-device",
+      "[  OK  ] ship       OTA updates, 40+ units to production",
     ],
     bootCommand: "whoami",
     stats: [
@@ -79,8 +84,14 @@ export const portfolio = {
       "I'm open to connecting with embedded engineers, IoT architects, hardware founders and technology leaders building the next generation of intelligent devices.",
     ],
     facts: [
-      { icon: "education", title: "BSc in EEE", subtitle: "BUET · 2016–2021" },
-      { icon: "clients", title: "Clients", subtitle: "BD · US · FI · HK" },
+      // `detail` adds a second line; `regions` turns the card into a country list.
+      { icon: "education", title: "B.Sc. in Electrical & Electronic Engineering", subtitle: "BUET · 2016 – 2021", detail: "Bangladesh University of Engineering and Technology" },
+      { icon: "clients", title: "Clients & teams", subtitle: "4 countries", regions: [
+        { code: "BD", name: "Bangladesh", clients: "Teton · Binate · praniSheba" },
+        { code: "US", name: "United States", clients: "Avuity · AClusterLLC" },
+        { code: "FI", name: "Finland", clients: "Tespack" },
+        { code: "HK", name: "Hong Kong", clients: "Keotech (Keocam)" },
+      ] },
       { icon: "publication", title: "IEEE Published", subtitle: "ICECE 2020" },
       { icon: "language", title: "Languages", subtitle: "English · Bengali (native)" },
     ],

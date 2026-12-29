@@ -2,6 +2,16 @@
 
 Development log for the portfolio. Newest entries first.
 
+## 2026-12-29 — Career as IC chips, compact gallery, clearer About facts, interactive scope
+
+- `Sections.jsx` (Experience): each employer in "Commit history of my career" is now an IC package. It has a notched header with a pin-1 dot, U1–U6 reference designators, a part number made from the initials and start year (e.g. TE-2024), and the company logo as the die. The period and duration show on the right (on their own row on phones), and a silkscreen footer reads POWERED or ARCHIVED. Each list shows 3 lines, with a "git show +N lines" toggle for the rest. The graph line is now a copper trace with vias, and a signal runs down from HEAD (`.trace-drop` in `index.css`).
+- `Sections.jsx` (Gallery): photos are drawn as camera-module boards. Each has mounting holes, a `CAMnn · category · /dev/videoN` silkscreen, a fixed 4:3 window (renders and certificates are shown whole on white) and gold-finger contacts. The tabs sit behind a `MUX_SEL` label. Only 6 photos show at first, with a "load N more frames" / "show fewer frames" button, so the page stays short. The lightbox still browses the whole segment.
+- `Sections.jsx`, `portfolioData.js` (About facts): the degree card now reads "B.Sc. in Electrical & Electronic Engineering, BUET 2016–2021", with the full university name, as in the LinkedIn PDF. "Clients" is now "Clients & teams": one row per country (BD, US, FI, HK) with the companies there, taken from the experience data. Both are wide chip cards with pins.
+- `portfolioData.js`, `Hardware.jsx` (boot terminal): the old lines mixed a Linux boot with "Started FreeRTOS", which doesn't happen on a real system. They are now a stack check from hardware up: hardware, boot, drivers, firmware, radio, edge-ai and ship, with each detail taken from the profile. The stage names are highlighted.
+- `Hardware.jsx` (oscilloscope): the RUN badge is now a RUN/STOP button that freezes the trace. The TRIG readout also toggles it, showing AUTO or HOLD. The M1–M4 readouts count up from 0 to their values over 2s when the scope scrolls into view; under reduced motion they show the final value at once.
+- Checked with headless Chrome at 360, 390 and 1440px in dark and light themes; `scrollWidth` equals the viewport on phones. STOP pauses the scope's animation, and the readouts were read mid-count (~2, 3+, 1+, 1) and at the end (~6, 10+, 5+, 4).
+- Not deployed yet; the previous commit isn't pushed either.
+
 ## 2026-12-29 — Gallery, researcher-ID chips, calmer rails, connector-style contact
 
 - `Navbar.jsx`: removed the separate `./contact` button. It duplicated the `./contact` nav link. Link padding is tighter at `lg` and `@portfolio` is hidden between 1024 and 1280px, so all 8 links fit at 1024px.

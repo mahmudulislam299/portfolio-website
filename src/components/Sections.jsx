@@ -17,6 +17,44 @@ const shortHash = text => {
 const toModuleName = tech =>
   tech.toLowerCase().replace(/\+\+/g, "pp").replace(/[^a-z0-9.]+/g, "_").replace(/^_|_$/g, "");
 
+// One About fact as a small chip. Facts with `detail` or `regions` are wide.
+function Fact({ fact }) {
+  const head = (
+    <div className="flex min-w-0 items-center gap-3">
+      <span className="grid size-10 shrink-0 place-items-center rounded-[4px] border border-line bg-surface-2 text-accent">
+        <DataIcon name={fact.icon} size={18} />
+      </span>
+      <span className="min-w-0 flex-1">
+        <span className="block text-sm leading-snug font-medium">{fact.title}</span>
+        <span className="block truncate font-mono text-xs text-subtle">{fact.subtitle}</span>
+      </span>
+    </div>
+  );
+  return (
+    <ChipCard pins={Boolean(fact.detail || fact.regions)} className="p-4">
+      {head}
+      {fact.detail && (
+        <p className="mt-3 flex items-center gap-2 border-t border-line pt-3 font-mono text-[11px] text-muted">
+          <span className="text-accent-2">▸</span>{fact.detail}
+        </p>
+      )}
+      {fact.regions && (
+        <ul className="mt-3 grid grid-cols-1 gap-2 border-t border-line pt-3 sm:grid-cols-2">
+          {fact.regions.map(r => (
+            <li key={r.code} className="flex min-w-0 items-center gap-2.5" title={r.name}>
+              <span className="grid h-6 w-8 shrink-0 place-items-center rounded-[3px] border border-accent/50 font-mono text-[10px] font-semibold text-accent">{r.code}</span>
+              <span className="min-w-0">
+                <span className="block font-mono text-[10px] text-subtle">{r.name}</span>
+                <span className="block truncate text-[13px] text-muted">{r.clients}</span>
+              </span>
+            </li>
+          ))}
+        </ul>
+      )}
+    </ChipCard>
+  );
+}
+
 export function About({ about, techStack, user }) {
   return (
     <Section id="About">
@@ -28,18 +66,10 @@ export function About({ about, techStack, user }) {
               {paragraph}
             </Reveal>
           ))}
-          <div className="mt-8 grid grid-cols-2 gap-3">
+          <div className="mt-8 grid grid-cols-1 gap-3 sm:grid-cols-2">
             {about.facts.map((fact, i) => (
-              <Reveal key={fact.title} delay={0.05 * i}>
-                <ChipCard pins={false} className="p-4" innerClassName="flex items-center gap-3">
-                  <span className="grid size-10 shrink-0 place-items-center rounded-[4px] border border-line bg-surface-2 text-accent">
-                    <DataIcon name={fact.icon} size={18} />
-                  </span>
-                  <span className="min-w-0">
-                    <span className="block text-sm font-medium">{fact.title}</span>
-                    <span className="block truncate font-mono text-xs text-subtle">{fact.subtitle}</span>
-                  </span>
-                </ChipCard>
+              <Reveal key={fact.title} delay={0.05 * i} className={fact.detail || fact.regions ? "sm:col-span-2" : ""}>
+                <Fact fact={fact} />
               </Reveal>
             ))}
           </div>
@@ -415,17 +445,107 @@ const companyDuration = job => {
   return formatDuration(Math.min(...ranges.map(r => r[0])), Math.max(...ranges.map(r => r[1])));
 };
 
-// Bullet list rendered like the added lines of a diff.
-function Diff({ points }) {
+// Bullet list rendered like the added lines of a diff. `limit` shows only
+// the first few lines (the rest appear when the chip is expanded).
+function Diff({ points, limit = Infinity }) {
   return (
     <ul className="mt-2.5 space-y-1.5 text-[15px]">
-      {points.map(point => (
+      {points.slice(0, limit).map(point => (
         <li key={point} className="flex gap-2.5 text-muted">
           <span className="font-mono text-accent">+</span>
           {point}
         </li>
       ))}
     </ul>
+  );
+}
+
+const COLLAPSED_LINES = 3;
+
+// "Binate Solutions Ltd." -> "BSL"; with the start year it forms a part number.
+const partNumber = job => {
+  const words = job.company.replace(/[^A-Za-z ]/g, "").split(/\s+/).filter(Boolean);
+  const initials = (words.length > 1 ? words.map(w => w[0]).join("") : words[0]).toUpperCase().slice(0, 3);
+  const start = Math.min(...job.roles.map(role => periodRange(role.period)[0]));
+  return `${initials}-${Math.floor(start / 12)}`;
+};
+
+// Overall span of a company: first role's start to the latest role's end.
+const companyPeriod = job => {
+  const parts = job.roles.map(role => role.period.split(/\s+[–-]\s+/));
+  return `${parts[parts.length - 1][0]} – ${parts[0][1]}`;
+};
+
+// One employer as an IC package: a notched header with the logo as the die,
+// refdes and part number, roles in the body and a silkscreen footer.
+function JobChip({ job, refdes, current }) {
+  const [open, setOpen] = useState(false);
+  const lists = job.roles.flatMap(role => [role.points ?? [], ...(role.groups ?? []).map(g => g.points)]);
+  const hidden = lists.reduce((sum, list) => sum + Math.max(0, list.length - COLLAPSED_LINES), 0);
+  const limit = open ? Infinity : COLLAPSED_LINES;
+  const part = partNumber(job);
+
+  return (
+    <ChipCard className="mt-3 overflow-hidden" innerClassName="flex flex-col">
+      <div className="relative flex flex-wrap items-center gap-4 border-b border-line bg-surface-2/60 py-4 pr-5 pl-7 sm:pl-8">
+        {/* Package notch and pin-1 dot. */}
+        <span aria-hidden="true" className="absolute top-1/2 -left-px h-7 w-3.5 -translate-y-1/2 rounded-r-full border border-l-0 border-line bg-bg" />
+        <span aria-hidden="true" className={`absolute top-3 left-3 size-1.5 rounded-full ${current ? "bg-accent shadow-[0_0_8px_var(--color-accent)]" : "bg-subtle/60"}`} />
+        <div className="grid size-12 shrink-0 place-items-center overflow-hidden rounded-[4px] border border-line bg-white p-1 font-mono text-sm font-semibold text-neutral-700 shadow-[0_0_0_3px_var(--color-surface),0_0_0_4px_var(--color-line)]">
+          {job.logo ? <img src={job.logo} alt={`${job.company} logo`} loading="lazy" className="size-full object-contain" /> : job.company.slice(0, 2).toUpperCase()}
+        </div>
+        <div className="min-w-0 flex-1">
+          <p className="font-mono text-[10px] tracking-wider text-subtle">
+            <span className="text-accent">{refdes}</span> · {part}
+          </p>
+          <h3 className="text-lg leading-tight font-semibold">{job.company}</h3>
+          <p className="font-mono text-xs text-subtle">{job.location}</p>
+        </div>
+        <div className="flex basis-full flex-wrap items-center gap-2 font-mono text-[11px] sm:basis-auto sm:flex-col sm:items-end sm:gap-1">
+          <span className="text-muted">{companyPeriod(job)}</span>
+          <span className="rounded-[3px] border border-accent/40 px-1.5 py-px text-accent">{companyDuration(job)}</span>
+        </div>
+      </div>
+
+      <div className="space-y-5 p-5 sm:p-6">
+        {job.roles.map(role => (
+          <div key={role.title} className={job.roles.length > 1 ? "relative border-l border-line pl-4" : ""}>
+            {job.roles.length > 1 && <span aria-hidden="true" className="absolute top-1.5 -left-[4px] size-[7px] rounded-[1px] border border-accent/70 bg-bg" />}
+            <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
+              <p className="font-medium">
+                {role.title}
+                {role.current && <span className="ml-2 rounded-[3px] bg-accent/15 px-1.5 py-0.5 font-mono text-[10px] text-accent uppercase">active</span>}
+              </p>
+              <p className="font-mono text-xs text-subtle">{role.period} · {roleDuration(role)}</p>
+            </div>
+            {role.summary && <p className="mt-2 text-[15px] text-muted italic">{role.summary}</p>}
+            {role.points?.length > 0 && <Diff points={role.points} limit={limit} />}
+            {role.groups?.map(group => (
+              <div key={group.label} className="mt-4">
+                <p className="font-mono text-xs text-accent-2">// {group.label}</p>
+                <Diff points={group.points} limit={limit} />
+              </div>
+            ))}
+          </div>
+        ))}
+        {hidden > 0 && (
+          <button
+            type="button"
+            onClick={() => setOpen(o => !o)}
+            aria-expanded={open}
+            className="inline-flex items-center gap-1.5 font-mono text-xs text-muted transition-colors hover:text-accent"
+          >
+            <ChevronDown size={14} className={`transition-transform ${open ? "rotate-180" : ""}`} />
+            {open ? "collapse" : <>git show <span className="text-accent">+{hidden} lines</span></>}
+          </button>
+        )}
+      </div>
+
+      <div aria-hidden="true" className="mt-auto flex items-center justify-between gap-3 border-t border-dashed border-line px-5 py-2 font-mono text-[10px] tracking-wider text-subtle sm:px-6">
+        <span className="truncate">{part} · {job.roles.length} role{job.roles.length > 1 ? "s" : ""}</span>
+        <span className="shrink-0">{current ? "● POWERED" : "○ ARCHIVED"}</span>
+      </div>
+    </ChipCard>
   );
 }
 
@@ -436,14 +556,18 @@ export function Experience({ experience, user }) {
       <ol className="relative">
         {experience.map((job, i) => {
           const first = i === 0;
+          const last = i === experience.length - 1;
           return (
-            <Reveal as="li" key={job.company} delay={0.04 * i} className="relative grid grid-cols-[28px_1fr] gap-x-4 pb-10 last:pb-0 sm:grid-cols-[36px_1fr] sm:gap-x-6">
-              {/* graph line + commit node */}
+            <Reveal as="li" key={job.company} delay={0.04 * i} className="relative grid grid-cols-[22px_minmax(0,1fr)] gap-x-4 pb-10 last:pb-0 sm:grid-cols-[30px_minmax(0,1fr)] sm:gap-x-6">
+              {/* The graph is a copper trace with a via per commit. */}
               <div className="relative flex justify-center">
-                <span className={`absolute top-3 w-px bg-line ${i === experience.length - 1 ? "h-0" : "-bottom-10 sm:-bottom-10"}`} />
-                <span className={`relative mt-1.5 size-3.5 rounded-full border-2 ${first ? "border-accent bg-accent shadow-[0_0_14px_var(--color-accent)]" : "border-accent/70 bg-bg"}`} />
+                {!last && <span className="absolute top-3 -bottom-10 w-[3px] rounded-full bg-line" />}
+                {first && <span className="absolute top-3 -bottom-10 w-[3px] overflow-hidden rounded-full"><span className="trace-drop absolute inset-x-0 h-24 bg-gradient-to-b from-transparent via-accent to-transparent" /></span>}
+                <span className={`relative mt-1 grid size-4 place-items-center rounded-full border-2 ${first ? "border-accent bg-bg shadow-[0_0_14px_var(--color-accent)]" : "border-accent/60 bg-bg"}`}>
+                  <span className={`size-1.5 rounded-full ${first ? "bg-accent" : "bg-accent/50"}`} />
+                </span>
               </div>
-              <div>
+              <div className="min-w-0">
                 <p className="flex flex-wrap items-center gap-x-2 gap-y-1 font-mono text-[13px]">
                   <span className="text-yellow-600 dark:text-yellow-400">commit {shortHash(job.company)}</span>
                   {first && (
@@ -452,41 +576,7 @@ export function Experience({ experience, user }) {
                     </span>
                   )}
                 </p>
-                <ChipCard pins={false} className="mt-3 p-5 sm:p-6">
-                  <div className="flex flex-wrap items-center gap-4">
-                    <div className="grid size-12 shrink-0 place-items-center overflow-hidden rounded-[4px] border border-line bg-white p-1 font-mono text-sm font-semibold text-neutral-700">
-                      {job.logo ? <img src={job.logo} alt={`${job.company} logo`} loading="lazy" className="size-full object-contain" /> : job.company.slice(0, 2).toUpperCase()}
-                    </div>
-                    <div className="min-w-0 flex-1">
-                      <h3 className="text-lg font-semibold">{job.company}</h3>
-                      <p className="font-mono text-xs text-subtle">
-                        {job.location}
-                        {job.roles.length > 1 && <> · <span className="text-accent-2">{companyDuration(job)}</span></>}
-                      </p>
-                    </div>
-                  </div>
-                  <div className="mt-5 space-y-5">
-                    {job.roles.map(role => (
-                      <div key={role.title} className={job.roles.length > 1 ? "border-l border-line pl-4" : ""}>
-                        <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
-                          <p className="font-medium">
-                            {role.title}
-                            {role.current && <span className="ml-2 rounded-[3px] bg-accent/15 px-1.5 py-0.5 font-mono text-[10px] text-accent uppercase">active</span>}
-                          </p>
-                          <p className="font-mono text-xs text-subtle">{role.period} · {roleDuration(role)}</p>
-                        </div>
-                        {role.summary && <p className="mt-2 text-[15px] text-muted italic">{role.summary}</p>}
-                        {role.points?.length > 0 && <Diff points={role.points} />}
-                        {role.groups?.map(group => (
-                          <div key={group.label} className="mt-4">
-                            <p className="font-mono text-xs text-accent-2">// {group.label}</p>
-                            <Diff points={group.points} />
-                          </div>
-                        ))}
-                      </div>
-                    ))}
-                  </div>
-                </ChipCard>
+                <div><JobChip job={job} refdes={`U${i + 1}`} current={job.roles.some(role => role.current)} /></div>
               </div>
             </Reveal>
           );
@@ -715,39 +805,89 @@ const GALLERY_TABS = [
   { id: "awards", label: "awards" },
   { id: "certs", label: "certificates" },
 ];
+const GALLERY_PREVIEW = 6;
+
+// One photo drawn as a small camera-module board: mounting holes, silkscreen
+// label, the image as the sensor window and gold-finger contacts on the edge.
+function FrameBoard({ item, index, onOpen }) {
+  const contain = item.fit === "contain";
+  return (
+    <button
+      onClick={onOpen}
+      aria-label={`View photo: ${item.caption}`}
+      className="group relative flex h-full min-w-0 cursor-zoom-in flex-col rounded-md border border-line bg-surface p-2.5 pb-0 text-left transition-[border-color,transform] duration-300 hover:-translate-y-1 hover:border-accent/60"
+    >
+      {["top-2 left-2", "top-2 right-2"].map(pos => (
+        <span key={pos} aria-hidden="true" className={`absolute ${pos} size-2 rounded-full border border-line bg-bg`} />
+      ))}
+      <span aria-hidden="true" className="mb-2 flex items-center justify-between px-4 font-mono text-[10px] tracking-wider text-subtle">
+        <span><span className="text-accent">CAM{String(index + 1).padStart(2, "0")}</span> · {item.category}</span>
+        <span className="opacity-70">/dev/video{index}</span>
+      </span>
+      <span className={`relative block aspect-[4/3] overflow-hidden rounded-[3px] border border-line ${contain ? "bg-white" : "bg-surface-2"}`}>
+        <img
+          src={item.src}
+          alt={item.caption}
+          loading="lazy"
+          className={`size-full transition-transform duration-500 group-hover:scale-[1.04] ${contain ? "object-contain p-2" : "object-cover"}`}
+        />
+        <span aria-hidden="true" className="hud pointer-events-none absolute inset-0 opacity-0 transition-opacity duration-300 group-hover:opacity-100" />
+        <span aria-hidden="true" className="absolute top-2 right-2 grid size-7 place-items-center rounded-[3px] bg-black/70 text-white opacity-0 transition-opacity group-hover:opacity-100">
+          <Maximize2 size={13} />
+        </span>
+      </span>
+      <span className="block min-w-0 flex-1 px-1 pt-2.5 pb-3">
+        <span className="block truncate text-sm font-medium">{item.source}</span>
+        {item.caption !== item.source && <span className="mt-0.5 line-clamp-1 block text-xs text-muted">{item.caption}</span>}
+      </span>
+      <span aria-hidden="true" className="mx-auto block h-2 w-2/5 rounded-t-[2px] bg-[repeating-linear-gradient(90deg,var(--color-accent-2)_0_3px,transparent_3px_7px)] opacity-50 transition-opacity group-hover:opacity-90" />
+    </button>
+  );
+}
 
 // Every photo on the site in one place, filterable by segment. Each src appears
-// once: an award photo reused in a project's gallery counts as an award.
+// once: an award photo reused in a project's gallery counts as an award. Only
+// GALLERY_PREVIEW photos show until "load more" is pressed.
 export function Gallery({ projects, otherProjects, achievements, certifications }) {
   const [tab, setTab] = useState("all");
+  const [expanded, setExpanded] = useState(false);
   const { gallery, open, close, move } = useGallery();
 
   const items = useMemo(() => {
     const seen = new Map();
-    const add = (photos, category, source) =>
-      photos.forEach(p => { if (!seen.has(p.src)) seen.set(p.src, { ...p, category, source }); });
+    const add = (photos, category, source, fit) =>
+      photos.forEach((p, i) => { if (!seen.has(p.src)) seen.set(p.src, { ...p, category, source, fit: i === 0 ? fit : undefined }); });
     achievements.forEach(a => add(photosOf(a), "awards", a.title));
-    certifications.forEach(c => c.image && add([{ src: c.image, caption: `${c.name} — ${c.issuer}` }], "certs", c.name));
-    [...projects, ...otherProjects].forEach(p => add(photosOf(p), "projects", p.title));
+    certifications.forEach(c => c.image && add([{ src: c.image, caption: `${c.name} — ${c.issuer}` }], "certs", c.name, "contain"));
+    [...projects, ...otherProjects].forEach(p => add(photosOf(p), "projects", p.title, p.imageFit));
     const order = GALLERY_TABS.map(t => t.id);
     return [...seen.values()].sort((a, b) => order.indexOf(a.category) - order.indexOf(b.category));
   }, [projects, otherProjects, achievements, certifications]);
 
   const shown = tab === "all" ? items : items.filter(item => item.category === tab);
+  const visible = expanded ? shown : shown.slice(0, GALLERY_PREVIEW);
+  const rest = shown.length - GALLERY_PREVIEW;
   const count = id => (id === "all" ? items.length : items.filter(item => item.category === id).length);
+
+  const pick = id => { setTab(id); setExpanded(false); };
+  const collapse = () => {
+    setExpanded(false);
+    document.getElementById("Gallery")?.scrollIntoView({ behavior: "smooth" });
+  };
 
   return (
     <Section id="Gallery">
-      <SectionHeading index={6} label="Gallery" title="From the" highlight="bench." description="ls ~/photos --sort=segment" />
+      <SectionHeading index={6} label="Gallery" title="From the" highlight="bench." description="v4l2-ctl --list-devices --sort=segment" />
 
-      <Reveal className="mb-8">
+      <Reveal className="mb-8 flex flex-wrap items-center gap-3">
+        <span className="font-mono text-[11px] tracking-wider text-subtle">MUX_SEL</span>
         <div role="tablist" aria-label="Gallery segments" className="inline-flex max-w-full flex-wrap gap-1 rounded-md border border-line bg-surface p-1 font-mono text-xs">
           {GALLERY_TABS.map(t => (
             <button
               key={t.id}
               role="tab"
               aria-selected={tab === t.id}
-              onClick={() => setTab(t.id)}
+              onClick={() => pick(t.id)}
               className={`relative rounded-[4px] px-3 py-1.5 transition-colors ${tab === t.id ? "text-on-accent" : "text-muted hover:text-fg"}`}
             >
               {tab === t.id && <motion.span layoutId="gallery-tab" className="absolute inset-0 rounded-[4px] bg-accent" transition={{ type: "spring", stiffness: 400, damping: 35 }} />}
@@ -757,31 +897,27 @@ export function Gallery({ projects, otherProjects, achievements, certifications 
         </div>
       </Reveal>
 
-      <motion.div key={tab} initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.4 }} className="columns-1 gap-4 sm:columns-2 lg:columns-3">
-        {shown.map((item, i) => (
-          <button
-            key={item.src}
-            onClick={() => open(shown, i)}
-            aria-label={`View photo: ${item.caption}`}
-            className="group relative mb-4 block w-full cursor-zoom-in break-inside-avoid overflow-hidden rounded-md border border-line bg-surface text-left transition-colors hover:border-accent/60"
-          >
-            <span className={`block overflow-hidden ${item.category === "certs" ? "bg-white" : "bg-surface-2"}`}>
-              <img src={item.src} alt={item.caption} loading="lazy" className="block h-auto w-full transition-transform duration-500 group-hover:scale-[1.03]" />
-            </span>
-            <span className="flex items-center gap-3 border-t border-line px-3 py-2.5">
-              <span className="min-w-0 flex-1">
-                <span className="block truncate font-mono text-[10px] text-subtle">
-                  IMG_{String(items.indexOf(item) + 1).padStart(4, "0")} · <span className="text-accent-2">{item.category}</span>
-                </span>
-                <span className="block truncate text-sm font-medium">{item.source}</span>
-                {item.caption !== item.source && <span className="mt-0.5 line-clamp-2 block text-xs text-muted">{item.caption}</span>}
-              </span>
-              <Maximize2 size={14} className="shrink-0 text-subtle transition-colors group-hover:text-accent" />
-            </span>
-            <span aria-hidden="true" className="hud pointer-events-none absolute -inset-px rounded-md opacity-0 transition-opacity duration-300 group-hover:opacity-100" />
-          </button>
+      <motion.div key={tab} initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.4 }} className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
+        {visible.map((item, i) => (
+          <FrameBoard key={item.src} item={item} index={items.indexOf(item)} onOpen={() => open(shown, i)} />
         ))}
       </motion.div>
+
+      {rest > 0 && (
+        <div className="mt-8 flex items-center gap-4">
+          <span className="h-px flex-1 bg-gradient-to-r from-transparent to-line" />
+          <button
+            type="button"
+            onClick={expanded ? collapse : () => setExpanded(true)}
+            aria-expanded={expanded}
+            className="inline-flex items-center gap-2 rounded-[4px] border border-accent/50 px-4 py-2 font-mono text-xs text-accent transition-colors hover:bg-accent hover:text-on-accent"
+          >
+            <ChevronDown size={14} className={`transition-transform ${expanded ? "rotate-180" : ""}`} />
+            {expanded ? "show fewer frames" : `load ${rest} more frame${rest > 1 ? "s" : ""}`}
+          </button>
+          <span className="h-px flex-1 bg-gradient-to-l from-transparent to-line" />
+        </div>
+      )}
       <Lightbox gallery={gallery} onClose={close} onMove={move} />
     </Section>
   );
