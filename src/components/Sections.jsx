@@ -586,66 +586,51 @@ export function Experience({ experience, user }) {
   );
 }
 
-// SIM card outline: rounded corners with one chamfered corner (top-right).
-const SIM_SHAPE = "polygon(0 0, calc(100% - 24px) 0, 100% 24px, 100% 100%, 0 100%)";
-
-// SIM contact module drawn in outline: 2 x 3 pads around a centre divider.
-function SimChip() {
+// A certification as a display module: the certificate scan fills a bezelled
+// screen (large and uncropped, click to enlarge), a ribbon cable runs to the
+// board, and the details are printed on the board like silkscreen.
+function CertDisplay({ cert: c, slot, onOpen }) {
   return (
-    <span aria-hidden="true" className="relative grid h-[50px] w-[62px] shrink-0 grid-cols-2 grid-rows-3 gap-x-[5px] gap-y-[2px] rounded-[7px] border border-line p-[3px] transition-colors duration-300 group-hover:border-accent/50">
-      {Array.from({ length: 6 }, (_, i) => (
-        <span key={i} className="rounded-[3px] border border-line bg-surface-2 transition-colors duration-300 group-hover:border-accent/40" />
+    <div className="group relative flex h-full min-w-0 flex-col rounded-md border border-line bg-surface p-3 transition-colors duration-300 hover:border-accent/60 sm:p-4">
+      {["top-2 left-2", "top-2 right-2", "bottom-2 left-2", "bottom-2 right-2"].map(pos => (
+        <span key={pos} aria-hidden="true" className={`absolute ${pos} size-2 rounded-full border border-line bg-bg`} />
       ))}
-    </span>
-  );
-}
+      <div className="mb-2.5 flex items-center justify-between gap-3 px-3 font-mono text-[10px] tracking-wider text-subtle">
+        <span className="truncate"><span className="text-accent">LCD{slot + 1}</span> · {c.issuer?.toUpperCase()}</span>
+        <span className={`shrink-0 ${c.expired ? "text-subtle" : "text-accent"}`}>{c.expired ? "○ EXPIRED" : "● VALID"}</span>
+      </div>
 
-// A certification as a SIM card: the issuer as the carrier, an outlined contact
-// module inside a punch-out outline, the credential ID as the ICCID, and the
-// certificate scan (opens the lightbox). Expired certificates read EXPIRED.
-function SimCard({ cert: c, slot, onOpen }) {
-  const year = c.issued?.match(/\d{4}/)?.[0];
-  return (
-    <div className="group h-full min-w-0 bg-line p-px transition-colors duration-300 hover:bg-accent/60" style={{ clipPath: SIM_SHAPE, borderRadius: 14 }}>
-      <div className="relative flex h-full flex-col bg-surface p-4 sm:p-5" style={{ clipPath: SIM_SHAPE, borderRadius: 13 }}>
-        <div className="flex items-center justify-between gap-3 pr-5 font-mono text-[10px] tracking-wider text-subtle">
-          <span className="truncate"><span className="text-accent">SIM{slot + 1}</span> · {c.issuer?.toUpperCase()}</span>
-          <span className={`shrink-0 ${c.expired ? "text-subtle" : "text-accent"}`}>{c.expired ? "○ EXPIRED" : "● ACTIVE"}</span>
-        </div>
-
-        <div className="mt-3 flex min-w-0 flex-1 items-start gap-4">
-          {/* Contact module inside the micro / nano punch-out outlines. */}
-          <span className="relative shrink-0 rounded-[10px] border border-dashed border-line p-2">
-            <span aria-hidden="true" className="absolute inset-[3px] rounded-[8px] border border-dashed border-line/70" />
-            <SimChip />
-          </span>
-          <div className="min-w-0 flex-1">
-            <p className="text-sm leading-snug font-medium">{c.name}</p>
-            <p className="mt-1 font-mono text-[11px] text-subtle">{c.expired ? `${c.issued} – ${c.expired}` : `issued ${c.issued}`}</p>
-          </div>
-          {c.image ? (
-            <button
-              onClick={onOpen}
-              aria-label={`View certificate: ${c.name}`}
-              className="hidden h-[54px] w-[74px] shrink-0 cursor-zoom-in overflow-hidden rounded-[4px] border border-line bg-white transition-transform hover:scale-105 sm:block"
-            >
-              <img src={c.image} alt="" loading="lazy" className="size-full object-cover" />
-            </button>
-          ) : (
-            <span className="hidden h-[54px] w-[74px] shrink-0 place-items-center rounded-[4px] border border-line bg-surface-2 text-accent-2 sm:grid">
-              <BadgeCheck size={22} />
+      {/* Bezel and screen. */}
+      <div className="rounded-[6px] border border-line bg-neutral-900 p-2 shadow-[inset_0_0_12px_rgba(0,0,0,0.6)] dark:bg-black">
+        {c.image ? (
+          <button
+            onClick={onOpen}
+            aria-label={`View certificate: ${c.name}`}
+            className="relative block aspect-[1.414] w-full cursor-zoom-in overflow-hidden rounded-[3px] bg-white"
+          >
+            <img src={c.image} alt={`${c.name} certificate`} loading="lazy" className="size-full object-contain transition-transform duration-500 group-hover:scale-[1.02]" />
+            <span aria-hidden="true" className="pointer-events-none absolute inset-0 bg-gradient-to-br from-white/15 via-transparent to-transparent" />
+            <span aria-hidden="true" className="absolute right-2 bottom-2 grid size-8 place-items-center rounded-[3px] bg-black/70 text-white opacity-0 transition-opacity group-hover:opacity-100">
+              <Maximize2 size={14} />
             </span>
-          )}
-        </div>
-
-        <div className="mt-4 flex min-w-0 items-center gap-3 border-t border-dashed border-line pt-3 font-mono text-[11px]">
-          <span className="min-w-0 flex-1 truncate text-subtle">
-            ICCID <span className="text-muted">{c.credentialId ?? "—"}</span>
-            {year && <> · <span className="text-accent-2">{year}</span></>}
+          </button>
+        ) : (
+          <span className="grid aspect-[1.414] w-full place-items-center rounded-[3px] bg-surface-2 text-accent-2">
+            <BadgeCheck size={36} />
           </span>
-          {c.image && (
-            <button onClick={onOpen} className="shrink-0 text-muted transition-colors hover:text-accent sm:hidden">scan</button>
-          )}
+        )}
+      </div>
+
+      {/* Ribbon cable. */}
+      <span aria-hidden="true" className="mx-auto block h-3 w-1/3 border-x border-b border-line bg-[repeating-linear-gradient(90deg,var(--color-line)_0_1px,transparent_1px_5px)]" />
+
+      <div className="flex min-w-0 flex-1 flex-col px-1 pt-3">
+        <p className="font-medium leading-snug">{c.name}</p>
+        <p className="mt-1 font-mono text-[11px] text-subtle">
+          {c.issuer} · {c.expired ? `${c.issued} – ${c.expired}` : `issued ${c.issued}`}
+        </p>
+        <div className="mt-auto flex min-w-0 items-center gap-3 pt-3 font-mono text-[11px]">
+          <span className="min-w-0 flex-1 truncate text-subtle">{c.credentialId && <>id <span className="text-muted">{c.credentialId}</span></>}</span>
           {c.url && (
             <a href={c.url} target="_blank" rel="noreferrer" className="inline-flex shrink-0 items-center gap-1 rounded-[3px] border border-accent/50 px-2 py-1 text-accent transition-colors hover:bg-accent hover:text-on-accent">
               verify <ArrowUpRight size={12} />
@@ -701,7 +686,7 @@ export function Achievements({ achievements, certifications }) {
         <p className="mb-4 font-mono text-xs tracking-widest text-subtle uppercase">// certifications</p>
         <div className="grid grid-cols-1 gap-5 sm:grid-cols-2">
           {certifications.map((c, i) => (
-            <SimCard key={c.name} cert={c} slot={i} onOpen={() => open([{ src: c.image, caption: c.name }])} />
+            <CertDisplay key={c.name} cert={c} slot={i} onOpen={() => open([{ src: c.image, caption: c.name }])} />
           ))}
         </div>
       </Reveal>

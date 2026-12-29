@@ -2,6 +2,16 @@
 
 Development log for the portfolio. Newest entries first.
 
+## 2026-12-29 — Certifications as display modules with large scans; deploy
+
+- `Sections.jsx`: the owner didn't like the SIM card look and wanted the certificate photos big enough to read. `SimCard` and `SimChip` are replaced by `CertDisplay`.
+  - Board: each certification is a small display-module board with four mounting holes and an `LCDn · ISSUER` silkscreen marked ● VALID or ○ EXPIRED.
+  - Screen: the certificate scan fills a dark-bezelled screen at full card width, in an A4-landscape (1.414) frame, uncropped on white. Clicking it opens the lightbox.
+  - Details: a ribbon cable leads down to the name, issuer and dates, the credential ID and a verify button.
+  - Grid: 2 columns from 640px, 1 on phones.
+- Pushed to GitHub and deployed to production.
+- Checked at 390px (light) and 1440px (dark); `scrollWidth` equals the viewport on phones.
+
 ## 2026-12-29 — Interrupt topics as SD cards, certifications as SIM cards; deploy
 
 - `ui.jsx`: new shared `SdShell`, the SD card outline from the previous change: a cut corner, gold contacts, and a write-protect switch with LOCK or R/W.
