@@ -586,6 +586,81 @@ export function Experience({ experience, user }) {
   );
 }
 
+// SD card outline: a cut top-right corner. Two stacked layers make the border.
+const SD_SHAPE = "polygon(0 0, calc(100% - 26px) 0, 100% 26px, 100% 100%, 0 100%)";
+
+// A certification as an SD card: gold contacts on top, a write-protect switch
+// on the left edge (slid to LOCK once the certificate has expired), a printed
+// label with the scan and details, and a speed-class style ring with the year.
+function SdCard({ cert: c, slot, onOpen }) {
+  const year = c.issued?.match(/\d{4}/)?.[0];
+  return (
+    <div className="group relative min-w-0 pl-2">
+      {/* Write-protect switch. */}
+      <span aria-hidden="true" className="absolute top-16 left-0 flex h-12 w-2.5 flex-col justify-between rounded-l-[3px] border border-r-0 border-line bg-surface-2 py-0.5">
+        <span className={`mx-auto h-4 w-1.5 rounded-[1px] transition-transform ${c.expired ? "translate-y-6 bg-subtle/60" : "bg-accent/80"}`} />
+      </span>
+      <span aria-hidden="true" className="absolute top-[124px] left-0 font-mono text-[8px] text-subtle [writing-mode:vertical-rl]">{c.expired ? "LOCK" : "R/W"}</span>
+
+      <div className="h-full bg-line p-px transition-colors duration-300 group-hover:bg-accent/60" style={{ clipPath: SD_SHAPE, borderRadius: 6 }}>
+        <div className="relative flex h-full flex-col bg-surface" style={{ clipPath: SD_SHAPE, borderRadius: 5 }}>
+          {/* Gold contacts. */}
+          <div aria-hidden="true" className="flex items-start gap-1.5 pt-0 pr-10 pl-4">
+            {Array.from({ length: 9 }, (_, p) => (
+              <span key={p} className={`w-3 rounded-b-[2px] bg-gradient-to-b from-amber-300/90 to-amber-500/70 dark:from-amber-300/70 dark:to-amber-600/50 ${p === 0 ? "h-4" : "h-5"}`} />
+            ))}
+          </div>
+
+          <div className="flex min-w-0 flex-1 flex-col p-4 pt-3">
+            <div className="flex items-center justify-between font-mono text-[10px] tracking-wider text-subtle">
+              <span><span className="text-accent">SD{slot}</span> · {c.issuer?.toUpperCase()}</span>
+              <span className="text-accent-2">CERT·HC</span>
+            </div>
+
+            {/* Printed label. */}
+            <div className="mt-2.5 flex min-w-0 flex-1 gap-4 rounded-[4px] border border-line bg-surface-2/70 p-3">
+              {c.image ? (
+                <button
+                  onClick={onOpen}
+                  aria-label={`View certificate: ${c.name}`}
+                  className="h-[68px] w-[92px] shrink-0 cursor-zoom-in overflow-hidden rounded-[3px] border border-line bg-white transition-transform hover:scale-105"
+                >
+                  <img src={c.image} alt="" loading="lazy" className="size-full object-cover" />
+                </button>
+              ) : (
+                <span className="grid h-[68px] w-[92px] shrink-0 place-items-center rounded-[3px] border border-line bg-surface text-accent-2">
+                  <BadgeCheck size={24} />
+                </span>
+              )}
+              <div className="min-w-0 flex-1">
+                <p className="text-sm leading-snug font-medium">{c.name}</p>
+                <p className="mt-1 flex flex-wrap items-center gap-x-2 gap-y-0.5 font-mono text-[11px] text-subtle">
+                  {c.issued && <span>{c.expired ? `${c.issued} – ${c.expired}` : `issued ${c.issued}`}</span>}
+                  {c.expired && <span className="rounded-[3px] border border-line px-1 text-[10px] tracking-wider uppercase">expired</span>}
+                </p>
+              </div>
+            </div>
+
+            <div className="mt-3 flex min-w-0 items-center gap-3 font-mono text-[11px]">
+              {year && (
+                <span title={`Issued ${c.issued}`} className="grid size-8 shrink-0 place-items-center rounded-full border-2 border-accent/60 text-[10px] font-semibold text-accent">
+                  '{year.slice(2)}
+                </span>
+              )}
+              <span className="min-w-0 flex-1 truncate text-subtle">{c.credentialId ? <>id <span className="text-muted">{c.credentialId}</span></> : "no credential id"}</span>
+              {c.url && (
+                <a href={c.url} target="_blank" rel="noreferrer" className="inline-flex shrink-0 items-center gap-1 rounded-[3px] border border-accent/50 px-2 py-1 text-accent transition-colors hover:bg-accent hover:text-on-accent">
+                  verify <ArrowUpRight size={12} />
+                </a>
+              )}
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+}
+
 export function Achievements({ achievements, certifications }) {
   const { gallery, open, close, move } = useGallery();
   return (
@@ -628,39 +703,9 @@ export function Achievements({ achievements, certifications }) {
       </div>
       <Reveal className="mt-10">
         <p className="mb-4 font-mono text-xs tracking-widest text-subtle uppercase">// certifications</p>
-        <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-          {certifications.map(c => (
-            <div key={c.name} className="flex min-w-0 items-center gap-4 rounded-md border border-line bg-surface p-3 transition-colors hover:border-accent/40">
-              {c.image ? (
-                <button
-                  onClick={() => open([{ src: c.image, caption: c.name }])}
-                  aria-label={`View certificate: ${c.name}`}
-                  className="h-16 w-[86px] shrink-0 cursor-zoom-in overflow-hidden rounded-[4px] border border-line bg-white transition-transform hover:scale-105"
-                >
-                  <img src={c.image} alt="" loading="lazy" className="size-full object-cover" />
-                </button>
-              ) : (
-                <span className="grid h-16 w-[86px] shrink-0 place-items-center rounded-[4px] border border-line bg-surface-2 text-accent-2">
-                  <BadgeCheck size={24} />
-                </span>
-              )}
-              <div className="min-w-0 flex-1">
-                <p className="text-sm leading-snug font-medium">{c.name}</p>
-                <p className="mt-1 flex flex-wrap items-center gap-x-2 gap-y-0.5 font-mono text-[11px] text-subtle">
-                  {c.issuer && <span className="text-muted">{c.issuer}</span>}
-                  {c.issued && <span>· {c.expired ? `${c.issued} – ${c.expired}` : `issued ${c.issued}`}</span>}
-                  {c.expired && <span className="rounded-[3px] border border-line px-1 text-[10px] tracking-wider uppercase">expired</span>}
-                </p>
-                <div className="mt-1 flex min-w-0 items-center justify-between gap-3 font-mono text-[11px]">
-                  <span className="truncate text-subtle">{c.credentialId && <>id <span className="text-muted">{c.credentialId}</span></>}</span>
-                  {c.url && (
-                    <a href={c.url} target="_blank" rel="noreferrer" className="inline-flex shrink-0 items-center gap-1 text-accent hover:underline">
-                      verify <ArrowUpRight size={12} />
-                    </a>
-                  )}
-                </div>
-              </div>
-            </div>
+        <div className="grid grid-cols-1 gap-5 sm:grid-cols-2">
+          {certifications.map((c, i) => (
+            <SdCard key={c.name} cert={c} slot={i} onOpen={() => open([{ src: c.image, caption: c.name }])} />
           ))}
         </div>
       </Reveal>

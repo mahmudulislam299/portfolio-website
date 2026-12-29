@@ -2,6 +2,12 @@
 
 Development log for the portfolio. Newest entries first.
 
+## 2026-12-29 — Certifications as SD cards; push
+
+- `Sections.jsx`: each certification is now an SD card (new `SdCard`, using the `SD_SHAPE` clip-path). It has a cut top-right corner, 9 gold contacts along the top, and a write-protect switch on the left edge that slides to LOCK for expired certificates (CCNA) and shows R/W otherwise. An `SDn · ISSUER` silkscreen sits above a printed label holding the certificate scan (opens the lightbox), the name and the dates. A speed-class style ring shows the issue year ('21, '20), next to the credential ID and a verify button.
+- Checked at 390px (light) and 1440px (dark); `scrollWidth` equals the viewport on phones.
+- Pushed to GitHub. Not deployed to Vercel yet.
+
 ## 2026-12-29 — Career as IC chips, compact gallery, clearer About facts, interactive scope
 
 - `Sections.jsx` (Experience): each employer in "Commit history of my career" is now an IC package. It has a notched header with a pin-1 dot, U1–U6 reference designators, a part number made from the initials and start year (e.g. TE-2024), and the company logo as the die. The period and duration show on the right (on their own row on phones), and a silkscreen footer reads POWERED or ARCHIVED. Each list shows 3 lines, with a "git show +N lines" toggle for the rest. The graph line is now a copper trace with vias, and a signal runs down from HEAD (`.trace-drop` in `index.css`).
