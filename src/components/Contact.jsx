@@ -1,13 +1,25 @@
-import { useState } from "react";
+import { useMemo, useRef, useState } from "react";
 import { AnimatePresence, motion } from "motion/react";
 import { ArrowUpRight, CircleAlert, CircleCheck, LoaderCircle, Mail, Phone, Send } from "lucide-react";
 import { GithubIcon, LinkedinIcon, YoutubeIcon } from "./icons";
-import { Reveal, Section, SectionHeading, TerminalWindow } from "./ui";
+import { ChipCard, Reveal, Section, SectionHeading, TerminalWindow } from "./ui";
 
 const EMPTY_FORM = { name: "", email: "", subject: "", message: "" };
 
 const inputClass =
   "w-full rounded-[4px] border border-line bg-bg px-3.5 py-2.5 font-sans text-[15px] text-fg placeholder:text-subtle transition focus:border-accent focus:shadow-[0_0_0_3px_color-mix(in_oklab,var(--color-accent)_20%,transparent)] focus:outline-none";
+
+const hex = (n, digits) => `0x${n.toString(16).toUpperCase().padStart(digits, "0")}`;
+
+// CRC-16/CCITT-FALSE over the UTF-8 bytes of `text`, for the live frame preview.
+function crc16(text) {
+  let crc = 0xffff;
+  for (const byte of new TextEncoder().encode(text)) {
+    crc ^= byte << 8;
+    for (let i = 0; i < 8; i++) crc = crc & 0x8000 ? ((crc << 1) ^ 0x1021) & 0xffff : (crc << 1) & 0xffff;
+  }
+  return crc;
+}
 
 function Field({ flag, children, className = "" }) {
   return (
@@ -18,20 +30,117 @@ function Field({ flag, children, className = "" }) {
   );
 }
 
-export function Contact({ contact, socialLinks, user }) {
+// Contact channels drawn as the pinout of a connector header (J1).
+function Connector({ pins }) {
+  return (
+    <ChipCard pins={false} className="overflow-hidden" innerClassName="flex h-full flex-col">
+      <div className="flex items-center justify-between gap-3 border-b border-line bg-surface-2/60 px-4 py-2.5 font-mono text-[11px] text-subtle">
+        <span><span className="text-accent">J1</span> · CONTACT_HEADER</span>
+        <span>{pins.length + 1}-pin · 2.54mm</span>
+      </div>
+      <ul className="relative flex flex-1 flex-col justify-evenly py-2">
+        {/* The header's spine: every pin's pad sits on it. */}
+        <span aria-hidden="true" className="absolute top-4 bottom-4 left-[29px] w-px bg-line" />
+        {pins.map(({ label, value, href, Icon, signal }, i) => (
+          <li key={label}>
+            <a
+              href={href}
+              target={href.startsWith("http") ? "_blank" : undefined}
+              rel="noreferrer"
+              className="group relative flex min-w-0 items-center gap-3 px-4 py-2.5 transition-colors hover:bg-accent/5"
+            >
+              <span
+                aria-hidden="true"
+                className={`relative grid size-[26px] shrink-0 place-items-center border-2 border-accent/70 bg-bg font-mono text-[10px] text-accent transition-shadow group-hover:bg-accent group-hover:text-on-accent group-hover:shadow-[0_0_14px_var(--color-accent)] ${i === 0 ? "rounded-[3px]" : "rounded-full"}`}
+              >
+                {i + 1}
+              </span>
+              <span className="hidden w-[64px] shrink-0 font-mono text-[11px] text-accent-2 sm:block">{signal}</span>
+              <span className="grid size-8 shrink-0 place-items-center rounded-[4px] border border-line bg-surface-2 text-muted transition-colors group-hover:text-accent">
+                <Icon size={15} />
+              </span>
+              <span className="min-w-0 flex-1">
+                <span className="block font-mono text-[11px] text-subtle">{label.toLowerCase()}</span>
+                <span className="block truncate text-[15px] font-medium">{value}</span>
+              </span>
+              <ArrowUpRight size={15} className="shrink-0 text-subtle transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5 group-hover:text-accent" />
+            </a>
+          </li>
+        ))}
+        <li aria-hidden="true" className="flex items-center gap-3 px-4 py-2.5 font-mono text-[11px] text-subtle">
+          <span className="relative grid size-[26px] shrink-0 place-items-center rounded-full border-2 border-line bg-bg text-[10px]">{pins.length + 1}</span>
+          <span className="hidden w-[64px] shrink-0 sm:block">GND</span>
+          <span>common ground — always happy to talk shop</span>
+        </li>
+      </ul>
+    </ChipCard>
+  );
+}
+
+// What to reach out about, as an interrupt vector table. Picking one fills in the subject.
+function Interrupts({ topics, onPick }) {
+  return (
+    <Reveal className="mt-12">
+      <p className="mb-4 flex items-center gap-3 font-mono text-xs text-subtle">
+        <span><span className="text-accent-2">$</span> cat /proc/interrupts</span>
+        <span className="h-px flex-1 bg-gradient-to-r from-line to-transparent" />
+        <span className="hidden sm:inline">click one to raise it ↓</span>
+      </p>
+      <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
+        {topics.map((t, i) => (
+          <button
+            key={t.title}
+            type="button"
+            onClick={() => onPick(t.title)}
+            className="group flex min-w-0 items-start gap-3 rounded-md border border-line bg-surface p-4 text-left transition-colors hover:border-accent/60"
+          >
+            <span className="shrink-0 rounded-[3px] border border-accent/40 px-1.5 py-0.5 font-mono text-[10px] text-accent transition-colors group-hover:bg-accent group-hover:text-on-accent">
+              IRQ{String(i).padStart(2, "0")}
+            </span>
+            <span className="min-w-0">
+              <span className="block text-sm font-medium">{t.title}</span>
+              <span className="block font-mono text-[11px] text-subtle">{t.detail}</span>
+            </span>
+          </button>
+        ))}
+      </div>
+    </Reveal>
+  );
+}
+
+export function Contact({ contact, socialLinks, person, user }) {
   const [form, setForm] = useState(EMPTY_FORM);
   const [status, setStatus] = useState({ type: "idle", message: "" });
+  const formRef = useRef(null);
   const email = socialLinks.find(link => link.label === "Email");
 
-  const channels = [
-    { ...email, Icon: Mail },
-    { ...socialLinks.find(link => link.label === "LinkedIn"), Icon: LinkedinIcon },
-    { ...socialLinks.find(link => link.label === "GitHub"), Icon: GithubIcon },
-    { ...socialLinks.find(link => link.label === "YouTube"), Icon: YoutubeIcon },
-    { ...contact.phone, Icon: Phone },
+  const pins = [
+    { ...email, Icon: Mail, signal: "SMTP_TX" },
+    { ...socialLinks.find(link => link.label === "LinkedIn"), Icon: LinkedinIcon, signal: "NET_LI" },
+    { ...socialLinks.find(link => link.label === "GitHub"), Icon: GithubIcon, signal: "GIT_SRC" },
+    { ...socialLinks.find(link => link.label === "YouTube"), Icon: YoutubeIcon, signal: "VID_OUT" },
+    { ...contact.phone, Icon: Phone, signal: "GSM_RX" },
   ];
 
+  // Live preview of the message as a serial frame: SOF | length | CRC-16 | EOF.
+  const frame = useMemo(() => {
+    const payload = [form.name, form.email, form.subject, form.message].join("\n");
+    return { len: new TextEncoder().encode(form.message).length, crc: crc16(payload) };
+  }, [form]);
+
+  const mailtoHref = () => {
+    const subject = form.subject.trim() || "Portfolio contact";
+    const body = `${form.message.trim()}\n\n— ${form.name.trim()} (${form.email.trim()})`;
+    return `${email.href}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
+  };
+
   const onChange = e => setForm(current => ({ ...current, [e.target.name]: e.target.value }));
+
+  const pickTopic = title => {
+    setForm(current => ({ ...current, subject: title }));
+    formRef.current?.scrollIntoView({ behavior: "smooth", block: "center" });
+    formRef.current?.querySelector("textarea")?.focus({ preventScroll: true });
+  };
 
   const onSubmit = async e => {
     e.preventDefault();
@@ -51,11 +160,13 @@ export function Contact({ contact, socialLinks, user }) {
         headers: { "Content-Type": "application/json", Accept: "application/json" },
         body: JSON.stringify({ name, email: from, subject, message, _subject: subject, _template: "table", _captcha: "false" }),
       });
-      if (!res.ok) throw new Error("Message send failed");
+      const data = await res.json().catch(() => ({}));
+      // FormSubmit answers 200 with success "false" when it rejects a message.
+      if (!res.ok || String(data.success) === "false") throw new Error(data.message || "Message send failed");
       setForm(EMPTY_FORM);
       setStatus({ type: "success", message: "Message sent — thanks for reaching out!" });
     } catch {
-      setStatus({ type: "error", message: "Couldn't send right now. Please email me directly instead." });
+      setStatus({ type: "error", fallback: true, message: "Couldn't reach the mail relay right now. Your message is still here — send it from your mail app instead:" });
     }
   };
 
@@ -63,75 +174,84 @@ export function Contact({ contact, socialLinks, user }) {
 
   return (
     <Section id="Contact">
-      <SectionHeading index={7} label="Contact" title="Let's build" highlight="something great." description={contact.description} />
-      <div className="grid gap-10 lg:grid-cols-[1fr_1.15fr] lg:gap-14">
-        <div className="space-y-3">
-          {channels.map(({ label, value, href, Icon }, i) => (
-            <Reveal key={label} delay={0.05 * i}>
-              <a
-                href={href}
-                target={href.startsWith("http") ? "_blank" : undefined}
-                rel="noreferrer"
-                className="group flex items-center gap-4 rounded-md border border-line bg-surface p-4 transition-colors hover:border-accent/50"
-              >
-                <span className="grid size-10 shrink-0 place-items-center rounded-[4px] border border-line bg-surface-2 text-muted transition-colors group-hover:text-accent">
-                  <Icon size={18} />
-                </span>
-                <span className="min-w-0">
-                  <span className="block font-mono text-xs text-subtle">{label.toLowerCase()}</span>
-                  <span className="block truncate font-medium">{value}</span>
-                </span>
-                <ArrowUpRight size={16} className="ml-auto shrink-0 text-subtle transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5 group-hover:text-accent" />
-              </a>
-            </Reveal>
-          ))}
-        </div>
+      <SectionHeading index={8} label="Contact" title="Let's build" highlight="something great." description={contact.description} />
+      <div className="grid grid-cols-1 gap-10 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.15fr)] lg:gap-14">
+        <Reveal className="flex min-w-0 flex-col gap-4">
+          <div className="flex-1"><Connector pins={pins} /></div>
+          <div className="flex flex-wrap items-center gap-x-4 gap-y-1 rounded-md border border-line bg-surface/60 px-4 py-3 font-mono text-[11px] text-subtle">
+            <span className="flex items-center gap-2 text-accent">
+              <span className="size-1.5 animate-pulse rounded-full bg-accent shadow-[0_0_8px_var(--color-accent)]" />
+              LINK UP
+            </span>
+            <span>{person.location}</span>
+            <span>UTC+6</span>
+            <span className="text-muted">{person.availability.toLowerCase()}</span>
+          </div>
+        </Reveal>
 
-        <Reveal delay={0.1}>
-          <TerminalWindow title={`~/${user} — send_message.sh`} bodyClassName="p-5 sm:p-6">
-            <form onSubmit={onSubmit}>
-              <p className="mb-5"><span className="text-accent-2">$</span> ./send_message.sh <span className="text-subtle"></span></p>
-              <div className="grid gap-4 sm:grid-cols-2">
-                <Field flag="name">
-                  <input name="name" value={form.name} onChange={onChange} required placeholder="Your name" className={inputClass} />
-                </Field>
-                <Field flag="email">
-                  <input name="email" type="email" value={form.email} onChange={onChange} required placeholder="you@company.com" className={inputClass} />
-                </Field>
-                <Field flag="subject" className="sm:col-span-2">
-                  <input name="subject" value={form.subject} onChange={onChange} placeholder="Job opportunity, project inquiry…" className={inputClass} />
-                </Field>
-                <Field flag="message" className="sm:col-span-2">
-                  <textarea name="message" rows={5} value={form.message} onChange={onChange} required placeholder="Tell me about your project…" className={`${inputClass} resize-y`} />
-                </Field>
-              </div>
-              <button
-                type="submit"
-                disabled={sending}
-                className="mt-6 inline-flex w-full items-center justify-center gap-2 rounded-[4px] bg-accent px-5 py-3 font-mono text-sm font-semibold text-on-accent shadow-[0_0_30px_-8px_var(--color-accent)] transition hover:brightness-110 disabled:cursor-not-allowed disabled:opacity-70"
-              >
-                {sending ? <LoaderCircle size={16} className="animate-spin" /> : <Send size={15} />}
-                {sending ? "transmitting…" : "[ execute ]"}
-              </button>
-              <AnimatePresence>
-                {(status.type === "success" || status.type === "error") && (
-                  <motion.p
-                    role="status"
-                    initial={{ opacity: 0, y: -6 }}
-                    animate={{ opacity: 1, y: 0 }}
-                    exit={{ opacity: 0 }}
-                    className={`mt-4 flex items-center gap-2 whitespace-pre-wrap text-sm ${status.type === "success" ? "text-accent" : "text-red-600 dark:text-red-400"}`}
-                  >
-                    {status.type === "success" ? <CircleCheck size={16} /> : <CircleAlert size={16} />}
-                    {status.type === "success" ? "[  OK  ] " : "[ FAIL ] "}
-                    {status.message}
-                  </motion.p>
-                )}
-              </AnimatePresence>
-            </form>
-          </TerminalWindow>
+        <Reveal delay={0.1} className="min-w-0">
+          <div ref={formRef}>
+            <TerminalWindow title={`~/${user} — send_message.sh`} bodyClassName="p-5 sm:p-6">
+              <form onSubmit={onSubmit}>
+                <p className="mb-5"><span className="text-accent-2">$</span> ./send_message.sh <span className="text-subtle">--to {user}</span></p>
+                <div className="grid gap-4 sm:grid-cols-2">
+                  <Field flag="name">
+                    <input name="name" value={form.name} onChange={onChange} required placeholder="Your name" className={inputClass} />
+                  </Field>
+                  <Field flag="email">
+                    <input name="email" type="email" value={form.email} onChange={onChange} required placeholder="you@company.com" className={inputClass} />
+                  </Field>
+                  <Field flag="subject" className="sm:col-span-2">
+                    <input name="subject" value={form.subject} onChange={onChange} placeholder="Job opportunity, project inquiry…" className={inputClass} />
+                  </Field>
+                  <Field flag="message" className="sm:col-span-2">
+                    <textarea name="message" rows={5} value={form.message} onChange={onChange} required placeholder="Tell me about your board, product or role…" className={`${inputClass} resize-y`} />
+                  </Field>
+                </div>
+
+                <p aria-hidden="true" className="mt-4 flex flex-wrap items-center gap-x-1.5 gap-y-1 text-[11px] text-subtle">
+                  <span className="mr-1">frame ▸</span>
+                  <span className="rounded-[3px] border border-line px-1.5">SOF 0x7E</span>
+                  <span className="rounded-[3px] border border-line px-1.5">LEN <span className="text-accent">{hex(frame.len, 4)}</span></span>
+                  <span className="rounded-[3px] border border-line px-1.5">CRC16 <span className="text-accent-2">{hex(frame.crc, 4)}</span></span>
+                  <span className="rounded-[3px] border border-line px-1.5">EOF 0x7E</span>
+                </p>
+
+                <button
+                  type="submit"
+                  disabled={sending}
+                  className="mt-5 inline-flex w-full items-center justify-center gap-2 rounded-[4px] bg-accent px-5 py-3 font-mono text-sm font-semibold text-on-accent shadow-[0_0_30px_-8px_var(--color-accent)] transition hover:brightness-110 disabled:cursor-not-allowed disabled:opacity-70"
+                >
+                  {sending ? <LoaderCircle size={16} className="animate-spin" /> : <Send size={15} />}
+                  {sending ? "transmitting…" : "[ execute ]"}
+                </button>
+                <AnimatePresence>
+                  {(status.type === "success" || status.type === "error") && (
+                    <motion.div
+                      role="status"
+                      initial={{ opacity: 0, y: -6 }}
+                      animate={{ opacity: 1, y: 0 }}
+                      exit={{ opacity: 0 }}
+                      className={`mt-4 text-sm ${status.type === "success" ? "text-accent" : "text-red-600 dark:text-red-400"}`}
+                    >
+                      <p className="flex items-start gap-2">
+                        {status.type === "success" ? <CircleCheck size={16} className="mt-0.5 shrink-0" /> : <CircleAlert size={16} className="mt-0.5 shrink-0" />}
+                        <span>{status.type === "success" ? "[  OK  ] " : "[ FAIL ] "}{status.message}</span>
+                      </p>
+                      {status.fallback && (
+                        <a href={mailtoHref()} className="mt-3 inline-flex items-center gap-2 rounded-[4px] border border-accent/60 px-3.5 py-2 font-mono text-xs text-accent transition-colors hover:bg-accent hover:text-on-accent">
+                          <Mail size={14} /> open in mail app
+                        </a>
+                      )}
+                    </motion.div>
+                  )}
+                </AnimatePresence>
+              </form>
+            </TerminalWindow>
+          </div>
         </Reveal>
       </div>
+      {contact.topics?.length > 0 && <Interrupts topics={contact.topics} onPick={pickTopic} />}
     </Section>
   );
 }

@@ -190,18 +190,20 @@ export function BootTerminal({ title, lines, command, output }) {
 }
 
 // ---------------------------------------------------------------------------
-// Opcode rails: copper tracks fixed to both page margins, carrying instruction
-// packets (ARM mnemonics) past vias, SMD pads and disassembly silkscreen.
-// Drawn for the left rail in a 180 x 900 box; the right rail mirrors x.
+// Opcode rails: copper tracks fixed to both page margins. Wide screens get the
+// full board (vias, SMD pads, disassembly silkscreen and slow-moving packets
+// labelled with everyday bus names); narrower screens get a slim two-trace
+// rail in the edge padding, with no labels, so nothing competes with the text.
+// The full rail is drawn for the left side in a 180 x 900 box; the right mirrors x.
 
 const RAIL_W = 180;
 const RAIL_TRACES = [
   { d: "M10 0 V900" },
-  { d: "M24 0 V180 L60 216 V380 L24 416 V900", packets: [["LDR", 9, 0], ["BL", 9, -4.5]] },
+  { d: "M24 0 V180 L60 216 V380 L24 416 V900", packets: [["UART", 24, 0], ["I2C", 24, -12]] },
   { d: "M38 0 V120 L96 178 H150", via: true },
-  { d: "M66 260 V330 L120 384 V520", via: true, start: true, packets: [["MOV", 6, -2]] },
-  { d: "M52 900 V640 L110 582 V470 L140 440 H170", via: true, packets: [["PUSH", 11, -3], ["NOP", 11, -8.5]] },
-  { d: "M38 900 V760 L80 718 H130", via: true, packets: [["STR", 7, -1]] },
+  { d: "M66 260 V330 L120 384 V520", via: true, start: true, packets: [["SPI", 16, -5]] },
+  { d: "M52 900 V640 L110 582 V470 L140 440 H170", via: true, packets: [["GPIO", 28, -8], ["IRQ", 28, -22]] },
+  { d: "M38 900 V760 L80 718 H130", via: true, packets: [["DMA", 18, -3]] },
 ];
 const RAIL_PADS = [[118, 640, "R12"], [96, 820, "C4"], [128, 300, "U3"]];
 const RAIL_SILK = [
@@ -209,10 +211,15 @@ const RAIL_SILK = [
   { x: 64, y: 770, text: "08000402  LDR R0, [R1]" },
   { x: 48, y: 40, text: "0xE59F1004" },
 ];
-const RIGHT_OPS = { LDR: "CMP", BL: "BNE", MOV: "SVC", PUSH: "POP", NOP: "B", STR: "ADD" };
+const RIGHT_OPS = { UART: "USB", I2C: "CAN", SPI: "ADC", GPIO: "PWM", IRQ: "OTA", DMA: "BLE" };
 const RIGHT_SILK = ["08000404  CMP R0, #0", "08000406  BNE loop", "0x4770BD10"];
 
-const mirrorPath = d => d.replace(/([MHL])\s*(-?\d+)/g, (_, cmd, x) => `${cmd}${RAIL_W - Number(x)}`);
+// Slim rail, 24 wide: two straight traces with a 45° jog and a few vias.
+const SLIM_W = 24;
+const SLIM_TRACES = ["M6 0 V900", "M15 0 V240 L19 246 V610 L15 616 V900"];
+const SLIM_VIAS = [[19, 400], [6, 150], [6, 720]];
+
+const mirrorPath = (d, w) => d.replace(/([MHL])\s*(-?\d+)/g, (_, cmd, x) => `${cmd}${w - Number(x)}`);
 
 function lastPoint(d) {
   let x = 0, y = 0;
@@ -225,24 +232,52 @@ function lastPoint(d) {
 }
 const firstPoint = d => d.match(/M\s*(-?\d+)\s+(-?\d+)/).slice(1).map(Number);
 
-function Rail({ side, animate }) {
+const Via = ({ x, y, r = 4.5 }) => <circle cx={x} cy={y} r={r} stroke="var(--color-accent)" strokeOpacity="0.4" strokeWidth="2" fill="var(--color-bg)" />;
+
+function SlimRail({ side, width }) {
   const right = side === "right";
-  const traces = RAIL_TRACES.map(t => ({ ...t, d: right ? mirrorPath(t.d) : t.d }));
+  const fx = x => (right ? SLIM_W - x : x);
+  return (
+    <svg
+      viewBox={`0 0 ${SLIM_W} 900`}
+      preserveAspectRatio={right ? "xMaxYMid slice" : "xMinYMid slice"}
+      className={`absolute top-0 h-full ${right ? "right-0" : "left-0"}`}
+      style={{ width }}
+      fill="none"
+    >
+      {SLIM_TRACES.map((d0, i) => {
+        const d = right ? mirrorPath(d0, SLIM_W) : d0;
+        return (
+          <g key={i}>
+            <path d={d} stroke="var(--color-line)" strokeWidth="2" strokeLinejoin="round" />
+            <path d={d} pathLength="100" className="pcb-pulse" stroke="var(--color-accent)" strokeWidth="1.6" strokeLinecap="round" opacity="0.4" style={{ "--dur": `${16 + i * 5}s`, "--delay": `${-i * 6}s` }} />
+          </g>
+        );
+      })}
+      {SLIM_VIAS.map(([x, y]) => <Via key={`${x}-${y}`} x={fx(x)} y={y} r={3} />)}
+    </svg>
+  );
+}
+
+function Rail({ side, width, animate }) {
+  const right = side === "right";
+  const traces = RAIL_TRACES.map(t => ({ ...t, d: right ? mirrorPath(t.d, RAIL_W) : t.d }));
   const fx = x => (right ? RAIL_W - x : x);
 
   return (
     <svg
       viewBox={`0 0 ${RAIL_W} 900`}
       preserveAspectRatio={right ? "xMaxYMid slice" : "xMinYMid slice"}
-      className={`absolute top-0 h-full w-[min(210px,max(0px,calc((100vw-72rem)/2-8px)))] ${right ? "right-0" : "left-0"}`}
+      className={`absolute top-0 h-full ${right ? "right-0" : "left-0"}`}
+      style={{ width }}
       fill="none"
     >
       {traces.map((t, i) => (
         <g key={i}>
           <path id={`rail-${side}-${i}`} d={t.d} stroke="var(--color-line)" strokeWidth="2.5" strokeLinejoin="round" />
-          <path d={t.d} pathLength="100" className="pcb-pulse" stroke="var(--color-accent)" strokeWidth="2" strokeLinecap="round" opacity="0.7" style={{ "--dur": `${7 + i}s`, "--delay": `${-i * 1.7}s` }} />
-          {t.via && (() => { const [x, y] = lastPoint(t.d); return <circle cx={x} cy={y} r="4.5" stroke="var(--color-accent)" strokeOpacity="0.45" strokeWidth="2" fill="var(--color-bg)" />; })()}
-          {t.start && (() => { const [x, y] = firstPoint(t.d); return <circle cx={x} cy={y} r="4.5" stroke="var(--color-accent)" strokeOpacity="0.45" strokeWidth="2" fill="var(--color-bg)" />; })()}
+          <path d={t.d} pathLength="100" className="pcb-pulse" stroke="var(--color-accent)" strokeWidth="2" strokeLinecap="round" opacity="0.5" style={{ "--dur": `${12 + i * 2}s`, "--delay": `${-i * 2.5}s` }} />
+          {t.via && <Via x={lastPoint(t.d)[0]} y={lastPoint(t.d)[1]} />}
+          {t.start && <Via x={firstPoint(t.d)[0]} y={firstPoint(t.d)[1]} />}
         </g>
       ))}
 
@@ -250,51 +285,64 @@ function Rail({ side, animate }) {
         <g key={ref} transform={`translate(${fx(x)} ${y})`}>
           <rect x="-9" y="-4" width="6" height="8" rx="1" fill="var(--color-line)" />
           <rect x="3" y="-4" width="6" height="8" rx="1" fill="var(--color-line)" />
-          <text y="-9" textAnchor="middle" className="fill-subtle font-mono" fontSize="7" opacity="0.7">{ref}</text>
+          <text y="-9" textAnchor="middle" className="fill-subtle font-mono" fontSize="7" opacity="0.6">{ref}</text>
         </g>
       ))}
 
       {RAIL_SILK.map((s, i) => (
-        <text
-          key={i}
-          transform={`translate(${fx(s.x)} ${s.y}) rotate(90)`}
-          className="fill-subtle font-mono"
-          fontSize="8"
-          opacity="0.55"
-          letterSpacing="0.5"
-        >
+        <text key={i} transform={`translate(${fx(s.x)} ${s.y}) rotate(90)`} className="fill-subtle font-mono" fontSize="8" opacity="0.4" letterSpacing="0.5">
           {right ? RIGHT_SILK[i] : s.text}
         </text>
       ))}
 
-      {animate && traces.flatMap((t, i) =>
-        (t.packets ?? []).map(([op, dur, begin]) => {
-          const label = right ? RIGHT_OPS[op] : op;
-          const w = label.length * 5 + 10;
-          return (
-            <g key={`${i}-${op}`}>
-              <rect x={-w / 2} y="-6.5" width={w} height="13" rx="2" fill="var(--color-bg)" stroke="var(--color-accent)" strokeWidth="1" className="drop-shadow-[0_0_4px_var(--color-accent)]" />
-              <text textAnchor="middle" y="3" fontSize="8" className="fill-accent font-mono" fontWeight="600">{label}</text>
-              <animateMotion dur={`${dur}s`} begin={`${begin}s`} repeatCount="indefinite" keyPoints={right ? "1;0" : "0;1"} keyTimes="0;1" calcMode="linear">
-                <mpath href={`#rail-${side}-${i}`} />
-              </animateMotion>
-            </g>
-          );
-        }),
+      {/* Packets: slow, faint and glow-free so they stay in the background. */}
+      {animate && (
+        <g opacity="0.45">
+          {traces.flatMap((t, i) =>
+            (t.packets ?? []).map(([op, dur, begin]) => {
+              const label = right ? RIGHT_OPS[op] : op;
+              const w = label.length * 5 + 10;
+              return (
+                <g key={`${i}-${op}`}>
+                  <rect x={-w / 2} y="-6.5" width={w} height="13" rx="2" fill="var(--color-bg)" stroke="var(--color-accent)" strokeOpacity="0.7" strokeWidth="1" />
+                  <text textAnchor="middle" y="3" fontSize="8" className="fill-accent font-mono" fontWeight="600">{label}</text>
+                  <animateMotion dur={`${dur}s`} begin={`${begin}s`} repeatCount="indefinite" keyPoints={right ? "1;0" : "0;1"} keyTimes="0;1" calcMode="linear">
+                    <mpath href={`#rail-${side}-${i}`} />
+                  </animateMotion>
+                </g>
+              );
+            }),
+          )}
+        </g>
       )}
     </svg>
   );
 }
 
+// Free margin beside the 72rem (1152px) content column, minus a small gap.
+const marginWidth = vw => Math.min(210, Math.max(0, (vw - 1152) / 2 - 8));
+
 export function OpcodeRails() {
   const [animate, setAnimate] = useState(false);
+  const [vw, setVw] = useState(() => (typeof window === "undefined" ? 1440 : document.documentElement.clientWidth));
   useEffect(() => {
     setAnimate(!window.matchMedia("(prefers-reduced-motion: reduce)").matches);
+    const onResize = () => setVw(document.documentElement.clientWidth);
+    window.addEventListener("resize", onResize);
+    return () => window.removeEventListener("resize", onResize);
   }, []);
+
+  const margin = marginWidth(vw);
+  // Full board once there's room for it; otherwise a slim rail inside the
+  // page's edge padding (20px on phones, 32px from 640px).
+  const full = margin >= 96;
+  const width = full ? margin : Math.min(Math.max(margin, vw >= 640 ? 22 : 13), 40);
+  const RailKind = full ? Rail : SlimRail;
+
   return (
-    <div aria-hidden="true" className="pointer-events-none fixed inset-0 -z-10 hidden min-[1360px]:block">
-      <Rail side="left" animate={animate} />
-      <Rail side="right" animate={animate} />
+    <div aria-hidden="true" className="pointer-events-none fixed inset-0 -z-10">
+      <RailKind side="left" width={width} animate={animate} />
+      <RailKind side="right" width={width} animate={animate} />
     </div>
   );
 }

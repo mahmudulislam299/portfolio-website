@@ -2,6 +2,20 @@
 
 Development log for the portfolio. Newest entries first.
 
+## 2026-12-29 — Gallery, researcher-ID chips, calmer rails, connector-style contact
+
+- `Navbar.jsx`: removed the separate `./contact` button. It duplicated the `./contact` nav link. Link padding is tighter at `lg` and `@portfolio` is hidden between 1024 and 1280px, so all 8 links fit at 1024px.
+- `Sections.jsx`: the new **Gallery** section (0x06, nav "Gallery") collects every photo from projects, "also built", achievements and certificates into one masonry grid. It has segment tabs (all / projects / awards / certificates) and opens the existing lightbox. Publications is now 0x07 and Contact 0x08.
+- `Sections.jsx`: researcher IDs (ORCID, Google Scholar, Web of Science) are now DIP IC chips with pins, a notch, a pin-1 dot, a part marking (iD / GS / WoS) and U1–U3 reference designators.
+- `Hardware.jsx`: `OpcodeRails` now shows at every width. From 1360px it shows the full board as before. Below that it shows a slim two-trace rail in the page's edge padding, with no labels. The moving packets now use common bus names (UART, I2C, SPI, GPIO, IRQ, DMA / USB, CAN, ADC, PWM, OTA, BLE) instead of ARM opcodes. They move about 2.5× slower, at about half the opacity, with no glow. The owner had said the moving labels distracted from reading.
+- `ui.jsx`: each section's top trace now has a 3-bit bus branching off at 45° on the left, with vias, a `<ID>[2:0]` label and an SMD resistor. The labels are hidden below 640px.
+- `Contact.jsx`, `App.jsx`, `portfolioData.js`: contact channels are drawn as a J1 connector-header pinout (SMTP_TX, NET_LI, GIT_SRC, VID_OUT, GSM_RX, GND), with a LINK UP status strip.
+- Contact topics: new `contact.topics` data lists embedded topics in a `/proc/interrupts` table. Clicking one fills in the form's subject.
+- Contact form: shows a live frame preview (length and CRC-16) as you type. It now treats FormSubmit's `success: "false"` reply as a failure, and on any failure offers an "open in mail app" link with the message filled in.
+- **Form check:** `formsubmit.co` returned HTTP 521 (its server is down) for the whole session, so no message could be delivered. The mail-app fallback was tested end to end in headless Chrome.
+- **Owner action:** once FormSubmit is back, send one test message from the live site. If FormSubmit emails an activation link, click it. If the outage keeps happening, consider switching to Web3Forms, which needs an access key from the owner.
+- Checked at 390, 1024, 1280 and 1440px, in dark and light themes. At 390px `scrollWidth` equals the viewport.
+
 ## 2026-12-29 — Remaining certificate scans and model ship photo; deploy
 
 - `public/cert-intro-5g.png`, `public/cert-iot-foundations.png`: the owner's LinkedIn Learning certificates both read "Mahmudul Islam (Robince)". As the owner chose, "(Robince)" was removed and the "Course completed by Mahmudul Islam" line re-centred, done with a canvas script in headless Chrome since Pillow isn't installed. The verify links still point to the real LinkedIn certificates.

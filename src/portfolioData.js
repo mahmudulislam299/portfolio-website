@@ -24,7 +24,7 @@ export const portfolio = {
       "I build embedded systems from the silicon up — bootloader, kernel, drivers, firmware and the application that ships to customers. For nearly 6 years I've taken products from schematic to production for companies in Bangladesh, the US, Finland and Hong Kong.",
   },
 
-  navigation: ["About", "Skills", "Projects", "Experience", "Achievements", "Publications", "Contact"],
+  navigation: ["About", "Skills", "Projects", "Experience", "Achievements", "Gallery", "Publications", "Contact"],
 
   socialLinks: [
     { label: "LinkedIn", value: "/in/mahmudulislam299", href: "https://www.linkedin.com/in/mahmudulislam299/" },
@@ -292,5 +292,14 @@ export const portfolio = {
   contact: {
     description: "Open to connecting with embedded engineers, IoT architects, hardware founders and technology leaders building the next generation of intelligent devices.",
     phone: { label: "Phone", value: "+880 1811 177722", href: "tel:+8801811177722" },
+    // Shown as an interrupt vector table: what people can reach out about.
+    topics: [
+      { title: "Embedded Linux bring-up", detail: "U-Boot, kernel, drivers, Buildroot / OpenWRT" },
+      { title: "Firmware & RTOS", detail: "FreeRTOS, low-power, OTA updates" },
+      { title: "IoT product development", detail: "Sensor networks, gateways, cloud link" },
+      { title: "Camera & video systems", detail: "Sensor bring-up, ISP, H.265 streaming" },
+      { title: "Edge AI on MCUs / SoCs", detail: "On-device detection, model porting" },
+      { title: "Roles & collaborations", detail: "Full-time, contract, research" },
+    ],
   },
 };

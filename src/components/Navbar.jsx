@@ -56,7 +56,7 @@ export default function Navbar({ person, navigation }) {
     >
       <nav className="mx-auto flex h-16 max-w-6xl items-center justify-between px-5 sm:px-8">
         <a href="#top" className="flex items-center gap-1 font-mono text-sm">
-          <span className="text-accent">{person.firstName.toLowerCase()}<span className="hidden sm:inline">@portfolio</span></span>
+          <span className="text-accent">{person.firstName.toLowerCase()}<span className="hidden sm:inline lg:hidden xl:inline">@portfolio</span></span>
           <span className="text-subtle">:~$</span>
           <span className="ml-1 inline-block h-4 w-2 animate-blink bg-accent" />
         </a>
@@ -64,11 +64,11 @@ export default function Navbar({ person, navigation }) {
         <ul className="hidden items-center gap-0.5 lg:flex">
           {navigation.map(id => (
             <li key={id} className="relative">
-              <a href={`#${id}`} className={`block px-3 py-2 font-mono text-[13px] transition-colors ${active === id ? "text-accent" : "text-muted hover:text-fg"}`}>
+              <a href={`#${id}`} className={`block px-2 py-2 font-mono text-[13px] xl:px-3 transition-colors ${active === id ? "text-accent" : "text-muted hover:text-fg"}`}>
                 <span className="text-subtle">./</span>{id.toLowerCase()}
               </a>
               {active === id && (
-                <motion.span layoutId="nav-active" className="absolute inset-x-3 -bottom-px h-px bg-accent shadow-[0_0_10px_var(--color-accent)]" transition={{ type: "spring", stiffness: 400, damping: 35 }} />
+                <motion.span layoutId="nav-active" className="absolute inset-x-2 -bottom-px xl:inset-x-3 h-px bg-accent shadow-[0_0_10px_var(--color-accent)]" transition={{ type: "spring", stiffness: 400, damping: 35 }} />
               )}
             </li>
           ))}
@@ -86,9 +86,6 @@ export default function Navbar({ person, navigation }) {
               </motion.span>
             </AnimatePresence>
           </button>
-          <a href="#Contact" className="hidden rounded-[4px] border border-accent/60 px-3.5 py-1.5 font-mono text-[13px] text-accent transition-colors hover:bg-accent hover:text-on-accent xl:block">
-            ./contact
-          </a>
           <button onClick={() => setOpen(!open)} aria-label="Toggle menu" aria-expanded={open} className="grid size-9 place-items-center rounded-[4px] text-muted hover:bg-surface-2 hover:text-fg lg:hidden">
             {open ? <X size={18} /> : <Menu size={18} />}
           </button>

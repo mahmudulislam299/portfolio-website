@@ -2,7 +2,7 @@ import { portfolio } from "./portfolioData";
 import Navbar from "./components/Navbar";
 import Hero from "./components/Hero";
 import { OpcodeRails } from "./components/Hardware";
-import { About, Achievements, Experience, Projects, Publications, Skills } from "./components/Sections";
+import { About, Achievements, Experience, Gallery, Projects, Publications, Skills } from "./components/Sections";
 import { Contact, Footer } from "./components/Contact";
 
 export default function App() {
@@ -23,8 +23,9 @@ export default function App() {
         <Projects section={p.projectsSection} projects={p.projects} otherProjects={p.otherProjects} />
         <Experience experience={p.experience} user={user} />
         <Achievements achievements={p.achievements} certifications={p.certifications} />
+        <Gallery projects={p.projects} otherProjects={p.otherProjects} achievements={p.achievements} certifications={p.certifications} />
         <Publications section={p.publicationsSection} publications={p.publications} profiles={p.researchProfiles} />
-        <Contact contact={p.contact} socialLinks={p.socialLinks} user={user} />
+        <Contact contact={p.contact} socialLinks={p.socialLinks} person={p.person} user={user} />
       </main>
       <Footer person={p.person} socialLinks={p.socialLinks} />
     </>

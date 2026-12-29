@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { AnimatePresence, motion } from "motion/react";
 import { ArrowUpRight, BadgeCheck, ChevronDown, ChevronLeft, ChevronRight, Images, Maximize2, Play, X } from "lucide-react";
 import { DataIcon } from "./icons";
@@ -651,7 +651,7 @@ function PublicationCard({ paper, number }) {
 export function Publications({ section, publications, profiles }) {
   return (
     <Section id="Publications">
-      <SectionHeading index={6} label={section.label} title={section.title} highlight={section.highlightedTitle} description={section.description} />
+      <SectionHeading index={7} label={section.label} title={section.title} highlight={section.highlightedTitle} description={section.description} />
       <div className="grid grid-cols-1 gap-5">
         {publications.map((paper, i) => (
           <Reveal key={paper.title} delay={0.05 * i}>
@@ -661,26 +661,128 @@ export function Publications({ section, publications, profiles }) {
       </div>
       {profiles?.length > 0 && (
         <Reveal className="mt-10">
-          <p className="mb-4 font-mono text-xs tracking-widest text-subtle uppercase">// researcher ids</p>
-          <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
-            {profiles.map(r => (
-              <a
-                key={r.name}
-                href={r.href}
-                target="_blank"
-                rel="noreferrer"
-                className="group flex min-w-0 items-center justify-between gap-3 rounded-md border border-line bg-surface px-4 py-3 transition-colors hover:border-accent/60"
-              >
-                <span className="min-w-0">
-                  <span className="block text-sm font-medium">{r.name}</span>
-                  <span className="block truncate font-mono text-xs text-subtle">{r.id}</span>
-                </span>
-                <ArrowUpRight size={16} className="shrink-0 text-subtle transition-colors group-hover:text-accent" />
-              </a>
-            ))}
+          <p className="mb-5 font-mono text-xs tracking-widest text-subtle uppercase">// researcher ids</p>
+          <div className="grid grid-cols-1 gap-x-6 gap-y-8 px-3 sm:grid-cols-3">
+            {profiles.map((r, i) => <ResearchChip key={r.name} profile={r} refdes={`U${i + 1}`} />)}
           </div>
         </Reveal>
       )}
+    </Section>
+  );
+}
+
+// Short marking printed on each researcher-ID chip.
+const CHIP_MARK = { ORCID: "iD", "Google Scholar": "GS", "Web of Science": "WoS", ResearchGate: "RG" };
+
+// A researcher ID as a DIP IC: pins along both long edges, a notch and pin-1
+// dot, the service as the part marking and the ID as the laser-etched lot code.
+function ResearchChip({ profile, refdes }) {
+  const pins = Array.from({ length: 7 });
+  const Row = ({ side }) => (
+    <span aria-hidden="true" className={`absolute inset-x-5 flex justify-between ${side === "top" ? "-top-[7px]" : "-bottom-[7px]"}`}>
+      {pins.map((_, i) => (
+        <span key={i} className="h-[7px] w-[7px] rounded-[1px] bg-line transition-colors duration-300 group-hover:bg-accent/80" />
+      ))}
+    </span>
+  );
+  return (
+    <a href={profile.href} target="_blank" rel="noreferrer" aria-label={`${profile.name}: ${profile.id}`} className="group relative block min-w-0">
+      <span className="absolute -top-6 left-0 font-mono text-[10px] tracking-wider text-subtle">{refdes}</span>
+      <span className="relative block rounded-[5px] border border-line bg-surface-2 px-5 py-4 shadow-[inset_0_1px_0_color-mix(in_oklab,var(--color-fg)_6%,transparent)] transition-[border-color,box-shadow,transform] duration-300 group-hover:-translate-y-0.5 group-hover:border-accent/60 group-hover:shadow-[0_0_28px_-10px_var(--color-accent)]">
+        <Row side="top" />
+        <Row side="bottom" />
+        {/* Package notch and pin-1 marker. */}
+        <span aria-hidden="true" className="absolute top-1/2 -left-px h-5 w-2.5 -translate-y-1/2 rounded-r-full border border-l-0 border-line bg-bg" />
+        <span aria-hidden="true" className="absolute bottom-2.5 left-4 size-1.5 rounded-full bg-subtle/60" />
+        <span className="flex min-w-0 items-center gap-4 pl-2">
+          <span className="font-mono text-2xl font-bold tracking-tight text-accent [text-shadow:0_0_14px_color-mix(in_oklab,var(--color-accent)_45%,transparent)]">
+            {CHIP_MARK[profile.name] ?? profile.name.slice(0, 2).toUpperCase()}
+          </span>
+          <span className="min-w-0 flex-1 border-l border-line pl-4">
+            <span className="block text-sm font-medium">{profile.name}</span>
+            <span className="block truncate font-mono text-xs tracking-wide text-muted">{profile.id}</span>
+          </span>
+          <ArrowUpRight size={15} className="shrink-0 text-subtle transition-colors group-hover:text-accent" />
+        </span>
+      </span>
+    </a>
+  );
+}
+
+const GALLERY_TABS = [
+  { id: "all", label: "all" },
+  { id: "projects", label: "projects" },
+  { id: "awards", label: "awards" },
+  { id: "certs", label: "certificates" },
+];
+
+// Every photo on the site in one place, filterable by segment. Each src appears
+// once: an award photo reused in a project's gallery counts as an award.
+export function Gallery({ projects, otherProjects, achievements, certifications }) {
+  const [tab, setTab] = useState("all");
+  const { gallery, open, close, move } = useGallery();
+
+  const items = useMemo(() => {
+    const seen = new Map();
+    const add = (photos, category, source) =>
+      photos.forEach(p => { if (!seen.has(p.src)) seen.set(p.src, { ...p, category, source }); });
+    achievements.forEach(a => add(photosOf(a), "awards", a.title));
+    certifications.forEach(c => c.image && add([{ src: c.image, caption: `${c.name} — ${c.issuer}` }], "certs", c.name));
+    [...projects, ...otherProjects].forEach(p => add(photosOf(p), "projects", p.title));
+    const order = GALLERY_TABS.map(t => t.id);
+    return [...seen.values()].sort((a, b) => order.indexOf(a.category) - order.indexOf(b.category));
+  }, [projects, otherProjects, achievements, certifications]);
+
+  const shown = tab === "all" ? items : items.filter(item => item.category === tab);
+  const count = id => (id === "all" ? items.length : items.filter(item => item.category === id).length);
+
+  return (
+    <Section id="Gallery">
+      <SectionHeading index={6} label="Gallery" title="From the" highlight="bench." description="ls ~/photos --sort=segment" />
+
+      <Reveal className="mb-8">
+        <div role="tablist" aria-label="Gallery segments" className="inline-flex max-w-full flex-wrap gap-1 rounded-md border border-line bg-surface p-1 font-mono text-xs">
+          {GALLERY_TABS.map(t => (
+            <button
+              key={t.id}
+              role="tab"
+              aria-selected={tab === t.id}
+              onClick={() => setTab(t.id)}
+              className={`relative rounded-[4px] px-3 py-1.5 transition-colors ${tab === t.id ? "text-on-accent" : "text-muted hover:text-fg"}`}
+            >
+              {tab === t.id && <motion.span layoutId="gallery-tab" className="absolute inset-0 rounded-[4px] bg-accent" transition={{ type: "spring", stiffness: 400, damping: 35 }} />}
+              <span className="relative">{t.label} <span className={tab === t.id ? "opacity-70" : "text-subtle"}>{String(count(t.id)).padStart(2, "0")}</span></span>
+            </button>
+          ))}
+        </div>
+      </Reveal>
+
+      <motion.div key={tab} initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.4 }} className="columns-1 gap-4 sm:columns-2 lg:columns-3">
+        {shown.map((item, i) => (
+          <button
+            key={item.src}
+            onClick={() => open(shown, i)}
+            aria-label={`View photo: ${item.caption}`}
+            className="group relative mb-4 block w-full cursor-zoom-in break-inside-avoid overflow-hidden rounded-md border border-line bg-surface text-left transition-colors hover:border-accent/60"
+          >
+            <span className={`block overflow-hidden ${item.category === "certs" ? "bg-white" : "bg-surface-2"}`}>
+              <img src={item.src} alt={item.caption} loading="lazy" className="block h-auto w-full transition-transform duration-500 group-hover:scale-[1.03]" />
+            </span>
+            <span className="flex items-center gap-3 border-t border-line px-3 py-2.5">
+              <span className="min-w-0 flex-1">
+                <span className="block truncate font-mono text-[10px] text-subtle">
+                  IMG_{String(items.indexOf(item) + 1).padStart(4, "0")} · <span className="text-accent-2">{item.category}</span>
+                </span>
+                <span className="block truncate text-sm font-medium">{item.source}</span>
+                {item.caption !== item.source && <span className="mt-0.5 line-clamp-2 block text-xs text-muted">{item.caption}</span>}
+              </span>
+              <Maximize2 size={14} className="shrink-0 text-subtle transition-colors group-hover:text-accent" />
+            </span>
+            <span aria-hidden="true" className="hud pointer-events-none absolute -inset-px rounded-md opacity-0 transition-opacity duration-300 group-hover:opacity-100" />
+          </button>
+        ))}
+      </motion.div>
+      <Lightbox gallery={gallery} onClose={close} onMove={move} />
     </Section>
   );
 }
