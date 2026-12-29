@@ -276,13 +276,21 @@
     transform: translateY(-1px);
   }
 
-  /* Glowing animated border around the contact form's terminal. */
+  /* Glowing, static border around the contact form's terminal. (It used to
+     animate; the owner found the moving wave distracting.) */
   .send-ring {
-    background: linear-gradient(120deg, var(--color-accent), var(--color-accent-2), var(--color-accent)) 0 0 / 200% 100%;
+    background: linear-gradient(120deg, var(--color-accent), var(--color-accent-2));
     box-shadow: 0 0 40px -12px var(--color-accent), 0 0 80px -30px var(--color-accent-2);
-    animation: send-ring 6s linear infinite;
   }
-  @keyframes send-ring { to { background-position: 200% 0; } }
+
+  /* Steady attention blink: the badge dims and its glow swells on a calm 1.6s beat. */
+  .blink-steady {
+    animation: blink-steady 1.6s ease-in-out infinite;
+  }
+  @keyframes blink-steady {
+    0%, 100% { opacity: 1; box-shadow: 0 0 26px -2px var(--color-accent); }
+    50% { opacity: 0.45; box-shadow: 0 0 6px -4px var(--color-accent); }
+  }
 
   /* Expand / "see more" actions: a clear, tinted button with a soft glow. */
   .action-btn {

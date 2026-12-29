@@ -21,9 +21,15 @@ const toModuleName = tech =>
 function Fact({ fact }) {
   const head = (
     <div className="flex min-w-0 items-center gap-3">
-      <span className="grid size-10 shrink-0 place-items-center rounded-[4px] border border-line bg-surface-2 text-accent">
-        <DataIcon name={fact.icon} size={18} />
-      </span>
+      {fact.logo ? (
+        <span className="grid size-12 shrink-0 place-items-center rounded-[4px] border border-line bg-white p-1">
+          <img src={fact.logo} alt="" loading="lazy" className="size-full object-contain" />
+        </span>
+      ) : (
+        <span className="grid size-10 shrink-0 place-items-center rounded-[4px] border border-line bg-surface-2 text-accent">
+          <DataIcon name={fact.icon} size={18} />
+        </span>
+      )}
       <span className="min-w-0 flex-1">
         <span className="block text-sm leading-snug font-medium">{fact.title}</span>
         <span className="block truncate font-mono text-xs text-subtle">{fact.subtitle}</span>
@@ -41,14 +47,14 @@ function Fact({ fact }) {
       {fact.regions && (
         <ul className="mt-3 grid grid-cols-1 gap-2 border-t border-line pt-3 sm:grid-cols-2">
           {fact.regions.map(r => (
-            <li key={r.code} className="flex min-w-0 items-center gap-2.5" title={r.name}>
+            <li key={r.code} className="flex min-w-0 items-start gap-2.5" title={r.name}>
               <span className="flex shrink-0 items-center gap-1.5 rounded-[3px] border border-accent/40 py-1 pr-1.5 pl-1">
                 <Flag code={r.code} />
                 <span className="font-mono text-[10px] font-semibold text-accent">{r.code}</span>
               </span>
               <span className="min-w-0">
                 <span className="block font-mono text-[10px] text-subtle">{r.name}</span>
-                <span className="block truncate text-[13px] text-muted">{r.clients}</span>
+                <span className="block text-[13px] leading-snug text-muted">{r.clients}</span>
               </span>
             </li>
           ))}
@@ -70,13 +76,14 @@ export function About({ about, techStack, user }) {
             </Reveal>
           ))}
           <div className="mt-8 grid grid-cols-1 gap-3 sm:grid-cols-2">
-            {about.facts.map((fact, i) => (
+            {about.facts.filter(fact => fact.side !== "right").map((fact, i) => (
               <Reveal key={fact.title} delay={0.05 * i} className={fact.detail || fact.regions ? "sm:col-span-2" : ""}>
                 <Fact fact={fact} />
               </Reveal>
             ))}
           </div>
         </div>
+        <div className="min-w-0 space-y-4">
         <Reveal delay={0.1}>
           <TerminalWindow title={`~/${user} — lsmod`}>
             <p><span className="text-accent-2">$</span> lsmod | grep skills</p>
@@ -95,6 +102,12 @@ export function About({ about, techStack, user }) {
             <p className="mt-2"><span className="text-accent-2">$</span> <span className="inline-block h-4 w-2 translate-y-0.5 animate-blink bg-accent" /></p>
           </TerminalWindow>
         </Reveal>
+        {about.facts.filter(fact => fact.side === "right").map((fact, k) => (
+          <Reveal key={fact.title} delay={0.15 + 0.05 * k}>
+            <Fact fact={fact} />
+          </Reveal>
+        ))}
+        </div>
       </div>
     </Section>
   );

@@ -2,6 +2,15 @@
 
 Development log for the portfolio. Newest entries first.
 
+## 2026-12-29 — BUET logo, Clients card beside lsmod, blinking contact badge; deploy
+
+- `public/buet-logo.png` (new): the official BUET logo, a 330px PNG render of `File:BUET_LOGO.svg` from Wikipedia. The degree card shows it in place of the cap icon. New optional `logo` field on `about.facts`.
+- `Sections.jsx`, `portfolioData.js`: the "Clients & teams" card moved to the right column under the `lsmod` terminal, so that column no longer has empty space beside the degree card. New optional `side: "right"` field on `about.facts`. Client names wrap instead of being cut off.
+- `Contact.jsx`, `index.css`: the "fastest way to reach me" badge now blinks on a steady 1.6s beat (`.blink-steady`): its opacity dips to about 0.45 and its glow swells, to draw the eye. It stops under reduced motion.
+- Checked at 390px and 1440px; `scrollWidth` equals the viewport on phones. The badge opacity was measured cycling between 0.49 and 0.94.
+- `index.css`: the `send_message.sh` border (`.send-ring`) no longer animates. The owner found the moving blue wave distracting. The glow and the accent gradient border stay; only the blinking badge moves.
+- Pushed to GitHub and deployed to production.
+
 ## 2026-12-29 — Brand-coloured socials, country flags, clearer actions, highlighted contact form; deploy
 
 - `index.css`, `Hero.jsx`, `Contact.jsx`: LinkedIn, GitHub and YouTube now use their own brand colours so they stand out.

@@ -196,8 +196,8 @@ export function Contact({ contact, socialLinks, person, user }) {
         <Reveal delay={0.1} className="min-w-0">
           <div ref={formRef} className="relative">
             {/* Call-out badge: this form is the main way to get in touch. */}
-            <span className="absolute -top-3 right-4 z-10 inline-flex items-center gap-2 rounded-[4px] bg-accent px-2.5 py-1 font-mono text-[11px] font-semibold text-on-accent shadow-[0_0_24px_-4px_var(--color-accent)]">
-              <span className="size-1.5 animate-pulse rounded-full bg-on-accent" />
+            <span className="blink-steady absolute -top-3 right-4 z-10 inline-flex items-center gap-2 rounded-[4px] bg-accent px-2.5 py-1 font-mono text-[11px] font-semibold text-on-accent">
+              <span className="size-1.5 rounded-full bg-on-accent" />
               fastest way to reach me
             </span>
             <div className="send-ring rounded-[7px] p-px">

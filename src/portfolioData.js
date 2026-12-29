@@ -84,9 +84,11 @@ export const portfolio = {
       "I'm open to connecting with embedded engineers, IoT architects, hardware founders and technology leaders building the next generation of intelligent devices.",
     ],
     facts: [
-      // `detail` adds a second line; `regions` turns the card into a country list.
-      { icon: "education", title: "B.Sc. in Electrical & Electronic Engineering", subtitle: "BUET · 2016 – 2021", detail: "Bangladesh University of Engineering and Technology" },
-      { icon: "clients", title: "Clients & teams", subtitle: "4 countries", regions: [
+      // `detail` adds a second line; `regions` turns the card into a country list;
+      // `logo` replaces the icon with an image; `side: "right"` puts the card in
+      // the right column under the lsmod terminal.
+      { icon: "education", logo: "/buet-logo.png", title: "B.Sc. in Electrical & Electronic Engineering", subtitle: "BUET · 2016 – 2021", detail: "Bangladesh University of Engineering and Technology" },
+      { icon: "clients", title: "Clients & teams", subtitle: "4 countries", side: "right", regions: [
         { code: "BD", name: "Bangladesh", clients: "Teton · Binate · praniSheba" },
         { code: "US", name: "United States", clients: "Avuity · AClusterLLC" },
         { code: "FI", name: "Finland", clients: "Tespack" },
