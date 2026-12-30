@@ -1,22 +1,107 @@
-import { useRef } from "react";
+import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { motion, useMotionTemplate, useMotionValue } from "motion/react";
 
-const EASE = [0.16, 1, 0.3, 1];
+const reducedMotion = () => window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
-// Fades and lifts its children into view once, when scrolled to.
-export function Reveal({ children, delay = 0, className = "", as = "div" }) {
-  const Component = motion[as];
-  return (
-    <Component
-      className={className}
-      initial={{ opacity: 0, y: 24 }}
-      whileInView={{ opacity: 1, y: 0 }}
-      viewport={{ once: true, margin: "-60px" }}
-      transition={{ duration: 0.7, delay, ease: EASE }}
-    >
-      {children}
-    </Component>
-  );
+// Fades its children in when they scroll into view. The markup is always
+// visible: only blocks that start below the fold are hidden (before first
+// paint) and the reveal fires as soon as any part of them enters the viewport.
+// 300ms, with any stagger capped at 150ms; skipped under reduced motion.
+// The CSS lives in index.css ([data-reveal]).
+export function Reveal({ children, delay = 0, className = "", as: Tag = "div" }) {
+  const ref = useRef(null);
+  useLayoutEffect(() => {
+    const el = ref.current;
+    if (!el || typeof window.IntersectionObserver !== "function" || reducedMotion()) return;
+    if (el.getBoundingClientRect().top < window.innerHeight) return;
+    // Hide only once the observer that will reveal the block is running.
+    let observer;
+    try {
+      observer = new IntersectionObserver(([entry]) => {
+        if (!entry.isIntersecting) return;
+        el.dataset.reveal = "shown";
+        observer.disconnect();
+      });
+      observer.observe(el);
+    } catch {
+      return;
+    }
+    el.style.setProperty("--reveal-delay", `${Math.min(delay, 0.15)}s`);
+    el.dataset.reveal = "pending";
+    return () => {
+      observer.disconnect();
+      delete el.dataset.reveal;
+    };
+  }, [delay]);
+  return <Tag ref={ref} className={className}>{children}</Tag>;
+}
+
+// True once the element has entered the viewport. Falls back to true when
+// IntersectionObserver is missing or fails, so nothing waits on it forever.
+export function useInViewOnce(ref) {
+  const [seen, setSeen] = useState(false);
+  useEffect(() => {
+    const el = ref.current;
+    if (!el || seen) return;
+    try {
+      const observer = new IntersectionObserver(([entry]) => {
+        if (entry.isIntersecting) { setSeen(true); observer.disconnect(); }
+      });
+      observer.observe(el);
+      return () => observer.disconnect();
+    } catch {
+      setSeen(true);
+    }
+  }, [ref, seen]);
+  return seen;
+}
+
+// Scrolls to an in-page anchor in at most 450ms (instantly under reduced
+// motion). The browser's own smooth scroll took up to 1.7s on long jumps.
+export function scrollToHash(hash, { smooth = true } = {}) {
+  const el = hash === "#top" ? document.body : document.getElementById(decodeURIComponent(hash.slice(1)));
+  if (!el) return false;
+  const pad = parseFloat(getComputedStyle(document.documentElement).scrollPaddingTop) || 0;
+  const target = hash === "#top" ? 0 : Math.max(0, el.getBoundingClientRect().top + window.scrollY - pad);
+  const start = window.scrollY;
+  const distance = target - start;
+  if (!smooth || reducedMotion() || Math.abs(distance) < 2) {
+    window.scrollTo(0, target);
+    return true;
+  }
+  const duration = Math.min(450, 200 + Math.abs(distance) / 25);
+  const t0 = performance.now();
+  const step = now => {
+    const t = Math.min(1, (now - t0) / duration);
+    window.scrollTo(0, start + distance * (1 - (1 - t) ** 3));
+    if (t < 1) requestAnimationFrame(step);
+  };
+  requestAnimationFrame(step);
+  return true;
+}
+
+// Routes every same-page "#id" link through scrollToHash, and honours a hash in
+// the URL on first load (the sections only exist once React has rendered).
+export function useAnchorScroll() {
+  useEffect(() => {
+    if (window.location.hash) scrollToHash(window.location.hash, { smooth: false });
+    const onClick = e => {
+      if (e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+      const link = e.target.closest?.('a[href^="#"]');
+      if (!link) return;
+      const hash = link.getAttribute("href");
+      if (hash.length < 2 || !scrollToHash(hash)) return;
+      e.preventDefault();
+      if (window.location.hash !== hash) history.pushState(null, "", hash === "#top" ? window.location.pathname : hash);
+    };
+    const onPop = () => scrollToHash(window.location.hash || "#top", { smooth: false });
+    document.addEventListener("click", onClick);
+    window.addEventListener("popstate", onPop);
+    return () => {
+      document.removeEventListener("click", onClick);
+      window.removeEventListener("popstate", onPop);
+    };
+  }, []);
 }
 
 // IC-package card: pins on both edges, a cursor-following glow, and corner

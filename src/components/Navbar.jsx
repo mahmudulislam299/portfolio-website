@@ -5,14 +5,19 @@ import { Menu, Moon, Palette, Sun, X } from "lucide-react";
 function useActiveSection(ids) {
   const [active, setActive] = useState(null);
   useEffect(() => {
-    const observer = new IntersectionObserver(
-      entries => entries.forEach(entry => {
-        const id = entry.target.id;
-        // Clear the highlight when the active section leaves (e.g. back at the hero).
-        setActive(current => (entry.isIntersecting ? id : current === id ? null : current));
-      }),
-      { rootMargin: "-45% 0px -50% 0px" }
-    );
+    let observer;
+    try {
+      observer = new IntersectionObserver(
+        entries => entries.forEach(entry => {
+          const id = entry.target.id;
+          // Clear the highlight when the active section leaves (e.g. back at the hero).
+          setActive(current => (entry.isIntersecting ? id : current === id ? null : current));
+        }),
+        { rootMargin: "-45% 0px -50% 0px" }
+      );
+    } catch {
+      return; // No active-link highlight without IntersectionObserver.
+    }
     ids.forEach(id => {
       const el = document.getElementById(id);
       if (el) observer.observe(el);

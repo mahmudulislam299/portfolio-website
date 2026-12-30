@@ -4,8 +4,10 @@ import Hero from "./components/Hero";
 import { OpcodeRails } from "./components/Hardware";
 import { About, Achievements, Experience, Gallery, Projects, Publications, Skills } from "./components/Sections";
 import { Contact, Footer } from "./components/Contact";
+import { useAnchorScroll } from "./components/ui";
 
 export default function App() {
+  useAnchorScroll();
   const p = portfolio;
   // Shell username shown in terminal titles and the git log, e.g. "mahmudul".
   const user = p.person.firstName.toLowerCase();

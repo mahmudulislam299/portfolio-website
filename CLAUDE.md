@@ -55,6 +55,7 @@ There are no tests or linter. Run `npm run build` to verify changes.
 - New `icon` values must be added to the map in `icons.jsx`.
 - Social links (LinkedIn, GitHub, YouTube) use their brand colours through `.brand-tile` and `.brand-<name>` in `index.css`. Countries use the SVG `Flag` component from `icons.jsx`, because Windows doesn't render flag emoji. Expand and "see more" buttons use `.action-btn` so they read clearly as buttons.
 - `ChipCard`: `className` styles the outer shell (padding, margin). Put layout classes such as `flex` and `gap` in `innerClassName`, because children render inside an inner wrapper.
+- Scroll reveal: `Reveal` (ui.jsx) never puts a hidden state in the markup. It hides only blocks that start below the fold, once its IntersectionObserver is running, and reveals them in 300ms (stagger capped at 150ms; nothing under reduced motion). In-page `#id` links go through `scrollToHash` (capped at 450ms), not CSS `scroll-behavior`. Use `useInViewOnce` from ui.jsx rather than Motion's `useInView`, because it falls back to "visible" when the observer is unavailable.
 - Never place overlays (terminals, cards, badges) over the hero photo. The owner's face must stay unobstructed.
 - Inside a CSS grid, use `grid-cols-1` or `minmax(0,1fr)` and `min-w-0` wherever there's `truncate` or `whitespace-pre` text, or long lines will widen the page on phones.
 - Keep layouts responsive down to about 360px. Check at phone width (390px) as well as desktop, and confirm `document.documentElement.scrollWidth` equals the viewport width.

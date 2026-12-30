@@ -242,7 +242,7 @@
 
 @layer base {
   html {
-    scroll-behavior: smooth;
+    /* In-page links are scrolled by scrollToHash (ui.jsx), not scroll-behavior. */
     scroll-padding-top: 5rem;
     -webkit-font-smoothing: antialiased;
   }
@@ -406,8 +406,29 @@
   }
 }
 
+/* Scroll reveal (Reveal in ui.jsx). Only JS ever sets "pending", and only on
+   blocks below the fold, so content is visible whenever the script doesn't run. */
+[data-reveal="pending"] {
+  opacity: 0;
+  transform: translateY(12px);
+}
+[data-reveal="shown"] {
+  transition:
+    opacity 0.3s cubic-bezier(0.16, 1, 0.3, 1) var(--reveal-delay, 0s),
+    transform 0.3s cubic-bezier(0.16, 1, 0.3, 1) var(--reveal-delay, 0s);
+}
+
+/* Hero entrance: a CSS animation, so it ends visible even without JavaScript. */
+.hero-in {
+  animation: hero-in 0.5s cubic-bezier(0.16, 1, 0.3, 1) var(--d, 0s) both;
+}
+@keyframes hero-in {
+  from { opacity: 0; transform: translateY(14px); }
+}
+
 @media (prefers-reduced-motion: reduce) {
-  html { scroll-behavior: auto; }
+  .hero-in { animation: none; }
+  [data-reveal] { opacity: 1 !important; transform: none !important; transition: none !important; }
   *, *::before, *::after {
     animation-duration: 0.01ms !important;
     animation-iteration-count: 1 !important;

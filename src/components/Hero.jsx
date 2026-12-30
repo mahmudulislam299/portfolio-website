@@ -11,6 +11,7 @@ const toCommand = word => word.toLowerCase().replace(/[^a-z0-9.]+/g, "_");
 function RotatingRole({ words, interval = 2600 }) {
   const [index, setIndex] = useState(0);
   useEffect(() => {
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
     const id = setInterval(() => setIndex(i => (i + 1) % words.length), interval);
     return () => clearInterval(id);
   }, [words.length, interval]);
@@ -32,10 +33,8 @@ function RotatingRole({ words, interval = 2600 }) {
   );
 }
 
-const item = {
-  hidden: { opacity: 0, y: 18 },
-  show: i => ({ opacity: 1, y: 0, transition: { delay: 0.1 + i * 0.08, duration: 0.8, ease: EASE } }),
-};
+// Staggered CSS entrance (.hero-in in index.css) for the hero's i-th block.
+const enterDelay = i => ({ "--d": `${i * 0.05}s` });
 
 function CameraFeed({ src, alt }) {
   return (
@@ -64,7 +63,7 @@ export default function Hero({ person, hero, socialLinks, user, current, cv }) {
 
       <div className="mx-auto grid max-w-6xl items-center gap-14 px-5 sm:px-8 lg:grid-cols-[1.15fr_1fr] lg:gap-10">
         <div>
-          <motion.p custom={0} variants={item} initial="hidden" animate="show" className="mb-7 inline-flex flex-wrap items-center gap-x-3 gap-y-1 rounded-[4px] border border-line bg-surface/70 px-3 py-1.5 font-mono text-xs text-muted backdrop-blur">
+          <p style={enterDelay(0)} className="hero-in mb-7 inline-flex flex-wrap items-center gap-x-3 gap-y-1 rounded-[4px] border border-line bg-surface/70 px-3 py-1.5 font-mono text-xs text-muted backdrop-blur">
             <span className="flex items-center gap-2">
               <span className="relative flex size-2">
                 <span className="absolute inset-0 animate-ping rounded-full bg-accent opacity-60" />
@@ -76,34 +75,34 @@ export default function Hero({ person, hero, socialLinks, user, current, cv }) {
             <span>{person.availability.toLowerCase()}</span>
             <span className="text-subtle">|</span>
             <span className="flex items-center gap-1"><MapPin size={12} />{person.location}</span>
-          </motion.p>
+          </p>
 
-          <motion.h1 custom={1} variants={item} initial="hidden" animate="show" className="text-[clamp(2.75rem,8vw,5.25rem)] leading-[0.95] font-bold tracking-[-0.04em]">
+          <h1 style={enterDelay(1)} className="hero-in text-[clamp(2.75rem,8vw,5.25rem)] leading-[0.95] font-bold tracking-[-0.04em]">
             {person.fullName.split(" ").map((part, i) => (
               <span key={part} className="block">
                 {part}
                 {i === 1 && <span className="glow text-accent">.</span>}
               </span>
             ))}
-          </motion.h1>
+          </h1>
 
-          <motion.p custom={2} variants={item} initial="hidden" animate="show" className="mt-6 font-mono text-lg sm:text-xl">
+          <p style={enterDelay(2)} className="hero-in mt-6 font-mono text-lg sm:text-xl">
             <span className="text-subtle">&gt; </span>
             <RotatingRole words={hero.typingStrings} />
             <span className="ml-1 inline-block h-5 w-2.5 translate-y-1 animate-blink bg-accent" />
-          </motion.p>
+          </p>
 
-          <motion.p custom={3} variants={item} initial="hidden" animate="show" className="mt-6 max-w-lg text-muted sm:text-[17px]">
+          <p style={enterDelay(3)} className="hero-in mt-6 max-w-lg text-muted sm:text-[17px]">
             {person.introduction}
-          </motion.p>
+          </p>
 
           {current && (
-            <motion.p custom={3} variants={item} initial="hidden" animate="show" className="mt-5 font-mono text-[13px] text-subtle">
+            <p style={enterDelay(3)} className="hero-in mt-5 font-mono text-[13px] text-subtle">
               <span className="text-accent-2">//</span> currently: <span className="text-fg">{current.title}</span> @ <span className="text-accent">{current.company}</span>
-            </motion.p>
+            </p>
           )}
 
-          <motion.div custom={4} variants={item} initial="hidden" animate="show" className="mt-9 flex flex-wrap items-center gap-3">
+          <div style={enterDelay(4)} className="hero-in mt-9 flex flex-wrap items-center gap-3">
             <a href="#Projects" className="group inline-flex items-center gap-2 rounded-[4px] bg-accent px-5 py-3 font-mono text-sm font-semibold text-on-accent shadow-[0_0_30px_-6px_var(--color-accent)] transition hover:brightness-110">
               ./view_projects <ArrowRight size={16} className="transition-transform group-hover:translate-x-0.5" />
             </a>
@@ -119,24 +118,20 @@ export default function Hero({ person, hero, socialLinks, user, current, cv }) {
                 </a>
               ))}
             </div>
-          </motion.div>
+          </div>
         </div>
 
-        <motion.div
-          initial={{ opacity: 0, y: 24 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 1, delay: 0.25, ease: EASE }}
-          className="relative mx-auto w-full max-w-sm lg:max-w-[420px] lg:justify-self-end"
+        <div
+          style={enterDelay(3)}
+          className="hero-in relative mx-auto w-full max-w-sm lg:max-w-[420px] lg:justify-self-end"
         >
           <CameraFeed src={person.photo} alt={person.fullName} />
-        </motion.div>
+        </div>
       </div>
 
-      <motion.div
-        initial={{ opacity: 0, y: 20 }}
-        animate={{ opacity: 1, y: 0 }}
-        transition={{ delay: 0.6, duration: 0.8, ease: EASE }}
-        className="mx-auto mt-16 grid max-w-6xl grid-cols-1 gap-5 px-5 sm:px-8 lg:grid-cols-2"
+      <div
+        style={enterDelay(5)}
+        className="hero-in mx-auto mt-16 grid max-w-6xl grid-cols-1 gap-5 px-5 sm:px-8 lg:grid-cols-2"
       >
         <BootTerminal
           title={`root@${user}: ~`}
@@ -145,7 +140,7 @@ export default function Hero({ person, hero, socialLinks, user, current, cv }) {
           output={`${person.fullName.toLowerCase()} — ${person.headline.toLowerCase()}`}
         />
         <Oscilloscope text={hero.scopeText} measurements={hero.stats} />
-      </motion.div>
+      </div>
     </section>
   );
 }

@@ -1,6 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from "react";
-import { useInView } from "motion/react";
-import { TerminalWindow } from "./ui";
+import { TerminalWindow, useInViewOnce } from "./ui";
 
 // Orthogonal traces with 45° bends, routed around the edges of the hero.
 const TRACES = [
@@ -116,7 +115,7 @@ export function Oscilloscope({ text, measurements = [] }) {
   const frames = Array.from({ length: Math.ceil(2400 / width) + 1 }, (_, i) => i * width);
   const [running, setRunning] = useState(true);
   const ref = useRef(null);
-  const inView = useInView(ref, { once: true, margin: "-40px" });
+  const inView = useInViewOnce(ref);
 
   return (
     <div ref={ref} className="flex h-full min-w-0 flex-col overflow-hidden rounded-md border border-line bg-surface/70 font-mono backdrop-blur">
