@@ -1,66 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { TerminalWindow, useInViewOnce } from "./ui";
 
-// Orthogonal traces with 45° bends, routed around the edges of the hero.
-const TRACES = [
-  "M0 120 H260 L320 180 H520",
-  "M0 300 H140 L200 240 H420 L460 200 H640",
-  "M1440 90 H1180 L1120 150 H980",
-  "M1440 260 H1300 L1240 320 H1060 L1020 360 H920",
-  "M0 640 H220 L280 580 H480",
-  "M1440 660 H1220 L1160 720 H940",
-  "M620 800 V720 L660 680 H800",
-  "M1000 0 V70 L1040 110 H1180",
-  "M300 0 V60 L340 100 H470",
-  "M1440 470 H1320 L1280 430 H1140",
-  "M0 460 H90 L130 500 H300",
-];
-
-const endPoints = d => {
-  const nums = d.match(/-?\d+(\.\d+)?/g).map(Number);
-  const start = [nums[0], nums[1]];
-  // Walk the path to find the final point (H/V commands only change one axis).
-  let x = start[0], y = start[1];
-  for (const [, cmd, a, b] of d.matchAll(/([HVL])\s*(-?\d+)(?:\s+(-?\d+))?/g)) {
-    if (cmd === "H") x = +a;
-    else if (cmd === "V") y = +a;
-    else { x = +a; y = +b; }
-  }
-  return [start, [x, y]];
-};
-
-export function PcbTraces() {
-  return (
-    <svg aria-hidden="true" className="absolute inset-0 -z-10 size-full" viewBox="0 0 1440 800" preserveAspectRatio="xMidYMid slice" fill="none">
-      <defs>
-        <filter id="pcb-glow" x="-50%" y="-50%" width="200%" height="200%">
-          <feGaussianBlur stdDeviation="3" result="b" />
-          <feMerge><feMergeNode in="b" /><feMergeNode in="SourceGraphic" /></feMerge>
-        </filter>
-      </defs>
-      {TRACES.map((d, i) => {
-        const [, end] = endPoints(d);
-        return (
-          <g key={d}>
-            <path d={d} stroke="var(--color-line)" strokeWidth="2" />
-            <path
-              d={d}
-              pathLength="100"
-              className="pcb-pulse"
-              stroke="var(--color-accent)"
-              strokeWidth="2.5"
-              strokeLinecap="round"
-              filter="url(#pcb-glow)"
-              style={{ "--dur": `${5 + (i % 4) * 1.5}s`, "--delay": `${-i * 1.3}s` }}
-            />
-            <circle cx={end[0]} cy={end[1]} r="5" stroke="var(--color-line)" strokeWidth="2" fill="var(--color-bg)" />
-          </g>
-        );
-      })}
-    </svg>
-  );
-}
-
 // Builds an SVG path of 8N1 UART frames for `text`: idle high, start bit low,
 // 8 data bits LSB-first, stop bit high.
 function uartPath(text, bit = 12, high = 14, low = 50) {
@@ -248,13 +188,15 @@ export function BootTerminal({ title, lines, command, output }) {
 // The full rail is drawn for the left side in a 180 x 900 box; the right mirrors x.
 
 const RAIL_W = 180;
+// `pulse` marks the few traces that carry a moving signal; `packets` are the
+// bus names that travel along a trace (kept few, slow and faint).
 const RAIL_TRACES = [
   { d: "M10 0 V900" },
-  { d: "M24 0 V180 L60 216 V380 L24 416 V900", packets: [["UART", 24, 0], ["I2C", 24, -12]] },
+  { d: "M24 0 V180 L60 216 V380 L24 416 V900", pulse: true, packets: [["UART", 28, 0]] },
   { d: "M38 0 V120 L96 178 H150", via: true },
-  { d: "M66 260 V330 L120 384 V520", via: true, start: true, packets: [["SPI", 16, -5]] },
-  { d: "M52 900 V640 L110 582 V470 L140 440 H170", via: true, packets: [["GPIO", 28, -8], ["IRQ", 28, -22]] },
-  { d: "M38 900 V760 L80 718 H130", via: true, packets: [["DMA", 18, -3]] },
+  { d: "M66 260 V330 L120 384 V520", via: true, start: true, packets: [["SPI", 22, -5]] },
+  { d: "M52 900 V640 L110 582 V470 L140 440 H170", via: true, pulse: true, packets: [["GPIO", 32, -14]] },
+  { d: "M38 900 V760 L80 718 H130", via: true },
 ];
 const RAIL_PADS = [[118, 640, "R12"], [96, 820, "C4"], [128, 300, "U3"]];
 const RAIL_SILK = [
@@ -262,13 +204,9 @@ const RAIL_SILK = [
   { x: 64, y: 770, text: "08000402  LDR R0, [R1]" },
   { x: 48, y: 40, text: "0xE59F1004" },
 ];
-const RIGHT_OPS = { UART: "USB", I2C: "CAN", SPI: "ADC", GPIO: "PWM", IRQ: "OTA", DMA: "BLE" };
+const RIGHT_OPS = { UART: "USB", SPI: "ADC", GPIO: "PWM" };
 const RIGHT_SILK = ["08000404  CMP R0, #0", "08000406  BNE loop", "0x4770BD10"];
 
-// Slim rail, 24 wide: two straight traces with a 45° jog and a few vias.
-const SLIM_W = 24;
-const SLIM_TRACES = ["M6 0 V900", "M15 0 V240 L19 246 V610 L15 616 V900"];
-const SLIM_VIAS = [[19, 400], [6, 150], [6, 720]];
 
 const mirrorPath = (d, w) => d.replace(/([MHL])\s*(-?\d+)/g, (_, cmd, x) => `${cmd}${w - Number(x)}`);
 
@@ -285,27 +223,26 @@ const firstPoint = d => d.match(/M\s*(-?\d+)\s+(-?\d+)/).slice(1).map(Number);
 
 const Via = ({ x, y, r = 4.5 }) => <circle cx={x} cy={y} r={r} stroke="var(--color-accent)" strokeOpacity="0.4" strokeWidth="2" fill="var(--color-bg)" />;
 
+// Slim rail for narrow screens: two traces (one with a short jog) and a few
+// vias, drawn in pixels across `width` and percentages down the screen, so it
+// always stays inside the page's edge padding whatever the viewport height.
 function SlimRail({ side, width }) {
-  const right = side === "right";
-  const fx = x => (right ? SLIM_W - x : x);
+  const fx = f => (side === "right" ? width * (1 - f) : width * f);
+  const a = fx(0.3), b = fx(0.62), c = fx(0.85);
+  const r = Math.min(3, width * 0.15 - 0.5);
+  const trace = { stroke: "var(--color-line)", strokeWidth: 2 };
   return (
-    <svg
-      viewBox={`0 0 ${SLIM_W} 900`}
-      preserveAspectRatio={right ? "xMaxYMid slice" : "xMinYMid slice"}
-      className={`absolute top-0 h-full ${right ? "right-0" : "left-0"}`}
-      style={{ width }}
-      fill="none"
-    >
-      {SLIM_TRACES.map((d0, i) => {
-        const d = right ? mirrorPath(d0, SLIM_W) : d0;
-        return (
-          <g key={i}>
-            <path d={d} stroke="var(--color-line)" strokeWidth="2" strokeLinejoin="round" />
-            <path d={d} pathLength="100" className="pcb-pulse" stroke="var(--color-accent)" strokeWidth="1.6" strokeLinecap="round" opacity="0.4" style={{ "--dur": `${16 + i * 5}s`, "--delay": `${-i * 6}s` }} />
-          </g>
-        );
-      })}
-      {SLIM_VIAS.map(([x, y]) => <Via key={`${x}-${y}`} x={fx(x)} y={y} r={3} />)}
+    <svg className={`absolute top-0 h-full ${side === "right" ? "right-0" : "left-0"}`} style={{ width }} fill="none">
+      <line x1={a} y1="0" x2={a} y2="100%" {...trace} />
+      <line x1={a} y1="0" x2={a} y2="100%" pathLength="100" className="pcb-pulse" stroke="var(--color-accent)" strokeWidth="1.6" strokeLinecap="round" opacity="0.4" style={{ "--dur": "18s" }} />
+      <line x1={b} y1="0" x2={b} y2="27%" {...trace} />
+      <line x1={b} y1="27%" x2={c} y2="28%" {...trace} />
+      <line x1={c} y1="28%" x2={c} y2="67%" {...trace} />
+      <line x1={c} y1="67%" x2={b} y2="68%" {...trace} />
+      <line x1={b} y1="68%" x2={b} y2="100%" {...trace} />
+      {[[c, "44%"], [a, "17%"], [a, "80%"]].map(([x, y]) => (
+        <circle key={y} cx={x} cy={y} r={r} stroke="var(--color-accent)" strokeOpacity="0.4" strokeWidth="1.5" fill="var(--color-bg)" />
+      ))}
     </svg>
   );
 }
@@ -326,7 +263,7 @@ function Rail({ side, width, animate }) {
       {traces.map((t, i) => (
         <g key={i}>
           <path id={`rail-${side}-${i}`} d={t.d} stroke="var(--color-line)" strokeWidth="2.5" strokeLinejoin="round" />
-          <path d={t.d} pathLength="100" className="pcb-pulse" stroke="var(--color-accent)" strokeWidth="2" strokeLinecap="round" opacity="0.5" style={{ "--dur": `${12 + i * 2}s`, "--delay": `${-i * 2.5}s` }} />
+          {t.pulse && <path d={t.d} pathLength="100" className="pcb-pulse" stroke="var(--color-accent)" strokeWidth="2" strokeLinecap="round" opacity="0.5" style={{ "--dur": `${14 + i * 2}s`, "--delay": `${-i * 2.5}s` }} />}
           {t.via && <Via x={lastPoint(t.d)[0]} y={lastPoint(t.d)[1]} />}
           {t.start && <Via x={firstPoint(t.d)[0]} y={firstPoint(t.d)[1]} />}
         </g>
@@ -391,7 +328,7 @@ export function OpcodeRails() {
   const RailKind = full ? Rail : SlimRail;
 
   return (
-    <div aria-hidden="true" className="pointer-events-none fixed inset-0 -z-10">
+    <div aria-hidden="true" className="pointer-events-none fixed inset-0 -z-10 opacity-50">
       <RailKind side="left" width={width} animate={animate} />
       <RailKind side="right" width={width} animate={animate} />
     </div>

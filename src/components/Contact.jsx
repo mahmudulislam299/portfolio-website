@@ -21,14 +21,21 @@ function crc16(text) {
   return crc;
 }
 
-function Field({ flag, children, className = "" }) {
+// A form field: the visible label wraps its input, so the two are associated.
+function Field({ label, children, className = "" }) {
   return (
     <label className={`grid gap-1.5 ${className}`}>
-      <span className="text-xs text-subtle"><span className="text-accent-2">--</span>{flag}</span>
+      <span className="font-sans text-sm font-medium text-muted">{label}</span>
       {children}
     </label>
   );
 }
+
+// Lets a long address wrap after the "@" on narrow screens instead of mid-word.
+const breakAfterAt = value => {
+  const at = value.indexOf("@");
+  return at > 0 ? <>{value.slice(0, at + 1)}<wbr />{value.slice(at + 1)}</> : value;
+};
 
 // Contact channels drawn as the pinout of a connector header (J1).
 function Connector({ pins }) {
@@ -36,12 +43,12 @@ function Connector({ pins }) {
     <ChipCard pins={false} className="overflow-hidden" innerClassName="flex h-full flex-col">
       <div className="flex items-center justify-between gap-3 border-b border-line bg-surface-2/60 px-4 py-2.5 font-mono text-[11px] text-subtle">
         <span><span className="text-accent">J1</span> · CONTACT_HEADER</span>
-        <span>{pins.length + 1}-pin · 2.54mm</span>
+        <span>{pins.length}-pin · 2.54mm</span>
       </div>
       <ul className="relative flex flex-1 flex-col justify-evenly py-2">
         {/* The header's spine: every pin's pad sits on it. */}
         <span aria-hidden="true" className="absolute top-4 bottom-4 left-[29px] w-px bg-line" />
-        {pins.map(({ label, value, href, Icon, signal, brand }, i) => (
+        {pins.map(({ label, value, href, Icon, brand }, i) => (
           <li key={label}>
             <a
               href={href}
@@ -55,23 +62,17 @@ function Connector({ pins }) {
               >
                 {i + 1}
               </span>
-              <span className="hidden w-[64px] shrink-0 font-mono text-[11px] text-accent-2 sm:block">{signal}</span>
               <span className={`grid size-8 shrink-0 place-items-center rounded-[4px] ${brand ? `brand-tile ${brand}` : "border border-line bg-surface-2 text-muted transition-colors group-hover:text-accent"}`}>
                 <Icon size={15} />
               </span>
               <span className="min-w-0 flex-1">
                 <span className="block font-mono text-[11px] text-subtle">{label.toLowerCase()}</span>
-                <span className="block truncate text-[15px] font-medium">{value}</span>
+                <span className="block text-[15px] font-medium [overflow-wrap:anywhere]">{breakAfterAt(value)}</span>
               </span>
               <ArrowUpRight size={15} className="shrink-0 text-subtle transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5 group-hover:text-accent" />
             </a>
           </li>
         ))}
-        <li aria-hidden="true" className="flex items-center gap-3 px-4 py-2.5 font-mono text-[11px] text-subtle">
-          <span className="relative grid size-[26px] shrink-0 place-items-center rounded-full border-2 border-line bg-bg text-[10px]">{pins.length + 1}</span>
-          <span className="hidden w-[64px] shrink-0 sm:block">GND</span>
-          <span>common ground — always happy to talk shop</span>
-        </li>
       </ul>
     </ChipCard>
   );
@@ -119,11 +120,11 @@ export function Contact({ contact, socialLinks, person, user, cv }) {
   const email = socialLinks.find(link => link.label === "Email");
 
   const pins = [
-    { ...email, Icon: Mail, signal: "SMTP_TX" },
-    { ...socialLinks.find(link => link.label === "LinkedIn"), Icon: LinkedinIcon, signal: "NET_LI", brand: "brand-linkedin" },
-    { ...socialLinks.find(link => link.label === "GitHub"), Icon: GithubIcon, signal: "GIT_SRC", brand: "brand-github" },
-    { ...socialLinks.find(link => link.label === "YouTube"), Icon: YoutubeIcon, signal: "VID_OUT", brand: "brand-youtube" },
-    { ...contact.phone, Icon: Phone, signal: "GSM_RX" },
+    { ...email, Icon: Mail },
+    { ...socialLinks.find(link => link.label === "LinkedIn"), Icon: LinkedinIcon, brand: "brand-linkedin" },
+    { ...socialLinks.find(link => link.label === "GitHub"), Icon: GithubIcon, brand: "brand-github" },
+    { ...socialLinks.find(link => link.label === "YouTube"), Icon: YoutubeIcon, brand: "brand-youtube" },
+    { ...contact.phone, Icon: Phone },
   ];
 
   // Live preview of the message as a serial frame: SOF | length | CRC-16 | EOF.
@@ -211,16 +212,16 @@ export function Contact({ contact, socialLinks, person, user, cv }) {
                 <p className="mb-1"><span className="text-accent-2">$</span> ./send_message.sh <span className="text-subtle">--to {user}</span></p>
                 <p className="mb-5 font-sans text-[15px] text-muted">Have a board to bring up, a product to ship or a role to fill? Drop a message and I'll get back to you.</p>
                 <div className="grid gap-4 sm:grid-cols-2">
-                  <Field flag="name">
+                  <Field label="Name">
                     <input name="name" value={form.name} onChange={onChange} required placeholder="Your name" className={inputClass} />
                   </Field>
-                  <Field flag="email">
+                  <Field label="Email">
                     <input name="email" type="email" value={form.email} onChange={onChange} required placeholder="you@company.com" className={inputClass} />
                   </Field>
-                  <Field flag="subject" className="sm:col-span-2">
+                  <Field label="Subject" className="sm:col-span-2">
                     <input name="subject" value={form.subject} onChange={onChange} placeholder="Job opportunity, project inquiry…" className={inputClass} />
                   </Field>
-                  <Field flag="message" className="sm:col-span-2">
+                  <Field label="Message" className="sm:col-span-2">
                     <textarea name="message" rows={5} value={form.message} onChange={onChange} required placeholder="Tell me about your board, product or role…" className={`${inputClass} resize-y`} />
                   </Field>
                 </div>
@@ -236,10 +237,10 @@ export function Contact({ contact, socialLinks, person, user, cv }) {
                 <button
                   type="submit"
                   disabled={sending}
-                  className="mt-5 inline-flex w-full items-center justify-center gap-2 rounded-[4px] bg-accent px-5 py-3 font-mono text-sm font-semibold text-on-accent shadow-[0_0_30px_-8px_var(--color-accent)] transition hover:brightness-110 disabled:cursor-not-allowed disabled:opacity-70"
+                  className="mt-5 inline-flex w-full items-center justify-center gap-2 rounded-[4px] bg-accent px-5 py-3 font-sans text-[15px] font-semibold text-on-accent shadow-[0_0_30px_-8px_var(--color-accent)] transition hover:brightness-110 disabled:cursor-not-allowed disabled:opacity-70"
                 >
                   {sending ? <LoaderCircle size={16} className="animate-spin" /> : <Send size={15} />}
-                  {sending ? "transmitting…" : "[ execute ]"}
+                  {sending ? "Sending…" : "Send message"}
                 </button>
                 <AnimatePresence>
                   {(status.type === "success" || status.type === "error") && (

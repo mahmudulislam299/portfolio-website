@@ -168,14 +168,14 @@ export function SectionHeading({ index, label, title, highlight, description }) 
 }
 
 // A 3-bit bus that branches off the section's top trace at 45°, with evenly
-// spaced lanes, staggered vias and an SMD resistor sitting on the main trace.
+// spaced lanes and staggered vias.
 const BUS = [
   { d: "M20 0 L41 21 H112", end: [112, 21] },
   { d: "M30 0 L44 14 H156", end: [156, 14] },
   { d: "M40 0 L47 7 H200", end: [200, 7] },
 ];
 
-function SectionBus({ id }) {
+function SectionBus() {
   return (
     <svg className="absolute top-0 left-5 h-8 w-[300px] overflow-visible sm:left-8" viewBox="0 0 300 32" fill="none">
       {BUS.map((b, i) => (
@@ -185,14 +185,6 @@ function SectionBus({ id }) {
           <circle cx={b.end[0]} cy={b.end[1]} r="3" stroke="var(--color-accent)" strokeOpacity="0.5" strokeWidth="1.6" fill="var(--color-bg)" />
         </g>
       ))}
-      <text x="206" y="10" className="hidden fill-subtle sm:block font-mono" fontSize="8" opacity="0.7">{id.slice(0, 4).toUpperCase()}[2:0]</text>
-      {/* SMD resistor on the main trace. */}
-      <g transform="translate(262 0)" className="hidden sm:block">
-        <rect x="-11" y="-4" width="7" height="8" rx="1" fill="var(--color-line)" />
-        <rect x="4" y="-4" width="7" height="8" rx="1" fill="var(--color-line)" />
-        <rect x="-4" y="-2.5" width="8" height="5" fill="var(--color-surface-2)" />
-        <text y="16" textAnchor="middle" className="fill-subtle font-mono" fontSize="7" opacity="0.7">R{id.length}</text>
-      </g>
     </svg>
   );
 }
@@ -200,16 +192,12 @@ function SectionBus({ id }) {
 export function Section({ id, children, className = "" }) {
   return (
     <section id={id} className={`relative border-t border-line py-20 sm:py-28 ${className}`}>
-      {/* The top border doubles as a PCB trace: a signal sweeps along it into a labelled via. */}
+      {/* The top border doubles as a PCB trace: a signal sweeps along it. */}
       <div aria-hidden="true" className="pointer-events-none absolute inset-x-0 -top-px h-px overflow-hidden">
         <span className="trace-sweep absolute inset-y-0 w-56 bg-gradient-to-r from-transparent via-accent to-transparent" />
       </div>
       <div aria-hidden="true" className="pointer-events-none absolute inset-x-0 top-0 mx-auto max-w-6xl px-5 sm:px-8">
-        <SectionBus id={id} />
-        <span className="absolute right-5 -translate-y-1/2 flex items-center gap-2 bg-bg pl-2 font-mono text-[10px] tracking-wider text-subtle sm:right-8">
-          NET_{id.toUpperCase()}
-          <span className="size-[9px] rounded-full border-2 border-accent/60 bg-bg" />
-        </span>
+        <SectionBus />
       </div>
       <div className="mx-auto max-w-6xl px-5 sm:px-8">{children}</div>
     </section>

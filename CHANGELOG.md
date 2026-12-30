@@ -11,6 +11,16 @@ Development log for the portfolio. Newest entries first.
 - IP camera moved up (task 5): "Embedded Linux IP Camera" is now PRJ-02, straight after Keocam (the PRJ numbers follow the array order). Until the owner sends a photo it shows a new `pipeline` block diagram (`PipelineDiagram`): Sensor (IMX335) → ISP → H.265 encoder → SRT / RTSP / WebRTC, with NanoDet-Plus person detection (NCNN) branching off the ISP. It uses theme tokens only and carries an `aria-label` that describes it. The grid has no gaps at 390, 768 and 1440px (`src/portfolioData.js`, `src/components/Sections.jsx`).
 - No false links (task 6): removed the "datasheet" label from project card headers. It looked clickable but did nothing. Keocam keeps "★ featured". Checked: no element on a project card has a pointer cursor unless it is a real link or button (`src/components/Sections.jsx`).
 - Cut repeated text (task 7): About has a new heading, "Firmware, Linux and the hardware under them." ("from the silicon up" now appears only in the hero). Its first paragraph drops the Bangladesh / US / Finland / Hong Kong list, which the Clients & teams panel already shows, and the "from schematic to production" wording that repeated the hero. The "open to connecting with…" paragraph is gone from About and stays in Contact. Checked: each phrase appears once in the visible text (`src/portfolioData.js`).
+- Less decoration (task 8):
+  - Removed the NET_* section tags and the ABOU[2:0]-style bus labels with their resistor marks (`src/components/ui.jsx`).
+  - Removed the SMTP_TX / NET_LI / GIT_SRC / VID_OUT / GSM_RX labels and the GND row from the contact pinout. The plain email / linkedin / github / youtube labels stay, and the header count follows the remaining rows.
+  - Form labels are now Name, Email, Subject and Message (each wraps its input, so it is associated), and the button reads "Send message" ("Sending…" while sending).
+  - Long contact values wrap (the email breaks after the "@") instead of being cut off at 360px (`src/components/Contact.jsx`).
+  - Side rails are at half opacity, with fewer moving parts: 2 pulsing traces and 3 packets per side, down from 6 and 6.
+  - The slim phone rail is redrawn in pixels. It used to scale with the viewport height, which pushed a via into the 20px text gutter, where it touched "Teton Electronics".
+  - The hero's own background traces (`PcbTraces`) are removed, because one crossed the hero name (`src/components/Hardware.jsx`, `src/components/Hero.jsx`).
+  - The boot log, oscilloscope, lsmod panel, git log timeline and ./ nav are unchanged.
+  - Checked: no visible text overlaps the rails or the section graphics at 360, 390, 430, 768, 1024, 1280, 1366, 1440 and 1920px.
 
 ## 2026-12-30 — Responsive polish for phone, tablet and desktop; deploy
 

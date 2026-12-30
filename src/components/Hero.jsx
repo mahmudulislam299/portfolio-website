@@ -2,7 +2,7 @@ import { useEffect, useState } from "react";
 import { AnimatePresence, motion } from "motion/react";
 import { ArrowRight, Download, MapPin } from "lucide-react";
 import { GithubIcon, LinkedinIcon, YoutubeIcon } from "./icons";
-import { BootTerminal, Oscilloscope, PcbTraces } from "./Hardware";
+import { BootTerminal, Oscilloscope } from "./Hardware";
 
 const EASE = [0.16, 1, 0.3, 1];
 
@@ -58,7 +58,6 @@ export default function Hero({ person, hero, socialLinks, user, current, cv }) {
 
   return (
     <section id="top" className="relative isolate overflow-hidden pt-28 pb-16 sm:pt-36 sm:pb-20">
-      <PcbTraces />
       <div aria-hidden="true" className="absolute top-0 left-1/2 -z-10 h-[460px] w-[900px] -translate-x-1/2 rounded-full bg-accent/10 blur-[120px]" />
 
       <div className="mx-auto grid max-w-6xl items-center gap-14 px-5 sm:px-8 lg:grid-cols-[1.15fr_1fr] lg:gap-10">
