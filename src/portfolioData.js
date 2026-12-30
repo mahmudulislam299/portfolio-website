@@ -85,13 +85,12 @@ export const portfolio = {
 
   about: {
     label: "About",
-    title: "Building embedded systems",
-    highlightedTitle: "from the silicon up.",
+    title: "Firmware, Linux",
+    highlightedTitle: "and the hardware under them.",
     paragraphs: [
-      "My work spans firmware and RTOS, embedded Linux, wireless connectivity, hardware design and on-device AI. I've taken embedded products — IoT sensors, gateways, wearables, motor controllers and cameras — from schematic to production for companies in Bangladesh, the US, Finland and Hong Kong.",
+      "My work spans firmware and RTOS, embedded Linux, wireless connectivity, hardware design and on-device AI, across IoT sensors, gateways, wearables, motor controllers and cameras.",
       "At Teton Electronics I work across Embedded Linux platforms (U-Boot, kernel, Buildroot and drivers on Ingenic SoCs), ESP32-S3 firmware for Keocam — a Best of MWC 2025 winner — sub-GHz RF on STM32 and mmWave radar sensing.",
       "Before that I built low-power RTOS sensors and OTA for a US client, a 4G OpenWRT gateway for a Finnish company, TRIAC motor control and an Ethernet switch driver, and led an IoT team whose livestock-monitoring network won the BASIS National ICT Award.",
-      "I'm open to connecting with embedded engineers, IoT architects, hardware founders and technology leaders building the next generation of intelligent devices.",
     ],
     facts: [
       // `detail` adds a second line; `regions` turns the card into a country list;
