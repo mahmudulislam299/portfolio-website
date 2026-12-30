@@ -2,6 +2,22 @@
 
 Development log for the portfolio. Newest entries first.
 
+## 2026-12-30 — PCB traces across the whole page
+
+- New `TraceField` in `src/components/Hardware.jsx`, mounted in `src/App.jsx`, so copper tracks now run across the whole page, not only in the side rails (owner request).
+  - How it works: once the layout has settled, it measures every line of text, image, control and card, then grows traces on a grid through the space that stays clear of them. Traces have straight runs with 45° bends, vias and pads at the ends, an occasional 3-lane fine-pitch bus and a few slow pulses.
+  - Clearance: at least 16px from any content (12px on phones). Phones use a 16px grid instead of 24px and favour horizontal runs, because their free space is mostly strips between blocks.
+  - What it leaves out: blurred glows count as background, not content. The side rails keep their own zones, and nothing overlaps them.
+  - Stability: it redraws when the layout changes (fonts, images, "see more", gallery tabs, width changes) but not when only a phone's address bar moves. Traces are seeded by position and grown top to bottom, so a change lower down doesn't reshuffle the ones above it.
+  - It renders nothing on the server, so prerendering and hydration are unchanged. Pulses are off under reduced motion.
+  - The rails' width logic moved into `railLayout()`, which both components share.
+- Checked:
+  - Minimum distance from any trace to text, images or controls: 12.3px at 360, 13.3px at 390, 16.5px at 768, 20.1px at 1024, and 17.1px at 1440 and 1920.
+  - No horizontal overflow at any of those widths.
+  - Production build: 0 hydration errors in either theme, 0 animations under reduced motion, and with JavaScript off all 229 text blocks are visible.
+  - Visually checked in blueprint (dark, light), neo (dark) and phosphor (light).
+- `CLAUDE.md` and `AGENTS.md` describe the trace field.
+
 ## 2026-12-30 — Portfolio fixes (recruiter pass)
 
 - Download CV (task 1): an outline "Download CV" button next to `./view_projects` in the hero, and a "Download CV (PDF)" link in Contact. Both are driven by `person.cv` (`/Mahmudul_Islam_CV.pdf`). `vite.config.js` checks that the file exists in `public/` and exposes `__CV_URL__`, so the buttons stay hidden until the owner adds the PDF (`vite.config.js`, `src/App.jsx`, `src/components/Hero.jsx`, `src/components/Contact.jsx`, `src/portfolioData.js`).

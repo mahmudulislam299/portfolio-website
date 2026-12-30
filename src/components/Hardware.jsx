@@ -315,6 +315,14 @@ function Rail({ side, width, animate }) {
 // Free margin beside the 72rem (1152px) content column, minus a small gap.
 const marginWidth = vw => Math.min(210, Math.max(0, (vw - 1152) / 2 - 8));
 
+// Rail layout for a viewport width: the full board once there's room for it,
+// otherwise a slim rail inside the page's edge padding (20px on phones, 32px from 640px).
+function railLayout(vw) {
+  const margin = marginWidth(vw);
+  const full = margin >= 96;
+  return { full, width: full ? margin : Math.min(Math.max(margin, vw >= 640 ? 22 : 13), 40) };
+}
+
 export function OpcodeRails() {
   const [animate, setAnimate] = useState(false);
   // null until mounted: the rails depend on the real viewport, so they aren't prerendered.
@@ -328,17 +336,252 @@ export function OpcodeRails() {
   }, []);
 
   if (vw === null) return null;
-  const margin = marginWidth(vw);
-  // Full board once there's room for it; otherwise a slim rail inside the
-  // page's edge padding (20px on phones, 32px from 640px).
-  const full = margin >= 96;
-  const width = full ? margin : Math.min(Math.max(margin, vw >= 640 ? 22 : 13), 40);
+  const { full, width } = railLayout(vw);
   const RailKind = full ? Rail : SlimRail;
 
   return (
     <div aria-hidden="true" className="pointer-events-none fixed inset-0 -z-10 opacity-50">
       <RailKind side="left" width={width} animate={animate} />
       <RailKind side="right" width={width} animate={animate} />
+    </div>
+  );
+}
+
+// ---------------------------------------------------------------------------
+// Trace field: copper tracks across the whole page, routed through the empty
+// space between and around the content, never under it. Once the layout has
+// settled it measures every line of text, image, control and card, then grows
+// traces on a 24px grid (16px on phones) through the cells that stay clear of them: straight
+// runs with 45° bends, vias and pads at the ends, the odd fine-pitch bus and a
+// few slow pulses. Browser-only (nothing is prerendered); it redraws when the
+// layout changes, and traces near the top stay put when content below changes.
+
+const LANE = 8; // bus lane pitch in px
+const DIRS = [[1, 0], [1, 1], [0, 1], [-1, 1], [-1, 0], [-1, -1], [0, -1], [1, -1]];
+
+function seeded(a) {
+  return () => {
+    a = (a + 0x6d2b79f5) | 0;
+    let t = Math.imul(a ^ (a >>> 15), 1 | a);
+    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
+}
+
+const painted = colour => colour !== "transparent" && !/[,/]\s*0\)$/.test(colour);
+
+// Page-space rectangles of everything a trace must keep clear of.
+function measureObstacles(skip) {
+  const sx = window.scrollX, sy = window.scrollY, out = [];
+  const add = (l, t, r, b) => { if (r > l && b > t) out.push([l + sx, t + sy, r + sx, b + sy]); };
+  const fixed = [];
+  const inFixed = node => fixed.some(f => f.contains(node));
+  const bigArea = window.innerWidth * window.innerHeight * 0.6;
+
+  for (const el of document.body.querySelectorAll("*")) {
+    if (el.ownerSVGElement || skip?.contains(el) || inFixed(el) || /^(SCRIPT|STYLE|NOSCRIPT)$/.test(el.tagName)) continue;
+    const cs = getComputedStyle(el);
+    if (cs.position === "fixed") { fixed.push(el); continue; }
+    const r = el.getBoundingClientRect();
+    // Blurred glows are soft background light, not content.
+    if (!r.width || !r.height || cs.visibility === "hidden" || cs.filter.includes("blur")) continue;
+    if (/^(IMG|svg|VIDEO|CANVAS|INPUT|TEXTAREA|SELECT|BUTTON|IFRAME)$/.test(el.tagName)) { add(r.left, r.top, r.right, r.bottom); continue; }
+    const side = k => parseFloat(cs[`border${k}Width`]) > 0 && painted(cs[`border${k}Color`]);
+    const [t, rt, b, l] = ["Top", "Right", "Bottom", "Left"].map(side);
+    const fill = painted(cs.backgroundColor) || cs.backgroundImage !== "none";
+    if ((t && rt && b && l) || (fill && r.width * r.height < bigArea)) { add(r.left, r.top, r.right, r.bottom); continue; }
+    if (t) add(r.left, r.top, r.right, r.top + 1);
+    if (b) add(r.left, r.bottom - 1, r.right, r.bottom);
+    if (l) add(r.left, r.top, r.left + 1, r.bottom);
+    if (rt) add(r.right - 1, r.top, r.right, r.bottom);
+  }
+
+  const range = document.createRange();
+  const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
+  for (let n = walker.nextNode(); n; n = walker.nextNode()) {
+    const parent = n.parentElement;
+    if (!n.nodeValue.trim() || !parent || skip?.contains(n) || inFixed(n) || /^(SCRIPT|STYLE|NOSCRIPT)$/.test(parent.tagName)) continue;
+    range.selectNodeContents(n);
+    for (const r of range.getClientRects()) add(r.left, r.top, r.right, r.bottom);
+  }
+  return out;
+}
+
+// Miter offset of a polyline made of 45° segments.
+function offsetLine(p, d) {
+  const normal = (a, b) => { const dx = b[0] - a[0], dy = b[1] - a[1], len = Math.hypot(dx, dy); return [-dy / len, dx / len]; };
+  return p.map((pt, i) => {
+    const n1 = i > 0 ? normal(p[i - 1], pt) : null;
+    const n2 = i < p.length - 1 ? normal(pt, p[i + 1]) : null;
+    const [a, b] = !n1 ? [n2, n2] : !n2 ? [n1, n1] : [n1, n2];
+    const k = d / (1 + a[0] * b[0] + a[1] * b[1]);
+    return [pt[0] + (a[0] + b[0]) * k, pt[1] + (a[1] + b[1]) * k];
+  });
+}
+
+function routeTraces(W, H, obstacles, rail) {
+  // Phones get a finer grid, because the free space there is narrow strips between blocks.
+  const narrow = W < 640;
+  const cell = narrow ? 16 : 24;
+  const clear = narrow ? 12 : 16; // minimum gap between a trace's centre line and any content
+  const cols = Math.floor(W / cell), rows = Math.ceil(H / cell);
+  const ox = (W - cols * cell) / 2;
+  const grid = new Uint8Array(cols * rows); // 0 free, 1 near content, 2 taken by a trace
+  const wide = new Uint8Array(cols * rows); // 1 = too close to content for a bus
+  const mark = (arr, clear, l, t, r, b) => {
+    const c0 = Math.max(0, Math.ceil((l - clear - ox) / cell - 0.5)), c1 = Math.min(cols - 1, Math.floor((r + clear - ox) / cell - 0.5));
+    const r0 = Math.max(0, Math.ceil((t - clear) / cell - 0.5)), r1 = Math.min(rows - 1, Math.floor((b + clear) / cell - 0.5));
+    if (c0 > c1) return;
+    for (let y = r0; y <= r1; y++) arr.fill(1, y * cols + c0, y * cols + c1 + 1);
+  };
+  const blocked = [...obstacles, [0, 0, rail, H], [W - rail, 0, W, H]];
+  for (const o of blocked) { mark(grid, clear, ...o); mark(wide, clear + 10, ...o); }
+
+  const free = (c, r) => c >= 0 && r >= 0 && c < cols && r < rows && grid[r * cols + c] === 0;
+  const canStep = (c, r, k) => {
+    const [dx, dy] = DIRS[k];
+    return free(c + dx, r + dy) && (k % 2 === 0 || (free(c + dx, r) && free(c, r + dy)));
+  };
+  const px = ([c, r]) => [ox + (c + 0.5) * cell, (r + 0.5) * cell];
+  const cellAt = ([x, y]) => {
+    const c = Math.floor((x - ox) / cell), r = Math.floor(y / cell);
+    return c >= 0 && r >= 0 && c < cols && r < rows ? r * cols + c : -1;
+  };
+
+  function grow(c, r, rand) {
+    // Mostly horizontal starts on phones, where the gaps run across the page.
+    let d = narrow && rand() < 0.8 ? (rand() < 0.5 ? 0 : 4) : 2 * Math.floor(rand() * 4);
+    const target = 6 + Math.floor(rand() * 30);
+    const cells = [r * cols + c];
+    grid[cells[0]] = 2;
+    const pts = [[c, r]];
+    let run = 0;
+    for (let i = 0; i < target; i++) {
+      let nd = d;
+      if (d % 2) { if (run >= 1 + Math.floor(rand() * 2)) nd = (d + (rand() < 0.5 ? 1 : 7)) % 8; }
+      else if (run >= 3 && rand() < 0.15) nd = (d + (rand() < 0.5 ? 1 : 7)) % 8;
+      if (!canStep(c, r, nd)) {
+        const turns = [(d + 1) % 8, (d + 7) % 8].filter(k => canStep(c, r, k));
+        if (nd !== d || !turns.length || run < 2) break;
+        nd = turns[Math.floor(rand() * turns.length)];
+      }
+      if (nd !== d) { if (run) pts.push([c, r]); d = nd; run = 0; }
+      c += DIRS[d][0]; r += DIRS[d][1]; run++;
+      const k = r * cols + c;
+      grid[k] = 2;
+      cells.push(k);
+    }
+    pts.push([c, r]);
+    if (cells.length < 5) { for (const k of cells) grid[k] = 0; return null; }
+
+    const line = pts.map(px);
+    const lanes = [line];
+    if (cells.length >= 8 && rand() < 0.25 && cells.every(k => !wide[k])) {
+      const own = new Set(cells);
+      for (const d of [-LANE, LANE]) {
+        const lane = offsetLine(line, d);
+        const hits = [];
+        let clear = true;
+        for (let i = 1; i < lane.length && clear; i++) {
+          const [a, b] = [lane[i - 1], lane[i]];
+          const steps = Math.ceil(Math.hypot(b[0] - a[0], b[1] - a[1]) / 6);
+          for (let s = 0; s <= steps; s++) {
+            const k = cellAt([a[0] + ((b[0] - a[0]) * s) / steps, a[1] + ((b[1] - a[1]) * s) / steps]);
+            if (k < 0 || grid[k] === 1 || (grid[k] === 2 && !own.has(k))) { clear = false; break; }
+            hits.push(k);
+          }
+        }
+        if (clear) { for (const k of hits) { grid[k] = 2; own.add(k); } lanes.push(lane); }
+      }
+    }
+    const ends = [rand(), rand()].map(v => (lanes.length > 1 ? "pad" : v < 0.6 ? "via" : v < 0.85 ? "pad" : null));
+    return { lanes, ends, length: cells.length, y: line[0][1] };
+  }
+
+  // One possible trace per 4x4 block, seeded by the block's position and grown
+  // top to bottom, so a layout change only reshuffles traces below it.
+  const traces = [];
+  const BLOCK = 4;
+  for (let br = 0; br < rows; br += BLOCK) {
+    for (let bc = 0; bc < cols; bc += BLOCK) {
+      const rand = seeded(br * 7919 + bc * 104729 + 17);
+      if (rand() > 0.75) continue;
+      const c = bc + Math.floor(rand() * BLOCK), r = br + Math.floor(rand() * BLOCK);
+      if (!free(c, r)) continue;
+      const t = grow(c, r, rand);
+      if (t) traces.push(t);
+    }
+  }
+  let lastPulse = -Infinity;
+  for (const t of traces) {
+    if (t.length >= 14 && t.y - lastPulse > 520) { t.pulse = true; lastPulse = t.y; }
+  }
+  return traces;
+}
+
+const pathOf = pts => pts.map(([x, y], i) => `${i ? "L" : "M"}${x.toFixed(1)} ${y.toFixed(1)}`).join(" ");
+
+function TraceEnd({ at, kind, small }) {
+  const [x, y] = at;
+  if (kind === "via") return <circle cx={x} cy={y} r="3.5" stroke="var(--color-accent)" strokeOpacity="0.4" strokeWidth="1.5" fill="var(--color-bg)" />;
+  if (kind === "pad") { const s = small ? 5 : 7; return <rect x={x - s / 2} y={y - s / 2} width={s} height={s} rx="1" fill="var(--color-line)" />; }
+  return null;
+}
+
+export function TraceField() {
+  const ref = useRef(null);
+  const [board, setBoard] = useState(null);
+
+  useEffect(() => {
+    const root = document.getElementById("root");
+    const pulses = !window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    let timer, lastW = 0;
+    const draw = () => {
+      const W = document.documentElement.clientWidth;
+      lastW = W;
+      const H = Math.ceil(root.getBoundingClientRect().bottom + window.scrollY);
+      // Measure where revealed blocks will end up, not mid-slide.
+      const freeze = document.createElement("style");
+      freeze.textContent = "[data-reveal]{transform:none!important;transition:none!important}";
+      document.head.append(freeze);
+      const obstacles = measureObstacles(ref.current);
+      freeze.remove();
+      setBoard({ W, H, pulses, traces: routeTraces(W, H, obstacles, railLayout(W).width) });
+    };
+    const schedule = () => { clearTimeout(timer); timer = setTimeout(draw, 300); };
+    schedule();
+    document.fonts?.ready.then(schedule);
+    const observer = typeof ResizeObserver === "function" ? new ResizeObserver(schedule) : null;
+    observer?.observe(root);
+    // Height changes reach the ResizeObserver; a phone's address bar showing
+    // or hiding only changes the viewport height, so it needs no redraw.
+    const onResize = () => { if (document.documentElement.clientWidth !== lastW) schedule(); };
+    window.addEventListener("resize", onResize);
+    return () => { clearTimeout(timer); observer?.disconnect(); window.removeEventListener("resize", onResize); };
+  }, []);
+
+  return (
+    <div ref={ref} aria-hidden="true" className="pointer-events-none absolute left-0 top-0 -z-10 overflow-hidden" style={board ? { width: board.W, height: board.H } : undefined}>
+      {board && (
+        <svg width={board.W} height={board.H} fill="none">
+          {board.traces.map((t, i) => (
+            <g key={i}>
+              {t.lanes.map((lane, j) => (
+                <path key={j} d={pathOf(lane)} stroke="var(--color-line)" strokeWidth={t.lanes.length > 1 ? 1.5 : 2} strokeLinejoin="round" strokeLinecap="round" />
+              ))}
+              {board.pulses && t.pulse && (
+                <path d={pathOf(t.lanes[0])} pathLength="100" className="pcb-pulse" stroke="var(--color-accent)" strokeWidth="1.8" strokeLinecap="round" opacity="0.45" style={{ "--dur": `${12 + (i % 5) * 2}s`, "--delay": `${-(i % 7) * 1.7}s` }} />
+              )}
+              {t.lanes.map((lane, j) => (
+                <g key={`e${j}`}>
+                  <TraceEnd at={lane[0]} kind={t.ends[0]} small={t.lanes.length > 1} />
+                  <TraceEnd at={lane[lane.length - 1]} kind={t.ends[1]} small={t.lanes.length > 1} />
+                </g>
+              ))}
+            </g>
+          ))}
+        </svg>
+      )}
     </div>
   );
 }

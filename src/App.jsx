@@ -1,7 +1,7 @@
 import { portfolio } from "./portfolioData";
 import Navbar from "./components/Navbar";
 import Hero from "./components/Hero";
-import { OpcodeRails } from "./components/Hardware";
+import { OpcodeRails, TraceField } from "./components/Hardware";
 import { About, Achievements, Experience, Gallery, Projects, Publications, Skills } from "./components/Sections";
 import { Contact, Footer } from "./components/Contact";
 import { useAnchorScroll } from "./components/ui";
@@ -19,6 +19,7 @@ export default function App() {
   return (
     <>
       <OpcodeRails />
+      <TraceField />
       <Navbar person={p.person} navigation={p.navigation} />
       <main>
         <Hero person={p.person} hero={p.hero} socialLinks={p.socialLinks} user={user} current={current} cv={cv} />
