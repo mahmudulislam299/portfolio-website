@@ -71,6 +71,14 @@
       1008
     ]
   },
+  "openwrt-gateway-diagram": {
+    "width": 1536,
+    "height": 794,
+    "widths": [
+      800,
+      1536
+    ]
+  },
   "pranisheba-basestation": {
     "width": 1280,
     "height": 603,
@@ -106,14 +114,6 @@
   "telecom-battery-render": {
     "width": 1600,
     "height": 873,
-    "widths": [
-      800,
-      1600
-    ]
-  },
-  "tespack-router-render": {
-    "width": 1600,
-    "height": 893,
     "widths": [
       800,
       1600

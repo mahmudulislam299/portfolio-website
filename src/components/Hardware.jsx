@@ -375,9 +375,19 @@ const painted = colour => colour !== "transparent" && !/[,/]\s*0\)$/.test(colour
 // skipped (they're already covered), so only loose text is measured line by line.
 function measureObstacles(skip) {
   const sx = window.scrollX, sy = window.scrollY, out = [];
-  // A block waiting to be revealed sits 12px low (translateY in index.css), so
-  // its boxes are recorded where it will end up.
-  const PENDING = '[data-reveal="pending"]';
+  // A reveal block is drawn up to 12px low while it waits or slides in
+  // (translateY in index.css), so its boxes are recorded where it will end up:
+  // its current offset is read from the transform, once per block.
+  const offsets = new Map();
+  const offsetOf = node => {
+    const host = node.closest("[data-reveal]");
+    if (!host) return 0;
+    if (!offsets.has(host)) {
+      const tf = getComputedStyle(host).transform;
+      offsets.set(host, tf && tf !== "none" ? new DOMMatrixReadOnly(tf).m42 : 0);
+    }
+    return offsets.get(host);
+  };
   let shift = 0;
   const add = (l, t, r, b) => { if (r > l && b > t) out.push([l + sx, t + sy - shift, r + sx, b + sy - shift]); };
   const bigArea = window.innerWidth * window.innerHeight * 0.6;
@@ -387,7 +397,7 @@ function measureObstacles(skip) {
   const visit = node => {
     if (node.nodeType === Node.TEXT_NODE) {
       if (node.nodeValue.trim()) {
-        shift = node.parentElement.closest(PENDING) ? 12 : 0;
+        shift = offsetOf(node.parentElement);
         range.selectNodeContents(node);
         for (const r of range.getClientRects()) add(r.left, r.top, r.right, r.bottom);
       }
@@ -401,7 +411,7 @@ function measureObstacles(skip) {
     const r = el.getBoundingClientRect();
     // Blurred glows are soft background light, not content.
     if (!r.width || !r.height || cs.visibility === "hidden" || cs.filter.includes("blur")) return SKIP;
-    shift = el.closest(PENDING) ? 12 : 0;
+    shift = offsetOf(el);
     if (/^(IMG|svg|VIDEO|CANVAS|INPUT|TEXTAREA|SELECT|BUTTON|IFRAME|PICTURE)$/.test(el.tagName) && cs.display !== "contents") { add(r.left, r.top, r.right, r.bottom); return REJECT; }
     const side = k => parseFloat(cs[`border${k}Width`]) > 0 && painted(cs[`border${k}Color`]);
     const [t, rt, b, l] = ["Top", "Right", "Bottom", "Left"].map(side);

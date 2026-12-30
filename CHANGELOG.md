@@ -2,6 +2,20 @@
 
 Development log for the portfolio. Newest entries first.
 
+## 2026-12-30 — OpenWRT gateway diagram replaces the AI render on the Tespack card
+
+- The 4G Router + Sensor Gateway card no longer shows the AI-generated photo of a router (owner request). Its main image is now the owner's data-flow infographic, `/images/openwrt-gateway-diagram.webp`.
+  - The flow: sensors send data over UART to the UART ingest, which feeds the 4G LTE modem for cloud upload. An eMMC buffer stores data while offline and retries, and the modem shares its 4G connection with clients.
+  - It's marked `illustration: true`, because it isn't a photo, and uses `imageFit: "contain"` with `imageAspect: "aspect-[3/2]"`, so the whole diagram shows at any card size and the Illustration tag sits below it rather than over the legend.
+- The infographic's bottom strip (Reliable Data Flow, Offline Buffering, 4G LTE Connectivity, Secure Client Access) was cropped off. "Secure Client Access" isn't backed by the profile or the card, and the crop leaves the diagram larger in the card.
+  - The untouched original is `assets-originals/openwrt-gateway-infographic-original.png`.
+  - The cropped source is `assets-originals/images/openwrt-gateway-diagram.png`.
+- An SVG board diagram (`GatewayDiagram`) was drawn first in this session and then removed in favour of the owner's infographic, so it was never deployed.
+- The old render's original moved to `assets-originals/unused/`, and `npm run images` removed its copies. The Gallery count is unchanged at 16.
+- Trace field fix (`src/components/Hardware.jsx`): it now reads each reveal block's current offset from its transform, instead of assuming 0 or 12px. A block measured mid-slide was occasionally recorded a few pixels off, letting a trace come within 3px of a line of text at 390px. That happened in about 1 of 5 runs; afterwards 16 runs at 360, 390 and 1440 were all clean, with clearance of at least 12px.
+- Files: `src/portfolioData.js`, `src/components/Sections.jsx`, `src/components/Hardware.jsx`, `src/images.json`, `public/images/`.
+- Owner action: replace the illustration with a real photo of the device if you have one.
+
 ## 2026-12-30 — theCUBE interview link on Keocam, real PraniSheba Bolus photo
 
 - Keocam card: a new "watch" badge beside the Best of MWC 2025 award links to theCUBE's MWC25 interview, "Brian Pemberton MWC25 Barcelona" (SiliconANGLE theCUBE). It opens at 8:50 (`&t=530s`), where the client CEO talks about the team.
