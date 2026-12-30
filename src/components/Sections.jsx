@@ -580,7 +580,7 @@ function JobChip({ job, refdes, current }) {
         </div>
         <div className="flex basis-full flex-wrap items-center gap-2 font-mono text-[11px] sm:basis-auto sm:flex-col sm:items-end sm:gap-1">
           <span className="text-muted">{companyPeriod(job)}</span>
-          <span className="rounded-[3px] border border-accent/40 px-1.5 py-px text-accent">{companyDuration(job)}</span>
+          <span suppressHydrationWarning className="rounded-[3px] border border-accent/40 px-1.5 py-px text-accent">{companyDuration(job)}</span>
         </div>
       </div>
 
@@ -593,7 +593,7 @@ function JobChip({ job, refdes, current }) {
                 {role.title}
                 {role.current && <span className="ml-2 rounded-[3px] bg-accent/15 px-1.5 py-0.5 font-mono text-[10px] text-accent uppercase">active</span>}
               </p>
-              <p className="font-mono text-xs text-subtle">{role.period} · {roleDuration(role)}</p>
+              <p suppressHydrationWarning className="font-mono text-xs text-subtle">{role.period} · {roleDuration(role)}</p>
             </div>
             {role.summary && <p className="mt-2 text-[15px] text-muted italic">{role.summary}</p>}
             {role.points?.length > 0 && <Diff points={role.points} limit={limit} />}
@@ -955,6 +955,9 @@ function FrameBoard({ item, index, onOpen }) {
 // GALLERY_PREVIEW photos show until "load more" is pressed.
 export function Gallery({ projects, otherProjects, achievements, certifications }) {
   const [tab, setTab] = useState("all");
+  // Only animate the grid when the visitor switches tabs, so the first render
+  // (and the prerendered HTML) shows the photos at full opacity.
+  const [switched, setSwitched] = useState(false);
   const [expanded, setExpanded] = useState(false);
   const { gallery, open, close, move } = useGallery();
 
@@ -974,7 +977,7 @@ export function Gallery({ projects, otherProjects, achievements, certifications 
   const rest = shown.length - GALLERY_PREVIEW;
   const count = id => (id === "all" ? items.length : items.filter(item => item.category === id).length);
 
-  const pick = id => { setTab(id); setExpanded(false); };
+  const pick = id => { setTab(id); setExpanded(false); setSwitched(true); };
   const collapse = () => {
     setExpanded(false);
     document.getElementById("Gallery")?.scrollIntoView({ behavior: "smooth" });
@@ -1002,7 +1005,7 @@ export function Gallery({ projects, otherProjects, achievements, certifications 
         </div>
       </Reveal>
 
-      <motion.div key={tab} initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.4 }} className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
+      <motion.div key={tab} initial={switched ? { opacity: 0, y: 12 } : false} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.4 }} className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
         {visible.map((item, i) => (
           <FrameBoard key={item.src} item={item} index={items.indexOf(item)} onOpen={() => open(shown, i)} />
         ))}

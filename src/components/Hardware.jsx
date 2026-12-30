@@ -137,9 +137,14 @@ function OkLine({ rest }) {
 }
 
 export function BootTerminal({ title, lines, command, output }) {
-  const reduced = typeof window !== "undefined" && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-  const [shown, setShown] = useState(reduced ? lines.length : 0);
-  const [typed, setTyped] = useState(reduced ? command.length : 0);
+  const [shown, setShown] = useState(0);
+  const [typed, setTyped] = useState(0);
+  // Under reduced motion, show the whole log at once instead of typing it.
+  useEffect(() => {
+    if (!window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    setShown(lines.length);
+    setTyped(command.length);
+  }, [lines.length, command.length]);
 
   useEffect(() => {
     if (shown < lines.length) {
@@ -312,14 +317,17 @@ const marginWidth = vw => Math.min(210, Math.max(0, (vw - 1152) / 2 - 8));
 
 export function OpcodeRails() {
   const [animate, setAnimate] = useState(false);
-  const [vw, setVw] = useState(() => (typeof window === "undefined" ? 1440 : document.documentElement.clientWidth));
+  // null until mounted: the rails depend on the real viewport, so they aren't prerendered.
+  const [vw, setVw] = useState(null);
   useEffect(() => {
     setAnimate(!window.matchMedia("(prefers-reduced-motion: reduce)").matches);
     const onResize = () => setVw(document.documentElement.clientWidth);
+    onResize();
     window.addEventListener("resize", onResize);
     return () => window.removeEventListener("resize", onResize);
   }, []);
 
+  if (vw === null) return null;
   const margin = marginWidth(vw);
   // Full board once there's room for it; otherwise a slim rail inside the
   // page's edge padding (20px on phones, 32px from 640px).

@@ -16,7 +16,7 @@ Live at https://mahmudulislam299.vercel.app. The folder is linked to the Vercel 
 ```
 npm install
 npm run dev       # dev server on http://localhost:5173
-npm run build     # production build into dist/
+npm run build     # production build into dist/, then prerenders the page (see below)
 npm run preview   # serve the built dist/
 ```
 
@@ -57,6 +57,8 @@ There are no tests or linter. Run `npm run build` to verify changes.
 - `ChipCard`: `className` styles the outer shell (padding, margin). Put layout classes such as `flex` and `gap` in `innerClassName`, because children render inside an inner wrapper.
 - Scroll reveal: `Reveal` (ui.jsx) never puts a hidden state in the markup. It hides only blocks that start below the fold, once its IntersectionObserver is running, and reveals them in 300ms (stagger capped at 150ms; nothing under reduced motion). In-page `#id` links go through `scrollToHash` (capped at 450ms), not CSS `scroll-behavior`. Use `useInViewOnce` from ui.jsx rather than Motion's `useInView`, because it falls back to "visible" when the observer is unavailable.
 - Private and dropped content (owner decisions, 2026-12-30): no phone number anywhere (contact list, metadata or any source file); no medical ECG / SoC-evaluation work; no UDVASH teaching entry; no LinkedIn Learning certificates. Don't re-add them from the profile PDF.
+- Prerendering: `npm run build` also runs an SSR build of `src/entry-server.jsx`, and `scripts/prerender.js` writes the rendered page into `dist/index.html`; `src/main.jsx` then hydrates it (the dev server still renders from scratch). Components must render identically on the server and on the first client render: never read `window`, `document`, `localStorage`, `matchMedia` or the viewport during render or in a `useState` initialiser. Read them in an effect instead. Text that depends on today's date gets `suppressHydrationWarning`. Never put `opacity: 0` (or a Motion `initial` that hides) on content that renders on first load. Check the console for hydration errors with `npm run build && npm run preview`.
+- Share image: `public/og-image.jpg` (1200×630: name, title, specialties, photo) is referenced by absolute URL from `og:image` and `twitter:image`. Regenerate it if the headline or photo changes.
 - Never place overlays (terminals, cards, badges) over the hero photo. The owner's face must stay unobstructed.
 - Inside a CSS grid, use `grid-cols-1` or `minmax(0,1fr)` and `min-w-0` wherever there's `truncate` or `whitespace-pre` text, or long lines will widen the page on phones.
 - Keep layouts responsive down to about 360px. Check at phone width (390px) as well as desktop, and confirm `document.documentElement.scrollWidth` equals the viewport width.

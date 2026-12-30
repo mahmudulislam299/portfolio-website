@@ -59,6 +59,13 @@ Development log for the portfolio. Newest entries first.
   - The J1 pinout no longer stretches to the form's height.
   - Tested in headless Chrome at 390 and 1440px with every FormSubmit request intercepted and answered locally (empty form, bad email, HTTP 500, connection refused, success), so no real message was sent.
   - Owner action: send one live test (see "Testing the contact form" below) (`src/components/Contact.jsx`).
+- Sharing and search (task 12):
+  - New 1200×630 share card `public/og-image.jpg` (92 KB) in the blueprint style, with the name, headline, specialties from `person.specialties` and the existing photo. Nothing covers the face.
+  - `og:image` (with type, width, height and alt) and a new `twitter:image` (plus `twitter:title` and `twitter:description`) point to it by absolute URL. They replace the portrait `myphoto.png`, which was used with a large landscape card.
+  - Prerendering works without a framework change. `npm run build` now also runs an SSR build of the new `src/entry-server.jsx`, and `scripts/prerender.js` writes the rendered page (about 200 KB of HTML) into `dist/index.html`. `src/main.jsx` hydrates it, and the dev server still renders from scratch.
+  - To render identically on the server, the navbar theme and skin start from the defaults and sync in an effect. The boot terminal's reduced-motion check moved into an effect, and the side rails mount after the viewport is known. The date-based durations and footer year use `suppressHydrationWarning`, and the gallery grid only animates after a tab switch, so the HTML has no `opacity: 0`.
+  - Checked: with `npm run preview`, 0 hydration errors or warnings (1440 dark/blueprint, 390 light/phosphor). With JavaScript disabled, all 229 text blocks are visible and `/#Projects` scrolls natively (`index.html`, `package.json`, `.gitignore`, `scripts/prerender.js`, `src/entry-server.jsx`, `src/main.jsx`, `src/components/Navbar.jsx`, `src/components/Hardware.jsx`, `src/components/Sections.jsx`, `src/components/Contact.jsx`).
+  - Owner action: after deploying, paste the URL into https://www.opengraph.xyz or LinkedIn's Post Inspector to refresh cached previews.
 
 ### Testing the contact form (owner)
 

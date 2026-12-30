@@ -323,7 +323,7 @@ export function Footer({ person, socialLinks }) {
   return (
     <footer className="border-t border-line">
       <div className="mx-auto flex max-w-6xl flex-col items-center justify-between gap-4 px-5 py-8 text-sm text-subtle sm:flex-row sm:px-8">
-        <p className="font-mono text-xs"><span className="text-accent">EOF</span> · © {new Date().getFullYear()} {person.fullName} · {person.location}</p>
+        <p suppressHydrationWarning className="font-mono text-xs"><span className="text-accent">EOF</span> · © {new Date().getFullYear()} {person.fullName} · {person.location}</p>
         <div className="flex gap-5">
           {socialLinks.map(link => (
             <a key={link.label} href={link.href} target="_blank" rel="noreferrer" className={`font-mono text-xs transition-opacity ${BRAND[link.label] ? `${BRAND[link.label]} text-[var(--brand)] hover:opacity-80` : "transition-colors hover:text-accent"}`}>

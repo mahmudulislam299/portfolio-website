@@ -27,8 +27,12 @@ function useActiveSection(ids) {
   return active;
 }
 
+// Theme and skin start from the defaults (dark, blueprint) so the prerendered
+// HTML and the first client render match, then sync with the classes the
+// pre-paint script in index.html already put on <html>.
 function useTheme() {
-  const [dark, setDark] = useState(() => document.documentElement.classList.contains("dark"));
+  const [dark, setDark] = useState(true);
+  useEffect(() => setDark(document.documentElement.classList.contains("dark")), []);
   const toggle = () => {
     const next = !dark;
     document.documentElement.classList.toggle("dark", next);
@@ -50,7 +54,8 @@ const SKINS = [
 ];
 
 function useSkin() {
-  const [skin, setSkin] = useState(() => SKINS.find(s => document.documentElement.classList.contains(`theme-${s.id}`))?.id ?? "pcb");
+  const [skin, setSkin] = useState("blueprint");
+  useEffect(() => setSkin(SKINS.find(s => document.documentElement.classList.contains(`theme-${s.id}`))?.id ?? "pcb"), []);
   const choose = id => {
     const root = document.documentElement;
     SKINS.forEach(s => root.classList.remove(`theme-${s.id}`));
