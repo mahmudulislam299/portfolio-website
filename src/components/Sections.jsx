@@ -196,11 +196,21 @@ function SkillStack({ skills }) {
   );
 }
 
-// Every photo of an item: the main `image` first, then its `gallery`.
+// Every photo of an item: the main `image` first, then its `gallery`. Each is
+// { src, caption, alt, illustration }.
 const photosOf = item => [
-  ...(item.image ? [{ src: item.image, caption: item.title }] : []),
-  ...(item.gallery ?? []),
+  ...(item.image ? [{ src: item.image, caption: item.title, alt: item.imageAlt || item.title, illustration: item.illustration }] : []),
+  ...(item.gallery ?? []).map(photo => ({ ...photo, alt: photo.alt || photo.caption })),
 ];
+
+// Visible label on any image that isn't a real photo (see `illustration` in portfolioData.js).
+function IllustrationTag({ small = false, className = "" }) {
+  return (
+    <span className={`pointer-events-none absolute rounded-[3px] bg-black/75 font-mono text-white ${small ? "bottom-0.5 left-0.5 px-1 text-[8px] leading-[13px]" : "bottom-2.5 left-2.5 px-1.5 py-0.5 text-[10px] tracking-wide"} ${className}`}>
+      Illustration
+    </span>
+  );
+}
 
 // Full-screen viewer for a set of photos, with captions, prev/next and keyboard control.
 function Lightbox({ gallery, onClose, onMove }) {
@@ -227,7 +237,7 @@ function Lightbox({ gallery, onClose, onMove }) {
           onClick={onClose}
           role="dialog"
           aria-modal="true"
-          aria-label={photo.caption}
+          aria-label={photo.illustration ? `${photo.caption} (illustration)` : photo.caption}
           className="fixed inset-0 z-[100] flex cursor-zoom-out flex-col items-center justify-center gap-4 bg-black/85 p-4 backdrop-blur-md sm:p-10"
         >
           <motion.img
@@ -236,11 +246,12 @@ function Lightbox({ gallery, onClose, onMove }) {
             animate={{ scale: 1, opacity: 1 }}
             transition={{ type: "spring", stiffness: 300, damping: 30 }}
             src={photo.src}
-            alt={photo.caption}
+            alt={photo.alt || photo.caption}
             className="max-h-[78vh] max-w-full min-h-0 rounded-md border border-white/10 object-contain shadow-2xl"
           />
           <p className="max-w-2xl text-center font-mono text-xs text-white/80">
             {count > 1 && <span className="text-accent">[{gallery.index + 1}/{count}] </span>}
+            {photo.illustration && <span className="mr-1.5 rounded-[3px] border border-white/40 px-1.5 py-px text-white">Illustration</span>}
             {photo.caption}
           </p>
           {count > 1 && (
@@ -280,10 +291,11 @@ function Thumbs({ photos, onOpen, className = "" }) {
         <button
           key={photo.src}
           onClick={() => onOpen(i)}
-          aria-label={`View photo: ${photo.caption}`}
+          aria-label={`View ${photo.illustration ? "illustration" : "photo"}: ${photo.caption}`}
           className="relative h-14 w-20 shrink-0 cursor-zoom-in overflow-hidden rounded-[4px] border border-line transition-colors hover:border-accent/70 sm:h-16 sm:w-24"
         >
           <img src={photo.src} alt="" loading="lazy" className="size-full object-cover" />
+          {photo.illustration && <IllustrationTag small />}
         </button>
       ))}
     </div>
@@ -330,8 +342,9 @@ export function Projects({ section, projects, otherProjects }) {
                   className={`relative block w-full flex-1 cursor-zoom-in overflow-hidden bg-surface-2 aspect-[16/10] ${layout.aspect}`}
                   aria-label={`Enlarge image of ${project.title}`}
                 >
-                  <img src={project.image} alt={project.title} loading="lazy" className={`size-full transition-transform duration-700 ease-out group-hover:scale-105 ${project.imageFit === "contain" ? "bg-white object-contain p-4" : "object-cover"}`} />
+                  <img src={project.image} alt={photos[0].alt} loading="lazy" className={`size-full transition-transform duration-700 ease-out group-hover:scale-105 ${project.imageFit === "contain" ? "bg-white object-contain p-4" : "object-cover"}`} />
                   <div aria-hidden="true" className="scanlines pointer-events-none absolute inset-0 opacity-30" />
+                  {project.illustration && <IllustrationTag />}
                   <span className="absolute right-3 bottom-3 grid size-8 place-items-center rounded-[4px] bg-black/60 text-white opacity-0 backdrop-blur transition-opacity group-hover:opacity-100">
                     <Maximize2 size={14} />
                   </span>
@@ -383,7 +396,8 @@ export function Projects({ section, projects, otherProjects }) {
                     >
                       {/* Whole photo over a blurred copy of itself, so portrait shots aren't cropped. */}
                       <img src={project.image} alt="" aria-hidden="true" loading="lazy" className="absolute inset-0 size-full scale-110 object-cover opacity-40 blur-xl" />
-                      <img src={project.image} alt={project.title} loading="lazy" className="relative size-full object-contain transition-transform duration-700 group-hover:scale-105" />
+                      <img src={project.image} alt={project.imageAlt || project.title} loading="lazy" className="relative size-full object-contain transition-transform duration-700 group-hover:scale-105" />
+                      {project.illustration && <IllustrationTag />}
                       {photosOf(project).length > 1 && (
                         <span className="absolute top-2.5 left-2.5 inline-flex items-center gap-1.5 rounded-[4px] bg-black/80 px-2 py-1 font-mono text-[11px] text-white">
                           <Images size={12} /> {photosOf(project).length} photos
@@ -673,7 +687,8 @@ export function Achievements({ achievements, certifications }) {
                   aria-label={`View photo: ${a.title}`}
                   className="relative size-16 shrink-0 cursor-zoom-in overflow-hidden rounded-[4px] border border-accent/50 shadow-[0_0_18px_-6px_var(--color-accent)] transition-transform hover:scale-105"
                 >
-                  <img src={a.image} alt={a.title} loading="lazy" className="size-full object-cover" />
+                  <img src={a.image} alt={a.imageAlt || a.title} loading="lazy" className="size-full object-cover" />
+                  {a.illustration && <IllustrationTag small />}
                   {photosOf(a).length > 1 && (
                     <span className="absolute right-0.5 bottom-0.5 rounded-[3px] bg-black/80 px-1 font-mono text-[9px] text-white">+{photosOf(a).length - 1}</span>
                   )}
@@ -856,7 +871,7 @@ function FrameBoard({ item, index, onOpen }) {
   return (
     <button
       onClick={onOpen}
-      aria-label={`View photo: ${item.caption}`}
+      aria-label={`View ${item.illustration ? "illustration" : "photo"}: ${item.caption}`}
       className="group relative flex h-full min-w-0 cursor-zoom-in flex-col rounded-md border border-line bg-surface p-2.5 pb-0 text-left transition-[border-color,transform] duration-300 hover:-translate-y-1 hover:border-accent/60"
     >
       {["top-2 left-2", "top-2 right-2"].map(pos => (
@@ -869,7 +884,7 @@ function FrameBoard({ item, index, onOpen }) {
       <span className={`relative block aspect-[4/3] overflow-hidden rounded-[3px] border border-line ${contain ? "bg-white" : "bg-surface-2"}`}>
         <img
           src={item.src}
-          alt={item.caption}
+          alt={item.alt || item.caption}
           loading="lazy"
           className={`size-full transition-transform duration-500 group-hover:scale-[1.04] ${contain ? "object-contain p-2" : "object-cover"}`}
         />
@@ -877,6 +892,7 @@ function FrameBoard({ item, index, onOpen }) {
         <span aria-hidden="true" className="absolute top-2 right-2 grid size-7 place-items-center rounded-[3px] bg-black/70 text-white opacity-0 transition-opacity group-hover:opacity-100">
           <Maximize2 size={13} />
         </span>
+        {item.illustration && <IllustrationTag />}
       </span>
       <span className="block min-w-0 flex-1 px-1 pt-2.5 pb-3">
         <span className="block truncate text-sm font-medium">{item.source}</span>
@@ -900,7 +916,7 @@ export function Gallery({ projects, otherProjects, achievements, certifications 
     const add = (photos, category, source, fit) =>
       photos.forEach((p, i) => { if (!seen.has(p.src)) seen.set(p.src, { ...p, category, source, fit: i === 0 ? fit : undefined }); });
     achievements.forEach(a => add(photosOf(a), "awards", a.title));
-    certifications.forEach(c => c.image && add([{ src: c.image, caption: `${c.name} — ${c.issuer}` }], "certs", c.name, "contain"));
+    certifications.forEach(c => c.image && add([{ src: c.image, caption: `${c.name} — ${c.issuer}`, alt: `${c.name} certificate issued by ${c.issuer}` }], "certs", c.name, "contain"));
     [...projects, ...otherProjects].forEach(p => add(photosOf(p), "projects", p.title, p.imageFit));
     const order = GALLERY_TABS.map(t => t.id);
     return [...seen.values()].sort((a, b) => order.indexOf(a.category) - order.indexOf(b.category));
