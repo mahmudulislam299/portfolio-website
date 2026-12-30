@@ -2,6 +2,10 @@
 
 Development log for the portfolio. Newest entries first.
 
+## 2026-12-30 — Portfolio fixes (recruiter pass)
+
+- Download CV (task 1): an outline "Download CV" button next to `./view_projects` in the hero, and a "Download CV (PDF)" link in Contact. Both are driven by `person.cv` (`/Mahmudul_Islam_CV.pdf`). `vite.config.js` checks that the file exists in `public/` and exposes `__CV_URL__`, so the buttons stay hidden until the owner adds the PDF (`vite.config.js`, `src/App.jsx`, `src/components/Hero.jsx`, `src/components/Contact.jsx`, `src/portfolioData.js`).
+
 ## 2026-12-30 — Responsive polish for phone, tablet and desktop; deploy
 
 - Navbar: desktop links now appear from `xl` (1280px) and the hamburger menu covers everything below it, because at 1024px the 8 links pushed the theme buttons off-screen. Link padding is tighter below `2xl`, and the `@portfolio` and skin labels hide between `xl` and `2xl` (`src/components/Navbar.jsx`).

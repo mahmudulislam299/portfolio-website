@@ -1,6 +1,6 @@
 // Edit this file to update the portfolio's content.
 // Keep images and downloadable files in /public, then reference them with paths
-// such as "/photo.jpg" or "/Mahmudul-Islam-CV.pdf".
+// such as "/photo.jpg" or "/Mahmudul_Islam_CV.pdf".
 //
 // Icon fields take a name from the icon map in src/components/icons.jsx
 // (e.g. "firmware", "linux", "camera", "trophy").
@@ -16,9 +16,9 @@ export const portfolio = {
     specialties: ["SoC Bring-up", "U-Boot", "Kernel", "Drivers", "Camera Systems", "H.265 Streaming", "Edge AI"],
     education: "BSc EEE, BUET",
     photo: "/myphoto.png",
-    // Path to a CV in /public, e.g. "/Mahmudul-Islam-CV.pdf". The cv.pdf button is
-    // hidden while this is empty, so the site never links to a missing file.
-    cv: "",
+    // The CV in /public. The "Download CV" buttons (hero and contact) stay
+    // hidden until this file exists; the build checks for it (vite.config.js).
+    cv: "/Mahmudul_Islam_CV.pdf",
     availability: "Open to connect",
     introduction:
       "I build embedded systems from the silicon up — bootloader, kernel, drivers, firmware and the application that ships to customers. For nearly 6 years I've taken products from schematic to production for companies in Bangladesh, the US, Finland and Hong Kong.",

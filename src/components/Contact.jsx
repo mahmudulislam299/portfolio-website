@@ -1,6 +1,6 @@
 import { useMemo, useRef, useState } from "react";
 import { AnimatePresence, motion } from "motion/react";
-import { ArrowUpRight, CircleAlert, CircleCheck, LoaderCircle, Mail, Phone, Send } from "lucide-react";
+import { ArrowUpRight, CircleAlert, CircleCheck, Download, LoaderCircle, Mail, Phone, Send } from "lucide-react";
 import { GithubIcon, LinkedinIcon, YoutubeIcon } from "./icons";
 import { ChipCard, Reveal, SdShell, Section, SectionHeading, TerminalWindow } from "./ui";
 
@@ -112,7 +112,7 @@ function Interrupts({ topics, onPick }) {
   );
 }
 
-export function Contact({ contact, socialLinks, person, user }) {
+export function Contact({ contact, socialLinks, person, user, cv }) {
   const [form, setForm] = useState(EMPTY_FORM);
   const [status, setStatus] = useState({ type: "idle", message: "" });
   const formRef = useRef(null);
@@ -191,6 +191,11 @@ export function Contact({ contact, socialLinks, person, user }) {
             <span>UTC+6</span>
             <span className="text-muted">{person.availability.toLowerCase()}</span>
           </div>
+          {cv && (
+            <a href={cv} download className="inline-flex items-center justify-center gap-2 rounded-[4px] border border-line bg-surface/60 px-4 py-3 font-mono text-sm transition-colors hover:border-accent/60 hover:text-accent">
+              <Download size={15} /> Download CV (PDF)
+            </a>
+          )}
         </Reveal>
 
         <Reveal delay={0.1} className="min-w-0">

@@ -52,7 +52,7 @@ function CameraFeed({ src, alt }) {
   );
 }
 
-export default function Hero({ person, hero, socialLinks, user, current }) {
+export default function Hero({ person, hero, socialLinks, user, current, cv }) {
   const linkedin = socialLinks.find(link => link.label === "LinkedIn");
   const github = socialLinks.find(link => link.label === "GitHub");
   const youtube = socialLinks.find(link => link.label === "YouTube");
@@ -107,9 +107,9 @@ export default function Hero({ person, hero, socialLinks, user, current }) {
             <a href="#Projects" className="group inline-flex items-center gap-2 rounded-[4px] bg-accent px-5 py-3 font-mono text-sm font-semibold text-on-accent shadow-[0_0_30px_-6px_var(--color-accent)] transition hover:brightness-110">
               ./view_projects <ArrowRight size={16} className="transition-transform group-hover:translate-x-0.5" />
             </a>
-            {person.cv && (
-              <a href={person.cv} download className="inline-flex items-center gap-2 rounded-[4px] border border-line bg-surface/70 px-5 py-3 font-mono text-sm backdrop-blur transition-colors hover:border-accent/60 hover:text-accent">
-                <Download size={15} /> cv.pdf
+            {cv && (
+              <a href={cv} download className="inline-flex items-center gap-2 rounded-[4px] border border-line bg-surface/70 px-5 py-3 font-mono text-sm backdrop-blur transition-colors hover:border-accent/60 hover:text-accent">
+                <Download size={15} /> Download CV
               </a>
             )}
             <div className="flex items-center gap-2">
