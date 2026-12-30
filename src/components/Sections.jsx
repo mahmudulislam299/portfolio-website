@@ -354,6 +354,8 @@ export function Projects({ section, projects, otherProjects }) {
                     </span>
                   )}
                 </button>
+              ) : project.pipeline ? (
+                <PipelineDiagram project={project} className={`flex-1 aspect-[16/10] ${layout.aspect}`} />
               ) : (
                 <SchematicBanner project={project} className={`flex-1 aspect-[16/10] ${layout.aspect}`} />
               )}
@@ -428,6 +430,47 @@ export function Projects({ section, projects, otherProjects }) {
 
 // Stand-in banner for projects without a photo: the project icon drawn as an
 // IC package on a dotted board, labelled with its subtitle.
+// Block diagram for a project without a photo: stages left to right, with an
+// optional side branch below one stage. Scales with the card (SVG viewBox).
+function PipelineDiagram({ project, className = "" }) {
+  const { stages, branch } = project.pipeline;
+  const W = 72, GAP = 16, X0 = 12, Y = 58, H = 50;
+  const x = i => X0 + i * (W + GAP);
+  const label = `Block diagram: ${stages.map(s => s.join(" ").replace(" / ", "/")).join(" → ")}${branch ? `, with ${branch.label} (${branch.detail}) branching off the ${stages[branch.from][0]}` : ""}`;
+  const bx = branch && x(branch.from) + W / 2;
+  return (
+    <div className={`bg-dots relative w-full overflow-hidden bg-surface-2 ${className}`}>
+      <svg role="img" aria-label={label} viewBox="0 0 360 225" className="absolute inset-0 size-full" preserveAspectRatio="xMidYMid meet">
+        <defs>
+          <marker id="pipe-arrow" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="7" markerHeight="7" orient="auto">
+            <path d="M0 0 L8 4 L0 8 z" fill="var(--color-accent)" />
+          </marker>
+        </defs>
+        <text x={X0} y="30" className="font-mono" fontSize="9" fill="var(--color-subtle)">{project.subtitle}</text>
+        {stages.slice(1).map((_, i) => (
+          <line key={i} x1={x(i) + W} y1={Y + H / 2} x2={x(i + 1) - 1} y2={Y + H / 2} stroke="var(--color-accent)" strokeWidth="1.5" markerEnd="url(#pipe-arrow)" />
+        ))}
+        {stages.map(([name, detail], i) => (
+          <g key={name}>
+            <rect x={x(i)} y={Y} width={W} height={H} rx="3" fill="var(--color-surface)" stroke={i === 0 ? "var(--color-accent)" : "var(--color-line)"} strokeWidth="1.5" />
+            <text x={x(i) + W / 2} y={Y + 22} textAnchor="middle" className="font-mono" fontSize="11" fontWeight="600" fill="var(--color-fg)">{name}</text>
+            <text x={x(i) + W / 2} y={Y + 37} textAnchor="middle" className="font-mono" fontSize="9.5" fill="var(--color-muted)">{detail}</text>
+          </g>
+        ))}
+        {branch && (
+          <g>
+            <path d={`M${bx} ${Y + H} V${Y + H + 52} H${x(branch.from + 1) + 6}`} fill="none" stroke="var(--color-accent-2)" strokeWidth="1.5" strokeDasharray="4 3" markerEnd="url(#pipe-arrow)" />
+            <circle cx={bx} cy={Y + H} r="2.5" fill="var(--color-accent-2)" />
+            <rect x={x(branch.from + 1) + 8} y={Y + H + 30} width={x(stages.length - 1) + W - x(branch.from + 1) - 8} height="44" rx="3" fill="var(--color-surface)" stroke="var(--color-accent-2)" strokeWidth="1.5" />
+            <text x={x(branch.from + 1) + 20} y={Y + H + 49} className="font-mono" fontSize="11" fontWeight="600" fill="var(--color-fg)">{branch.label}</text>
+            <text x={x(branch.from + 1) + 20} y={Y + H + 63} className="font-mono" fontSize="9.5" fill="var(--color-muted)">{branch.detail}</text>
+          </g>
+        )}
+      </svg>
+    </div>
+  );
+}
+
 function SchematicBanner({ project, className = "" }) {
   return (
     <div aria-hidden="true" className={`bg-dots relative grid w-full place-items-center overflow-hidden bg-surface-2 ${className}`}>
