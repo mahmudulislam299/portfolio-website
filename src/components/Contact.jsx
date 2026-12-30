@@ -1,6 +1,6 @@
 import { useMemo, useRef, useState } from "react";
 import { AnimatePresence, motion } from "motion/react";
-import { ArrowUpRight, CircleAlert, CircleCheck, Download, LoaderCircle, Mail, Phone, Send } from "lucide-react";
+import { ArrowUpRight, CircleAlert, CircleCheck, Download, LoaderCircle, Mail, Send } from "lucide-react";
 import { GithubIcon, LinkedinIcon, YoutubeIcon } from "./icons";
 import { ChipCard, Reveal, SdShell, Section, SectionHeading, TerminalWindow } from "./ui";
 
@@ -124,7 +124,6 @@ export function Contact({ contact, socialLinks, person, user, cv }) {
     { ...socialLinks.find(link => link.label === "LinkedIn"), Icon: LinkedinIcon, brand: "brand-linkedin" },
     { ...socialLinks.find(link => link.label === "GitHub"), Icon: GithubIcon, brand: "brand-github" },
     { ...socialLinks.find(link => link.label === "YouTube"), Icon: YoutubeIcon, brand: "brand-youtube" },
-    { ...contact.phone, Icon: Phone },
   ];
 
   // Live preview of the message as a serial frame: SOF | length | CRC-16 | EOF.

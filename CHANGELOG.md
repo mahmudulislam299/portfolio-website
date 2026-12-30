@@ -21,6 +21,16 @@ Development log for the portfolio. Newest entries first.
   - The hero's own background traces (`PcbTraces`) are removed, because one crossed the hero name (`src/components/Hardware.jsx`, `src/components/Hero.jsx`).
   - The boot log, oscilloscope, lsmod panel, git log timeline and ./ nav are unchanged.
   - Checked: no visible text overlaps the rails or the section graphics at 360, 390, 430, 768, 1024, 1280, 1366, 1440 and 1920px.
+- Older and private items (task 9):
+  - Removed the UDVASH Chemistry Instructor entry from Experience.
+  - Certifications now show Azure Fundamentals first and CCNA second (still marked expired). The two LinkedIn Learning certificates are removed, so they also leave the gallery; its counts are now all 14, projects 8, awards 4, certificates 2, each matching what's shown.
+  - The phone number is removed from the contact data and the J1 pinout, which now reads "4-pin" with 4 rows. It never appeared in the metadata.
+  - Removed the "Medical ECG SoC Evaluation" card and the R&D group (its only line) under Teton Electronics. The see-more count updates on its own (+2 lines for Teton) and now says "line" for 1.
+  - The "also built" grid picks its columns from the card count: 2×2, then one row of four from `xl`.
+  - An old changelog line that named the SoC evaluation is reworded.
+  - Checked: tracked source, docs and `dist/` have no "1811", no ECG, i.MX93, RK3568 or i.MX8M, and no `tel:` apart from React DOM's built-in list of input types.
+  - Owner action: the removed phone number and ECG text are still in older git commits. Rewriting history needs a force-push, so that's left to the owner.
+  - `cert-intro-5g.png` and `cert-iot-foundations.png` stay in `public/`, unused (`src/portfolioData.js`, `src/components/Contact.jsx`, `src/components/Sections.jsx`).
 
 ## 2026-12-30 — Responsive polish for phone, tablet and desktop; deploy
 
@@ -309,7 +319,7 @@ Owner feedback: drop "Robince", stop the boot terminal covering the photo, and r
     - Keocam corrected to ESP32-S3 (it was wrongly listed as Ingenic T31), with the Best of MWC 2025 badge.
     - New "Embedded Linux IP Camera" project on Ingenic T23/T31.
     - Prohori now carries the BASIS award badge.
-    - New `otherProjects` "also built" grid: RF lock, mmWave, BLE security, Bolus, TRIAC/KSZ8863, ECG SoC evaluation.
+    - New `otherProjects` "also built" grid: RF lock, mmWave, BLE security, Bolus, TRIAC/KSZ8863 and an SoC evaluation (since removed at the owner's request).
   - Experience:
     - all roles now have the PDF's full bullets
     - Teton's bullets are split into labelled groups

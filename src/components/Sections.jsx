@@ -317,6 +317,10 @@ function cardLayout(i, count) {
   return { span: md, aspect: "" };
 }
 
+// Columns for the "also built" grid so its rows come out full: 4 cards make a
+// 2×2 grid, then a single row from xl; multiples of 3 use 3 columns.
+const alsoBuiltCols = n => (n % 4 === 0 && n % 3 !== 0 ? "xl:grid-cols-4" : "lg:grid-cols-3");
+
 export function Projects({ section, projects, otherProjects }) {
   const { gallery, open, close, move } = useGallery();
   return (
@@ -386,7 +390,7 @@ export function Projects({ section, projects, otherProjects }) {
       {otherProjects?.length > 0 && (
         <>
           <Reveal as="p" className="mt-14 mb-5 font-mono text-xs tracking-widest text-subtle uppercase">// also built</Reveal>
-          <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+          <div className={`grid gap-4 sm:grid-cols-2 ${alsoBuiltCols(otherProjects.length)}`}>
             {otherProjects.map((project, i) => (
               <Reveal key={project.title} delay={0.04 * i} className="h-full">
                 <ChipCard className="p-5">
@@ -609,7 +613,7 @@ function JobChip({ job, refdes, current }) {
             className="action-btn"
           >
             <ChevronDown size={14} className={`transition-transform ${open ? "rotate-180" : ""}`} />
-            {open ? "collapse" : <>git show · see more <span className="count">+{hidden} lines</span></>}
+            {open ? "collapse" : <>git show · see more <span className="count">+{hidden} {hidden === 1 ? "line" : "lines"}</span></>}
           </button>
         )}
       </div>

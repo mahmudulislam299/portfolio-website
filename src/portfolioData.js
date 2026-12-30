@@ -165,7 +165,6 @@ export const portfolio = {
     { title: "mmWave Presence Sensing", icon: "radar", description: "LD2410D, RD-03D and C4001 radar integration for presence and intrusion sensing.", tags: ["mmWave", "Radar"] },
     { title: "BLE Security Audits", icon: "security", description: "Firmware auditing and protocol analysis of BLE devices (ST17H66), finding weaknesses in pairing and command handling.", tags: ["BLE", "Security"] },
     { title: "TRIAC Motor Control + KSZ8863", icon: "firmware", description: "Zero-cross detection and phase-angle firing for AC motors, plus a driver for a 3-port managed Ethernet switch.", tags: ["TRIAC", "Ethernet driver"] },
-    { title: "Medical ECG SoC Evaluation", icon: "ai", description: "R&D evaluating i.MX93, RK3568 and i.MX8M Plus for a medical-grade ECG device with on-device AI.", tags: ["i.MX93", "RK3568"] },
   ],
 
   // Roles at the same company are grouped under one entry. A role can use
@@ -189,9 +188,6 @@ export const portfolio = {
               "Keocam (Keotech, Hong Kong): ESP32-S3 firmware for a wearable dashcam — Best of MWC 2025 (Gadgety Awards)",
               "RF remote lock: firmware on STM32F103 with the CMT2300A sub-GHz transceiver",
               "mmWave radar integration (LD2410D, RD-03D, C4001) for presence and intrusion sensing",
-            ] },
-            { label: "R&D", points: [
-              "Evaluating SoCs and SoMs (i.MX93, RK3568, i.MX8M Plus) for a medical-grade ECG device with on-device AI",
             ] },
           ],
         },
@@ -260,12 +256,6 @@ export const portfolio = {
         ] },
       ],
     },
-    {
-      company: "UDVASH", location: "Dhaka, Bangladesh",
-      roles: [
-        { title: "Chemistry Instructor", period: "Jan 2016 – Dec 2017", points: [] },
-      ],
-    },
   ],
 
   // Optional per award: image (+ imageAlt, illustration as for projects) + gallery
@@ -309,18 +299,15 @@ export const portfolio = {
     { name: "Web of Science", id: "RWE-7784-2026", href: "https://www.webofscience.com/wos/author/record/RWE-7784-2026" },
   ],
 
-  // Newest first. Optional: issued/expired ("Mon YYYY"), credentialId,
+  // Shown in this order (current credentials first). Optional: issued/expired ("Mon YYYY"), credentialId,
   // url (verification link) and image (certificate scan, opens in the lightbox).
   certifications: [
-    { name: "Cisco Certified Network Associate (CCNA)", issuer: "Cisco", issued: "Jan 2021", expired: "Jan 2024", credentialId: "00GEQJSFPPEE1B3S", url: "https://www.credly.com/badges/f1ad9142-c5a8-41dc-ba3e-9bf0b026b68a", image: "/cert-ccna.png" },
     { name: "Microsoft Certified: Azure Fundamentals", issuer: "Microsoft", issued: "Oct 2020", credentialId: "990420079", url: "https://www.credly.com/badges/959e86d2-acba-4bfa-b494-a93b3c42339a", image: "/cert-azure-fundamentals.png" },
-    { name: "Introduction to 5G", issuer: "LinkedIn Learning", issued: "Sep 2020", url: "https://www.linkedin.com/learning/certificates/48a79cf250f07cc03b786732a4e6f49dbfcd7ee38cf5e6a05682acb0883429ef", image: "/cert-intro-5g.png" },
-    { name: "IoT Foundations: Low-Power Wireless Networking", issuer: "LinkedIn Learning", issued: "Apr 2020", url: "https://www.linkedin.com/learning/certificates/e8af7f7d97da5ecf73e03352e16a81b4a1cf5b5eabc9befd7d8d29fac961d0bd", image: "/cert-iot-foundations.png" },
+    { name: "Cisco Certified Network Associate (CCNA)", issuer: "Cisco", issued: "Jan 2021", expired: "Jan 2024", credentialId: "00GEQJSFPPEE1B3S", url: "https://www.credly.com/badges/f1ad9142-c5a8-41dc-ba3e-9bf0b026b68a", image: "/cert-ccna.png" },
   ],
 
   contact: {
     description: "Open to connecting with embedded engineers, IoT architects, hardware founders and technology leaders building the next generation of intelligent devices.",
-    phone: { label: "Phone", value: "+880 1811 177722", href: "tel:+8801811177722" },
     // Shown as an interrupt vector table: what people can reach out about.
     topics: [
       { title: "Embedded Linux bring-up", detail: "U-Boot, kernel, drivers, Buildroot / OpenWRT" },
