@@ -15,9 +15,9 @@
   --color-line: rgb(12 48 30 / 0.13);
   --color-fg: #0b1712;
   --color-muted: #3f5248;
-  --color-subtle: #67786f;
-  --color-accent: #047857;
-  --color-accent-2: #0e7490;
+  --color-subtle: #56665e;
+  --color-accent: #006f4e;
+  --color-accent-2: #006b86;
   --color-on-accent: #ffffff;
 
   --animate-marquee: marquee 40s linear infinite;
@@ -41,7 +41,7 @@
   --color-line: rgb(110 255 180 / 0.11);
   --color-fg: #e4f1ea;
   --color-muted: #9bb0a5;
-  --color-subtle: #62766b;
+  --color-subtle: #74897d;
   --color-accent: #3dff9a;
   --color-accent-2: #22d3ee;
   --color-on-accent: #03140b;
@@ -61,9 +61,9 @@
   --color-line: rgb(0 140 210 / 0.22);
   --color-fg: #04182b;
   --color-muted: #2c5370;
-  --color-subtle: #5a7f99;
-  --color-accent: #0091d5;
-  --color-accent-2: #8b5cf6;
+  --color-subtle: #436881;
+  --color-accent: #0064a5;
+  --color-accent-2: #7440da;
   --color-holo-3: #d946ef;
   --color-on-accent: #ffffff;
 }
@@ -74,7 +74,7 @@
   --color-line: rgb(0 229 255 / 0.2);
   --color-fg: #dcf8ff;
   --color-muted: #8ccbe2;
-  --color-subtle: #4f8aa6;
+  --color-subtle: #5994b1;
   --color-accent: #00e5ff;
   --color-accent-2: #8f7bff;
   --color-holo-3: #ff4fd8;
@@ -164,9 +164,9 @@
   --color-line: rgb(25 45 110 / 0.14);
   --color-fg: #0a1224;
   --color-muted: #3c4a68;
-  --color-subtle: #63708e;
-  --color-accent: #2563eb;
-  --color-accent-2: #7c3aed;
+  --color-subtle: #566381;
+  --color-accent: #1956de;
+  --color-accent-2: #7936e9;
   --color-on-accent: #ffffff;
 }
 .dark.theme-blueprint {
@@ -176,7 +176,7 @@
   --color-line: rgb(110 170 255 / 0.14);
   --color-fg: #e3ebff;
   --color-muted: #9aa9c9;
-  --color-subtle: #5d6c8f;
+  --color-subtle: #7281a5;
   --color-accent: #4cc3ff;
   --color-accent-2: #a78bfa;
   --color-on-accent: #020816;
@@ -204,9 +204,9 @@
   --color-line: rgb(90 50 0 / 0.15);
   --color-fg: #1f1405;
   --color-muted: #5a4528;
-  --color-subtle: #85704f;
-  --color-accent: #b45309;
-  --color-accent-2: #c2410c;
+  --color-subtle: #756040;
+  --color-accent: #a14200;
+  --color-accent-2: #b43400;
   --color-on-accent: #ffffff;
 }
 .dark.theme-phosphor {
@@ -216,7 +216,7 @@
   --color-line: rgb(255 176 0 / 0.13);
   --color-fg: #ffe9c2;
   --color-muted: #d4ab6c;
-  --color-subtle: #8c6c3e;
+  --color-subtle: #9e7d4f;
   --color-accent: #ffb000;
   --color-accent-2: #ff7a3d;
   --color-on-accent: #1a0f00;
@@ -261,7 +261,8 @@
   /* Brand colours for social links, tuned for light and dark backgrounds. */
   .brand-linkedin { --brand: #0a66c2; }
   .brand-github { --brand: #181717; }
-  .brand-youtube { --brand: #ff0033; }
+  .brand-youtube { --brand: #cc0000; } /* YouTube's darker red: readable as text on light backgrounds */
+  .dark .brand-youtube { --brand: #ff0033; }
   .dark .brand-linkedin { --brand: #4c9fe8; }
   .dark .brand-github { --brand: #f0f6fc; }
   .brand-tile {

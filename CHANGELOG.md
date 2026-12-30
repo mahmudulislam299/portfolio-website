@@ -31,6 +31,26 @@ Development log for the portfolio. Newest entries first.
   - Checked: tracked source, docs and `dist/` have no "1811", no ECG, i.MX93, RK3568 or i.MX8M, and no `tel:` apart from React DOM's built-in list of input types.
   - Owner action: the removed phone number and ECG text are still in older git commits. Rewriting history needs a force-push, so that's left to the owner.
   - `cert-intro-5g.png` and `cert-iot-foundations.png` stay in `public/`, unused (`src/portfolioData.js`, `src/components/Contact.jsx`, `src/components/Sections.jsx`).
+- Text contrast (task 10): measured every visible text node in all 8 themes at 1440 and 390px. Each node was checked against its real composited background: ancestor and backdrop colours, the skin's gradient tint at its strongest, and any element opacity. `text-subtle` failed everywhere, and accent text failed in the light skins. Fixed through the theme tokens (OKLCH lightness shifted, hue and chroma kept):
+  - `subtle` in all 8 themes.
+  - `accent` in blueprint, pcb, neo and phosphor light.
+  - `accent-2` in the four light skins.
+  - Three raw colours: the git-log commit hash (amber-800 in light mode), the award badge (yellow-800), and YouTube's footer red in light mode (#cc0000).
+  - Removed the extra `opacity-70` from the gallery `/dev/video` labels and the active tab count.
+  - Result: every text node reaches 4.5:1 in every theme at both widths (minimum 4.51), so large text clears 3:1 too. Before → after minimums at 1440px, normal text:
+
+  | Theme | subtle | accent (as text) | accent-2 |
+  |---|---|---|---|
+  | blueprint dark | 3.47 → 4.67 | 7.55 | 7.08 |
+  | blueprint light | 4.14 → 5.02 | 3.99 → 4.65 | 5.18 → 5.42 |
+  | pcb dark | 3.66 → 4.76 | 10.42 | 10.57 |
+  | pcb light | 3.94 → 5.12 | 4.24 → 4.73 | 4.88 → 5.55 |
+  | neo dark | 4.14 → 4.72 | 9.26 | 4.84 |
+  | neo light | 3.73 → 5.19 | 2.77 → 4.76 | 3.83 → 5.44 |
+  | phosphor dark | 3.76 → 4.78 | 8.07 | 7.41 |
+  | phosphor light | 3.83 → 4.84 | 3.81 → 4.74 | 4.60 → 5.44 |
+
+  `muted` already passed (6.4 or more everywhere) and is unchanged (`src/index.css`, `src/components/Sections.jsx`).
 
 ## 2026-12-30 — Responsive polish for phone, tablet and desktop; deploy
 

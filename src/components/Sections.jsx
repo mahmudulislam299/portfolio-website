@@ -366,7 +366,7 @@ export function Projects({ section, projects, otherProjects }) {
               <Thumbs photos={photos} onOpen={index => open(photos, index)} />
               <div className="flex flex-col border-t border-line p-5 sm:p-6">
                 {project.award && (() => {
-                  const cls = "mb-3 inline-flex w-fit items-center gap-1.5 rounded-[3px] border border-yellow-500/30 bg-yellow-500/10 px-2 py-0.5 font-mono text-[11px] text-yellow-700 dark:text-yellow-300";
+                  const cls = "mb-3 inline-flex w-fit items-center gap-1.5 rounded-[3px] border border-yellow-500/30 bg-yellow-500/10 px-2 py-0.5 font-mono text-[11px] text-yellow-800 dark:text-yellow-300";
                   const body = <><DataIcon name="trophy" size={12} /> {project.award}</>;
                   return project.awardUrl ? (
                     <a href={project.awardUrl} target="_blank" rel="noreferrer" className={`${cls} transition-colors hover:border-yellow-500/60`}>
@@ -646,7 +646,7 @@ export function Experience({ experience, user }) {
               </div>
               <div className="min-w-0">
                 <p className="flex flex-wrap items-center gap-x-2 gap-y-1 font-mono text-[13px]">
-                  <span className="text-yellow-600 dark:text-yellow-400">commit {shortHash(job.company)}</span>
+                  <span className="text-amber-800 dark:text-yellow-400">commit {shortHash(job.company)}</span>
                   {first && (
                     <span className="text-subtle">
                       (<span className="text-accent-2">HEAD</span> -&gt; <span className="text-accent">current</span>)
@@ -926,7 +926,7 @@ function FrameBoard({ item, index, onOpen }) {
       ))}
       <span aria-hidden="true" className="mb-2 flex items-center justify-between px-4 font-mono text-[10px] tracking-wider text-subtle">
         <span><span className="text-accent">CAM{String(index + 1).padStart(2, "0")}</span> · {item.category}</span>
-        <span className="opacity-70">/dev/video{index}</span>
+        <span>/dev/video{index}</span>
       </span>
       <span className={`relative block aspect-[4/3] overflow-hidden rounded-[3px] border border-line ${contain ? "bg-white" : "bg-surface-2"}`}>
         <img
@@ -996,7 +996,7 @@ export function Gallery({ projects, otherProjects, achievements, certifications 
               className={`relative rounded-[4px] px-3 py-1.5 transition-colors ${tab === t.id ? "text-on-accent" : "text-muted hover:text-fg"}`}
             >
               {tab === t.id && <motion.span layoutId="gallery-tab" className="absolute inset-0 rounded-[4px] bg-accent" transition={{ type: "spring", stiffness: 400, damping: 35 }} />}
-              <span className="relative">{t.label} <span className={tab === t.id ? "opacity-70" : "text-subtle"}>{String(count(t.id)).padStart(2, "0")}</span></span>
+              <span className="relative">{t.label} <span className={tab === t.id ? "" : "text-subtle"}>{String(count(t.id)).padStart(2, "0")}</span></span>
             </button>
           ))}
         </div>
