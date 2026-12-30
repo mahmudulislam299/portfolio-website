@@ -334,7 +334,7 @@ export function Projects({ section, projects, otherProjects }) {
                   <DataIcon name={project.icon} size={13} className="text-accent" />
                   PRJ-{pad(i + 1)} · REV A
                 </span>
-                {project.featured ? <span className="text-accent">★ featured</span> : <span>datasheet</span>}
+                {project.featured && <span className="text-accent">★ featured</span>}
               </div>
               {project.image ? (
                 <button
