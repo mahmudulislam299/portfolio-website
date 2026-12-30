@@ -24,6 +24,16 @@ export const portfolio = {
       "I build embedded systems from the silicon up — bootloader, kernel, drivers, firmware and the application that ships to customers. For nearly 6 years I've taken products from schematic to production for companies in Bangladesh, the US, Finland and Hong Kong.",
   },
 
+  // Search-engine data. vite.config.js turns this, person, the current job,
+  // socialLinks and researchProfiles into the JSON-LD in index.html, so each
+  // link (LinkedIn included) is written only once, in this file.
+  seo: {
+    siteUrl: "https://mahmudulislam299.vercel.app/",
+    university: "Bangladesh University of Engineering and Technology",
+    countryCode: "BD",
+    knowsAbout: ["Embedded Linux", "Firmware", "FreeRTOS", "IoT", "Device Drivers", "U-Boot", "BLE", "Edge AI", "PCB Design"],
+  },
+
   navigation: ["About", "Skills", "Projects", "Experience", "Achievements", "Gallery", "Publications", "Contact"],
 
   socialLinks: [
