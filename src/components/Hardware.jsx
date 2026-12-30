@@ -226,7 +226,7 @@ function lastPoint(d) {
 }
 const firstPoint = d => d.match(/M\s*(-?\d+)\s+(-?\d+)/).slice(1).map(Number);
 
-const Via = ({ x, y, r = 4.5 }) => <circle cx={x} cy={y} r={r} stroke="var(--color-accent)" strokeOpacity="0.4" strokeWidth="2" fill="var(--color-bg)" />;
+const Via = ({ x, y, r = 4.5 }) => <circle cx={x} cy={y} r={r} stroke="var(--color-accent)" strokeOpacity="0.45" strokeWidth="2" fill="var(--color-bg)" />;
 
 // Slim rail for narrow screens: two traces (one with a short jog) and a few
 // vias, drawn in pixels across `width` and percentages down the screen, so it
@@ -246,7 +246,7 @@ function SlimRail({ side, width }) {
       <line x1={c} y1="67%" x2={b} y2="68%" {...trace} />
       <line x1={b} y1="68%" x2={b} y2="100%" {...trace} />
       {[[c, "44%"], [a, "17%"], [a, "80%"]].map(([x, y]) => (
-        <circle key={y} cx={x} cy={y} r={r} stroke="var(--color-accent)" strokeOpacity="0.4" strokeWidth="1.5" fill="var(--color-bg)" />
+        <circle key={y} cx={x} cy={y} r={r} stroke="var(--color-accent)" strokeOpacity="0.45" strokeWidth="1.5" fill="var(--color-bg)" />
       ))}
     </svg>
   );
@@ -267,7 +267,7 @@ function Rail({ side, width, animate }) {
     >
       {traces.map((t, i) => (
         <g key={i}>
-          <path id={`rail-${side}-${i}`} d={t.d} stroke="var(--color-line)" strokeWidth="2.5" strokeLinejoin="round" />
+          <path id={`rail-${side}-${i}`} d={t.d} stroke="var(--color-trace)" strokeWidth="2.5" strokeLinejoin="round" />
           {t.pulse && <path d={t.d} pathLength="100" className="pcb-pulse" stroke="var(--color-accent)" strokeWidth="2" strokeLinecap="round" opacity="0.5" style={{ "--dur": `${14 + i * 2}s`, "--delay": `${-i * 2.5}s` }} />}
           {t.via && <Via x={lastPoint(t.d)[0]} y={lastPoint(t.d)[1]} />}
           {t.start && <Via x={firstPoint(t.d)[0]} y={firstPoint(t.d)[1]} />}
@@ -276,8 +276,8 @@ function Rail({ side, width, animate }) {
 
       {RAIL_PADS.map(([x, y, ref]) => (
         <g key={ref} transform={`translate(${fx(x)} ${y})`}>
-          <rect x="-9" y="-4" width="6" height="8" rx="1" fill="var(--color-line)" />
-          <rect x="3" y="-4" width="6" height="8" rx="1" fill="var(--color-line)" />
+          <rect x="-9" y="-4" width="6" height="8" rx="1" fill="var(--color-trace)" />
+          <rect x="3" y="-4" width="6" height="8" rx="1" fill="var(--color-trace)" />
           <text y="-9" textAnchor="middle" className="fill-subtle font-mono" fontSize="7" opacity="0.6">{ref}</text>
         </g>
       ))}
@@ -340,7 +340,7 @@ export function OpcodeRails() {
   const RailKind = full ? Rail : SlimRail;
 
   return (
-    <div aria-hidden="true" className="pointer-events-none fixed inset-0 -z-10 opacity-50">
+    <div aria-hidden="true" className="pointer-events-none fixed inset-0 -z-10 opacity-60">
       <RailKind side="left" width={width} animate={animate} />
       <RailKind side="right" width={width} animate={animate} />
     </div>
@@ -370,40 +370,51 @@ function seeded(a) {
 
 const painted = colour => colour !== "transparent" && !/[,/]\s*0\)$/.test(colour);
 
-// Page-space rectangles of everything a trace must keep clear of.
+// Page-space rectangles of everything a trace must keep clear of. One walk over
+// the page: a card, image or other filled box is recorded whole and its insides
+// skipped (they're already covered), so only loose text is measured line by line.
 function measureObstacles(skip) {
   const sx = window.scrollX, sy = window.scrollY, out = [];
-  const add = (l, t, r, b) => { if (r > l && b > t) out.push([l + sx, t + sy, r + sx, b + sy]); };
-  const fixed = [];
-  const inFixed = node => fixed.some(f => f.contains(node));
+  // A block waiting to be revealed sits 12px low (translateY in index.css), so
+  // its boxes are recorded where it will end up.
+  const PENDING = '[data-reveal="pending"]';
+  let shift = 0;
+  const add = (l, t, r, b) => { if (r > l && b > t) out.push([l + sx, t + sy - shift, r + sx, b + sy - shift]); };
   const bigArea = window.innerWidth * window.innerHeight * 0.6;
+  const range = document.createRange();
+  const { FILTER_REJECT: REJECT, FILTER_SKIP: SKIP } = NodeFilter;
 
-  for (const el of document.body.querySelectorAll("*")) {
-    if (el.ownerSVGElement || skip?.contains(el) || inFixed(el) || /^(SCRIPT|STYLE|NOSCRIPT)$/.test(el.tagName)) continue;
+  const visit = node => {
+    if (node.nodeType === Node.TEXT_NODE) {
+      if (node.nodeValue.trim()) {
+        shift = node.parentElement.closest(PENDING) ? 12 : 0;
+        range.selectNodeContents(node);
+        for (const r of range.getClientRects()) add(r.left, r.top, r.right, r.bottom);
+      }
+      return SKIP;
+    }
+    const el = node;
+    if (el === skip || /^(SCRIPT|STYLE|NOSCRIPT|TEMPLATE)$/.test(el.tagName)) return REJECT;
     const cs = getComputedStyle(el);
-    if (cs.position === "fixed") { fixed.push(el); continue; }
+    // The navbar and the rails are fixed: they don't scroll with the traces.
+    if (cs.display === "none" || cs.position === "fixed") return REJECT;
     const r = el.getBoundingClientRect();
     // Blurred glows are soft background light, not content.
-    if (!r.width || !r.height || cs.visibility === "hidden" || cs.filter.includes("blur")) continue;
-    if (/^(IMG|svg|VIDEO|CANVAS|INPUT|TEXTAREA|SELECT|BUTTON|IFRAME)$/.test(el.tagName)) { add(r.left, r.top, r.right, r.bottom); continue; }
+    if (!r.width || !r.height || cs.visibility === "hidden" || cs.filter.includes("blur")) return SKIP;
+    shift = el.closest(PENDING) ? 12 : 0;
+    if (/^(IMG|svg|VIDEO|CANVAS|INPUT|TEXTAREA|SELECT|BUTTON|IFRAME|PICTURE)$/.test(el.tagName) && cs.display !== "contents") { add(r.left, r.top, r.right, r.bottom); return REJECT; }
     const side = k => parseFloat(cs[`border${k}Width`]) > 0 && painted(cs[`border${k}Color`]);
     const [t, rt, b, l] = ["Top", "Right", "Bottom", "Left"].map(side);
     const fill = painted(cs.backgroundColor) || cs.backgroundImage !== "none";
-    if ((t && rt && b && l) || (fill && r.width * r.height < bigArea)) { add(r.left, r.top, r.right, r.bottom); continue; }
+    if ((t && rt && b && l) || (fill && r.width * r.height < bigArea)) { add(r.left, r.top, r.right, r.bottom); return REJECT; }
     if (t) add(r.left, r.top, r.right, r.top + 1);
     if (b) add(r.left, r.bottom - 1, r.right, r.bottom);
     if (l) add(r.left, r.top, r.left + 1, r.bottom);
     if (rt) add(r.right - 1, r.top, r.right, r.bottom);
-  }
-
-  const range = document.createRange();
-  const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
-  for (let n = walker.nextNode(); n; n = walker.nextNode()) {
-    const parent = n.parentElement;
-    if (!n.nodeValue.trim() || !parent || skip?.contains(n) || inFixed(n) || /^(SCRIPT|STYLE|NOSCRIPT)$/.test(parent.tagName)) continue;
-    range.selectNodeContents(n);
-    for (const r of range.getClientRects()) add(r.left, r.top, r.right, r.bottom);
-  }
+    return SKIP;
+  };
+  const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_ELEMENT | NodeFilter.SHOW_TEXT, { acceptNode: visit });
+  while (walker.nextNode());
   return out;
 }
 
@@ -523,8 +534,8 @@ const pathOf = pts => pts.map(([x, y], i) => `${i ? "L" : "M"}${x.toFixed(1)} ${
 
 function TraceEnd({ at, kind, small }) {
   const [x, y] = at;
-  if (kind === "via") return <circle cx={x} cy={y} r="3.5" stroke="var(--color-accent)" strokeOpacity="0.4" strokeWidth="1.5" fill="var(--color-bg)" />;
-  if (kind === "pad") { const s = small ? 5 : 7; return <rect x={x - s / 2} y={y - s / 2} width={s} height={s} rx="1" fill="var(--color-line)" />; }
+  if (kind === "via") return <circle cx={x} cy={y} r="3.5" stroke="var(--color-accent)" strokeOpacity="0.45" strokeWidth="1.5" fill="var(--color-bg)" />;
+  if (kind === "pad") { const s = small ? 5 : 7; return <rect x={x - s / 2} y={y - s / 2} width={s} height={s} rx="1" fill="var(--color-trace)" />; }
   return null;
 }
 
@@ -537,18 +548,18 @@ export function TraceField() {
     const pulses = !window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     let timer, lastW = 0;
     const draw = () => {
+      const start = performance.now();
       const W = document.documentElement.clientWidth;
       lastW = W;
       const H = Math.ceil(root.getBoundingClientRect().bottom + window.scrollY);
-      // Measure where revealed blocks will end up, not mid-slide.
-      const freeze = document.createElement("style");
-      freeze.textContent = "[data-reveal]{transform:none!important;transition:none!important}";
-      document.head.append(freeze);
       const obstacles = measureObstacles(ref.current);
-      freeze.remove();
       setBoard({ W, H, pulses, traces: routeTraces(W, H, obstacles, railLayout(W).width) });
+      performance.measure("trace-field", { start }); // visible in DevTools > Performance
     };
-    const schedule = () => { clearTimeout(timer); timer = setTimeout(draw, 300); };
+    // Measuring walks the page, so it waits for a quiet moment: 700ms
+    // after the last layout change, then the browser's next idle period.
+    const idle = window.requestIdleCallback ? cb => window.requestIdleCallback(cb, { timeout: 2000 }) : cb => setTimeout(cb, 0);
+    const schedule = () => { clearTimeout(timer); timer = setTimeout(() => idle(draw), 700); };
     schedule();
     document.fonts?.ready.then(schedule);
     const observer = typeof ResizeObserver === "function" ? new ResizeObserver(schedule) : null;
@@ -567,7 +578,7 @@ export function TraceField() {
           {board.traces.map((t, i) => (
             <g key={i}>
               {t.lanes.map((lane, j) => (
-                <path key={j} d={pathOf(lane)} stroke="var(--color-line)" strokeWidth={t.lanes.length > 1 ? 1.5 : 2} strokeLinejoin="round" strokeLinecap="round" />
+                <path key={j} d={pathOf(lane)} stroke="var(--color-trace)" strokeWidth={t.lanes.length > 1 ? 1.5 : 2} strokeLinejoin="round" strokeLinecap="round" />
               ))}
               {board.pulses && t.pulse && (
                 <path d={pathOf(t.lanes[0])} pathLength="100" className="pcb-pulse" stroke="var(--color-accent)" strokeWidth="1.8" strokeLinecap="round" opacity="0.45" style={{ "--dur": `${12 + (i % 5) * 2}s`, "--delay": `${-(i % 7) * 1.7}s` }} />

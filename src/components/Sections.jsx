@@ -1,8 +1,8 @@
 import { useEffect, useMemo, useState } from "react";
-import { AnimatePresence, motion } from "motion/react";
+import { AnimatePresence, m } from "motion/react";
 import { ArrowUpRight, BadgeCheck, ChevronDown, ChevronLeft, ChevronRight, Images, Maximize2, Play, X } from "lucide-react";
 import { DataIcon, Flag } from "./icons";
-import { ChipCard, Reveal, Section, SectionHeading, TerminalWindow } from "./ui";
+import { ChipCard, Picture, Reveal, Section, SectionHeading, TerminalWindow } from "./ui";
 
 const pad = n => String(n).padStart(2, "0");
 
@@ -136,7 +136,7 @@ function SkillStack({ skills }) {
       <div className="relative">
         {/* Bus line with a travelling pulse. */}
         <div aria-hidden="true" className="absolute top-0 bottom-0 -left-[17px] w-px bg-gradient-to-b from-accent-2/70 via-accent/50 to-accent/70 sm:-left-[25px]">
-          <motion.span
+          <m.span
             className="absolute -left-[3px] size-[7px] rounded-full bg-accent shadow-[0_0_12px_var(--color-accent)]"
             initial={{ top: "100%" }}
             animate={{ top: "0%" }}
@@ -199,7 +199,7 @@ function SkillStack({ skills }) {
 // Every photo of an item: the main `image` first, then its `gallery`. Each is
 // { src, caption, alt, illustration }.
 const photosOf = item => [
-  ...(item.image ? [{ src: item.image, caption: item.title, alt: item.imageAlt || item.title, illustration: item.illustration }] : []),
+  ...(item.image ? [{ src: item.image, caption: item.imageCaption || item.title, alt: item.imageAlt || item.title, illustration: item.illustration }] : []),
   ...(item.gallery ?? []).map(photo => ({ ...photo, alt: photo.alt || photo.caption })),
 ];
 
@@ -230,7 +230,7 @@ function Lightbox({ gallery, onClose, onMove }) {
   return (
     <AnimatePresence>
       {gallery && (
-        <motion.div
+        <m.div
           initial={{ opacity: 0 }}
           animate={{ opacity: 1 }}
           exit={{ opacity: 0 }}
@@ -240,7 +240,7 @@ function Lightbox({ gallery, onClose, onMove }) {
           aria-label={photo.illustration ? `${photo.caption} (illustration)` : photo.caption}
           className="fixed inset-0 z-[100] flex cursor-zoom-out flex-col items-center justify-center gap-4 bg-black/85 p-4 backdrop-blur-md sm:p-10"
         >
-          <motion.img
+          <m.img
             key={photo.src}
             initial={{ scale: 0.96, opacity: 0 }}
             animate={{ scale: 1, opacity: 1 }}
@@ -267,7 +267,7 @@ function Lightbox({ gallery, onClose, onMove }) {
           <button onClick={onClose} aria-label="Close preview" className="absolute top-5 right-5 grid size-10 place-items-center rounded-[4px] bg-white/10 text-white hover:bg-white/20">
             <X size={18} />
           </button>
-        </motion.div>
+        </m.div>
       )}
     </AnimatePresence>
   );
@@ -294,7 +294,7 @@ function Thumbs({ photos, onOpen, className = "" }) {
           aria-label={`View ${photo.illustration ? "illustration" : "photo"}: ${photo.caption}`}
           className="relative h-14 w-20 shrink-0 cursor-zoom-in overflow-hidden rounded-[4px] border border-line transition-colors hover:border-accent/70 sm:h-16 sm:w-24"
         >
-          <img src={photo.src} alt="" loading="lazy" className="size-full object-cover" />
+          <Picture src={photo.src} sizes="120px" loading="lazy" className="size-full object-cover" />
           {photo.illustration && <IllustrationTag small />}
         </button>
       ))}
@@ -343,10 +343,10 @@ export function Projects({ section, projects, otherProjects }) {
               {project.image ? (
                 <button
                   onClick={() => open(photos)}
-                  className={`relative block w-full flex-1 cursor-zoom-in overflow-hidden bg-surface-2 aspect-[16/10] ${layout.aspect}`}
+                  className={`relative block w-full flex-1 cursor-zoom-in overflow-hidden bg-surface-2 ${project.imageAspect || `aspect-[16/10] ${layout.aspect}`}`}
                   aria-label={`Enlarge image of ${project.title}`}
                 >
-                  <img src={project.image} alt={photos[0].alt} loading="lazy" className={`size-full transition-transform duration-700 ease-out group-hover:scale-105 ${project.imageFit === "contain" ? "bg-white object-contain p-4" : "object-cover"}`} />
+                  <Picture src={project.image} sizes="(min-width: 1024px) 60vw, 100vw" alt={photos[0].alt} loading="lazy" className={`size-full transition-transform duration-700 ease-out group-hover:scale-105 ${project.imageFit === "contain" ? "bg-white object-contain p-4" : "object-cover"}`} />
                   <div aria-hidden="true" className="scanlines pointer-events-none absolute inset-0 opacity-30" />
                   {project.illustration && <IllustrationTag />}
                   <span className="absolute right-3 bottom-3 grid size-8 place-items-center rounded-[4px] bg-black/60 text-white opacity-0 backdrop-blur transition-opacity group-hover:opacity-100">
@@ -365,15 +365,24 @@ export function Projects({ section, projects, otherProjects }) {
               )}
               <Thumbs photos={photos} onOpen={index => open(photos, index)} />
               <div className="flex flex-col border-t border-line p-5 sm:p-6">
-                {project.award && (() => {
-                  const cls = "mb-3 inline-flex w-fit items-center gap-1.5 rounded-[3px] border border-yellow-500/30 bg-yellow-500/10 px-2 py-0.5 font-mono text-[11px] text-yellow-800 dark:text-yellow-300";
-                  const body = <><DataIcon name="trophy" size={12} /> {project.award}</>;
-                  return project.awardUrl ? (
-                    <a href={project.awardUrl} target="_blank" rel="noreferrer" className={`${cls} transition-colors hover:border-yellow-500/60`}>
-                      {body} <ArrowUpRight size={11} />
-                    </a>
-                  ) : <p className={cls}>{body}</p>;
-                })()}
+                {(project.award || project.video) && (
+                  <div className="mb-3 flex flex-wrap gap-2">
+                    {project.award && (() => {
+                      const cls = "inline-flex w-fit items-center gap-1.5 rounded-[3px] border border-yellow-500/30 bg-yellow-500/10 px-2 py-0.5 font-mono text-[11px] text-yellow-800 dark:text-yellow-300";
+                      const body = <><DataIcon name="trophy" size={12} /> {project.award}</>;
+                      return project.awardUrl ? (
+                        <a href={project.awardUrl} target="_blank" rel="noreferrer" className={`${cls} transition-colors hover:border-yellow-500/60`}>
+                          {body} <ArrowUpRight size={11} />
+                        </a>
+                      ) : <p className={cls}>{body}</p>;
+                    })()}
+                    {project.video && (
+                      <a href={project.video.href} target="_blank" rel="noreferrer" className="inline-flex w-fit items-center gap-1.5 rounded-[3px] border border-line bg-surface-2 px-2 py-0.5 font-mono text-[11px] text-fg transition-colors hover:border-accent/60">
+                        <Play size={11} className="shrink-0 fill-current text-accent" /> {project.video.label} <ArrowUpRight size={11} className="shrink-0" />
+                      </a>
+                    )}
+                  </div>
+                )}
                 <p className="mb-2 font-mono text-xs text-accent">{project.subtitle}</p>
                 <h3 className="text-xl font-semibold">{project.title}</h3>
                 <p className="mt-2.5 mb-5 text-[15px] text-muted">{project.description}</p>
@@ -401,8 +410,8 @@ export function Projects({ section, projects, otherProjects }) {
                       className="relative -mx-5 -mt-5 mb-4 block aspect-[16/9] w-[calc(100%+2.5rem)] cursor-zoom-in overflow-hidden border-b border-line bg-surface-2"
                     >
                       {/* Whole photo over a blurred copy of itself, so portrait shots aren't cropped. */}
-                      <img src={project.image} alt="" aria-hidden="true" loading="lazy" className="absolute inset-0 size-full scale-110 object-cover opacity-40 blur-xl" />
-                      <img src={project.image} alt={project.imageAlt || project.title} loading="lazy" className="relative size-full object-contain transition-transform duration-700 group-hover:scale-105" />
+                      <Picture src={project.image} sizes="400px" aria-hidden="true" loading="lazy" className="absolute inset-0 size-full scale-110 object-cover opacity-40 blur-xl" />
+                      <Picture src={project.image} sizes="(min-width: 1024px) 33vw, (min-width: 640px) 50vw, 100vw" alt={project.imageAlt || project.title} loading="lazy" className="relative size-full object-contain transition-transform duration-700 group-hover:scale-105" />
                       {project.illustration && <IllustrationTag />}
                       {photosOf(project).length > 1 && (
                         <span className="absolute top-2.5 left-2.5 inline-flex items-center gap-1.5 rounded-[4px] bg-black/80 px-2 py-1 font-mono text-[11px] text-white">
@@ -685,7 +694,7 @@ function CertDisplay({ cert: c, slot, onOpen }) {
             aria-label={`View certificate: ${c.name}`}
             className="relative block aspect-[1.414] w-full cursor-zoom-in overflow-hidden rounded-[3px] bg-white"
           >
-            <img src={c.image} alt={`${c.name} certificate`} loading="lazy" className="size-full object-contain transition-transform duration-500 group-hover:scale-[1.02]" />
+            <Picture src={c.image} sizes="(min-width: 1024px) 50vw, 100vw" alt={`${c.name} certificate`} loading="lazy" className="size-full object-contain transition-transform duration-500 group-hover:scale-[1.02]" />
             <span aria-hidden="true" className="pointer-events-none absolute inset-0 bg-gradient-to-br from-white/15 via-transparent to-transparent" />
             <span aria-hidden="true" className="absolute right-2 bottom-2 grid size-8 place-items-center rounded-[3px] bg-black/70 text-white opacity-0 transition-opacity group-hover:opacity-100">
               <Maximize2 size={14} />
@@ -734,7 +743,7 @@ export function Achievements({ achievements, certifications }) {
                   aria-label={`View photo: ${a.title}`}
                   className="relative size-16 shrink-0 cursor-zoom-in overflow-hidden rounded-[4px] border border-accent/50 shadow-[0_0_18px_-6px_var(--color-accent)] transition-transform hover:scale-105"
                 >
-                  <img src={a.image} alt={a.imageAlt || a.title} loading="lazy" className="size-full object-cover" />
+                  <Picture src={a.image} sizes="160px" alt={a.imageAlt || a.title} loading="lazy" className="size-full object-cover" />
                   {a.illustration && <IllustrationTag small />}
                   {photosOf(a).length > 1 && (
                     <span className="absolute right-0.5 bottom-0.5 rounded-[3px] bg-black/80 px-1 font-mono text-[9px] text-white">+{photosOf(a).length - 1}</span>
@@ -808,14 +817,14 @@ function PublicationCard({ paper, number }) {
           </button>
           <AnimatePresence initial={false}>
             {open && (
-              <motion.p
+              <m.p
                 initial={{ height: 0, opacity: 0 }}
                 animate={{ height: "auto", opacity: 1 }}
                 exit={{ height: 0, opacity: 0 }}
                 className="overflow-hidden text-sm leading-relaxed text-muted"
               >
                 <span className="block pt-3">{paper.abstract}</span>
-              </motion.p>
+              </m.p>
             )}
           </AnimatePresence>
         </div>
@@ -929,8 +938,9 @@ function FrameBoard({ item, index, onOpen }) {
         <span>/dev/video{index}</span>
       </span>
       <span className={`relative block aspect-[4/3] overflow-hidden rounded-[3px] border border-line ${contain ? "bg-white" : "bg-surface-2"}`}>
-        <img
+        <Picture
           src={item.src}
+          sizes="(min-width: 1024px) 33vw, (min-width: 640px) 50vw, 100vw"
           alt={item.alt || item.caption}
           loading="lazy"
           className={`size-full transition-transform duration-500 group-hover:scale-[1.04] ${contain ? "object-contain p-2" : "object-cover"}`}
@@ -998,18 +1008,18 @@ export function Gallery({ projects, otherProjects, achievements, certifications 
               onClick={() => pick(t.id)}
               className={`relative rounded-[4px] px-3 py-1.5 transition-colors ${tab === t.id ? "text-on-accent" : "text-muted hover:text-fg"}`}
             >
-              {tab === t.id && <motion.span layoutId="gallery-tab" className="absolute inset-0 rounded-[4px] bg-accent" transition={{ type: "spring", stiffness: 400, damping: 35 }} />}
+              {tab === t.id && <m.span layoutId="gallery-tab" className="absolute inset-0 rounded-[4px] bg-accent" transition={{ type: "spring", stiffness: 400, damping: 35 }} />}
               <span className="relative">{t.label} <span className={tab === t.id ? "" : "text-subtle"}>{String(count(t.id)).padStart(2, "0")}</span></span>
             </button>
           ))}
         </div>
       </Reveal>
 
-      <motion.div key={tab} initial={switched ? { opacity: 0, y: 12 } : false} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.4 }} className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
+      <m.div key={tab} initial={switched ? { opacity: 0, y: 12 } : false} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.4 }} className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
         {visible.map((item, i) => (
           <FrameBoard key={item.src} item={item} index={items.indexOf(item)} onOpen={() => open(shown, i)} />
         ))}
-      </motion.div>
+      </m.div>
 
       {rest > 0 && (
         <div className="mt-8 flex items-center gap-4">

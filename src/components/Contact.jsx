@@ -1,5 +1,5 @@
 import { useMemo, useRef, useState } from "react";
-import { AnimatePresence, motion } from "motion/react";
+import { AnimatePresence, m } from "motion/react";
 import { ArrowUpRight, CircleAlert, CircleCheck, Download, LoaderCircle, Mail, Send } from "lucide-react";
 import { GithubIcon, LinkedinIcon, YoutubeIcon } from "./icons";
 import { ChipCard, Reveal, SdShell, Section, SectionHeading, TerminalWindow } from "./ui";
@@ -278,7 +278,7 @@ export function Contact({ contact, socialLinks, person, user, cv }) {
                 </button>
                 <AnimatePresence>
                   {["success", "error", "invalid"].includes(status.type) && (
-                    <motion.div
+                    <m.div
                       key={status.type}
                       role={status.type === "success" ? "status" : "alert"}
                       initial={{ opacity: 0, y: -6 }}
@@ -302,7 +302,7 @@ export function Contact({ contact, socialLinks, person, user, cv }) {
                           </a>
                         </div>
                       )}
-                    </motion.div>
+                    </m.div>
                   )}
                 </AnimatePresence>
               </form>

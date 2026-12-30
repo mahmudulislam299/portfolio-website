@@ -2,6 +2,64 @@
 
 Development log for the portfolio. Newest entries first.
 
+## 2026-12-30 — theCUBE interview link on Keocam, real PraniSheba Bolus photo
+
+- Keocam card: a new "watch" badge beside the Best of MWC 2025 award links to theCUBE's MWC25 interview, "Brian Pemberton MWC25 Barcelona" (SiliconANGLE theCUBE). It opens at 8:50 (`&t=530s`), where the client CEO talks about the team.
+  - The owner confirmed that Brian Pemberton is the CEO of Keotech.
+  - The badge reads "Keotech CEO Brian Pemberton on the team · theCUBE, MWC 2025 (8:50)". It's a plain link, not an embedded player, so no YouTube scripts load.
+  - The badge comes from a new optional `video: { href, label }` field (`src/portfolioData.js`, `src/components/Sections.jsx`).
+- PraniSheba Bolus card: the owner's real photo of the bolus casing next to a five-taka coin for scale (`/images/pranisheba-bolus.webp`).
+  - The portrait original was rotated 90° so the casing lies flat and "FIVE TAKA" reads upright, then cropped to the content.
+  - The card uses `imageAspect: "aspect-[17/10]"`, so nothing is cut off at any width.
+  - The original is kept as `assets-originals/pranisheba-bolus-original.jpeg`. The photo also appears in the Gallery, which now has 16 photos.
+- `imageAspect` now replaces the card's image aspect at every width, not only on phones (`Sections.jsx`). Keocam's `aspect-[11/5]` is almost the same as the 16:7 it had on desktop.
+- `CLAUDE.md` and `AGENTS.md` describe `video` and the wider `imageAspect`.
+- Checked:
+  - Both cards at 1440 dark and 390 light; the video link points to `OFqDnWFVg7A&t=530s`.
+  - 0 hydration errors.
+  - No overflow at any of the 8 widths.
+  - Trace clearance: at least 12px at 390 and 18.9px at 1440.
+- Owner action: if you'd like a short quote from the interview on the card, send the exact words said at 8:50.
+
+## 2026-12-30 — Real Keocam photo, brighter traces, faster site everywhere
+
+- Keocam's main image is now the owner's real photo, taken from theCUBE's live coverage of MWC 2025 in Barcelona: three Keocam units on a table.
+  - The broadcast banner at the bottom was cropped off; the untouched frame is kept as `assets-originals/keocam-mwc-2025-broadcast-frame.png`.
+  - The old render moved into the card's gallery, labelled "Illustration".
+  - The lightbox caption credits the source, through a new optional `imageCaption`. A new optional `imageAspect` keeps the photo's own shape on phones, so the outer cameras aren't cut off.
+  - Files: `src/portfolioData.js`, `src/components/Sections.jsx`.
+- PCB traces are a bit more visible (owner request). A new `--color-trace` token mixes 10% of the accent into the line colour, vias are a little stronger (0.45, was 0.4), and the rails went from 50% to 60% opacity. A first try at 24% accent, 0.6 vias and 70% rails was too strong for the owner. The trace field still keeps clear of all content (`src/index.css`, `src/components/Hardware.jsx`).
+- Performance:
+  - **Images.** `public/` held 38 MB, including 6–9 MB PNG renders and an 882 KB hero photo with no caching.
+    - The new `npm run images` (`scripts/optimize-images.js`, using `sharp`) turns the originals in `assets-originals/images/` into AVIF and WebP, at most 1600px wide plus an 800px copy, in `public/images/`. It records the sizes in `src/images.json`.
+    - A new `Picture` component (`src/components/ui.jsx`) serves AVIF with a WebP fallback, a srcset sized for each use, and width and height.
+    - The hero photo is now 22 KB and the largest render about 106 KB. `public/` is 3.3 MB, and the deployed `dist/` went from 39 MB to 4.7 MB.
+    - The originals and six unused files moved to `assets-originals/` (local only, ignored by git and Vercel): the old certificates, the bolus photos, `myphoto_lkj.jpeg` and `prianisheba_basestation.png`.
+  - **Fonts** are self-hosted with Fontsource variable fonts (`src/main.jsx`, `src/index.css`). The render-blocking Google Fonts stylesheet and its two extra connections are gone (`index.html`).
+  - **Motion** now loads through `LazyMotion` with `m` components. Its features (`src/motionFeatures.js`, 35 KB gzipped) load after first paint, and the main bundle fell from 148 to 131 KB gzipped (`src/App.jsx`, all components).
+  - **Hydration** works section by section: React 19 `<Suspense>` boundaries around the below-the-fold sections let React hydrate in smaller units (`src/App.jsx`).
+  - **Trace field.** One tree walk that skips the insides of cards and images, run in an idle callback 700ms after layout changes, with no forced style recalculation. On a 4× throttled phone this went from 6 passes of about 160ms on load to 2 passes of 24–39ms.
+  - **Caching.** `vercel.json` now caches `/assets/*` (hashed) for a year as immutable, and `/images/*` for a week with stale-while-revalidate. Before, every file was revalidated on every visit.
+- Lighthouse (local production build, before → after):
+
+  | | Score | FCP | LCP | TBT | CLS | Bytes |
+  |---|---|---|---|---|---|---|
+  | Mobile (median of 3) | 63 → 94 | 2.3 → 1.1 s | 7.7 → 3.0 s | 390 → 80 ms | 0 → 0 | 1.2 MB → 378 KB |
+  | Desktop | — → 100 | 0.5 s | 0.8 s | 20 ms | 0 | |
+
+- Checked:
+  - 0 hydration errors (1440 dark/blueprint, 390 light/phosphor).
+  - JavaScript off: 229 text blocks, 0 hidden.
+  - Reduced motion: 0 animations.
+  - No overflow from 360 to 1920px.
+  - Trace clearance: at least 12.6px on phones and 16px or more from 768px.
+  - Lightbox, prev/next, Esc, gallery tabs and the mobile menu all work after the Motion change, with 0 console errors.
+  - The dev server renders with the new fonts and images.
+- Owner notes:
+  - The MWC frame has a lavender cast from the studio lighting, which the encoding keeps faithfully; supply a colour-corrected copy if wanted.
+  - To add a photo, drop the original into `assets-originals/images/`, run `npm run images`, and use `/images/<name>.webp` in the data file.
+  - Still needed: the CV PDF, and real photos of the VuAI product, telecom battery, Tespack router and IP camera.
+
 ## 2026-12-30 — PCB traces across the whole page
 
 - New `TraceField` in `src/components/Hardware.jsx`, mounted in `src/App.jsx`, so copper tracks now run across the whole page, not only in the side rails (owner request).

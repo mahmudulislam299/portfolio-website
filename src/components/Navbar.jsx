@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from "react";
-import { AnimatePresence, motion, useScroll, useSpring } from "motion/react";
+import { AnimatePresence, m, useScroll, useSpring } from "motion/react";
 import { Menu, Moon, Palette, Sun, X } from "lucide-react";
 
 function useActiveSection(ids) {
@@ -96,7 +96,7 @@ function SkinMenu() {
       </button>
       <AnimatePresence>
         {open && (
-          <motion.ul
+          <m.ul
             role="menu"
             initial={{ opacity: 0, y: -6 }}
             animate={{ opacity: 1, y: 0 }}
@@ -124,7 +124,7 @@ function SkinMenu() {
                 </button>
               </li>
             ))}
-          </motion.ul>
+          </m.ul>
         )}
       </AnimatePresence>
     </div>
@@ -166,7 +166,7 @@ export default function Navbar({ person, navigation }) {
                 <span className="text-subtle">./</span>{id.toLowerCase()}
               </a>
               {active === id && (
-                <motion.span layoutId="nav-active" className="absolute inset-x-2 -bottom-px 2xl:inset-x-3 h-px bg-accent shadow-[0_0_10px_var(--color-accent)]" transition={{ type: "spring", stiffness: 400, damping: 35 }} />
+                <m.span layoutId="nav-active" className="absolute inset-x-2 -bottom-px 2xl:inset-x-3 h-px bg-accent shadow-[0_0_10px_var(--color-accent)]" transition={{ type: "spring", stiffness: 400, damping: 35 }} />
               )}
             </li>
           ))}
@@ -180,9 +180,9 @@ export default function Navbar({ person, navigation }) {
             className="grid size-9 place-items-center rounded-[4px] text-muted transition-colors hover:bg-surface-2 hover:text-accent"
           >
             <AnimatePresence mode="wait" initial={false}>
-              <motion.span key={dark ? "sun" : "moon"} initial={{ rotate: -90, opacity: 0 }} animate={{ rotate: 0, opacity: 1 }} exit={{ rotate: 90, opacity: 0 }} transition={{ duration: 0.2 }}>
+              <m.span key={dark ? "sun" : "moon"} initial={{ rotate: -90, opacity: 0 }} animate={{ rotate: 0, opacity: 1 }} exit={{ rotate: 90, opacity: 0 }} transition={{ duration: 0.2 }}>
                 {dark ? <Sun size={17} /> : <Moon size={17} />}
-              </motion.span>
+              </m.span>
             </AnimatePresence>
           </button>
           <button onClick={() => setOpen(!open)} aria-label="Toggle menu" aria-expanded={open} className="grid size-9 place-items-center rounded-[4px] text-muted hover:bg-surface-2 hover:text-fg xl:hidden">
@@ -190,11 +190,11 @@ export default function Navbar({ person, navigation }) {
           </button>
         </div>
       </nav>
-      <motion.div style={{ scaleX: progress }} className="absolute inset-x-0 -bottom-px h-px origin-left bg-accent shadow-[0_0_8px_var(--color-accent)]" />
+      <m.div style={{ scaleX: progress }} className="absolute inset-x-0 -bottom-px h-px origin-left bg-accent shadow-[0_0_8px_var(--color-accent)]" />
 
       <AnimatePresence>
         {open && (
-          <motion.ul
+          <m.ul
             initial={{ height: 0, opacity: 0 }}
             animate={{ height: "auto", opacity: 1 }}
             exit={{ height: 0, opacity: 0 }}
@@ -207,7 +207,7 @@ export default function Navbar({ person, navigation }) {
                 </a>
               </li>
             ))}
-          </motion.ul>
+          </m.ul>
         )}
       </AnimatePresence>
     </header>

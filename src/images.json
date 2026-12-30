@@ -1,0 +1,137 @@
+{
+  "award-2018-project-competition-certificate": {
+    "width": 1286,
+    "height": 909,
+    "widths": [
+      800,
+      1286
+    ]
+  },
+  "award-2018-project-competition": {
+    "width": 1280,
+    "height": 853,
+    "widths": [
+      800,
+      1280
+    ]
+  },
+  "award-model-ship": {
+    "width": 1600,
+    "height": 900,
+    "widths": [
+      800,
+      1600
+    ]
+  },
+  "basis-award-2022": {
+    "width": 1080,
+    "height": 1080,
+    "widths": [
+      800,
+      1080
+    ]
+  },
+  "cert-azure-fundamentals": {
+    "width": 1286,
+    "height": 909,
+    "widths": [
+      800,
+      1286
+    ]
+  },
+  "cert-ccna": {
+    "width": 1287,
+    "height": 994,
+    "widths": [
+      800,
+      1287
+    ]
+  },
+  "keocam-mwc-2025": {
+    "width": 1197,
+    "height": 540,
+    "widths": [
+      800,
+      1197
+    ]
+  },
+  "keocam-render": {
+    "width": 1600,
+    "height": 900,
+    "widths": [
+      800,
+      1600
+    ]
+  },
+  "mahmudul-islam": {
+    "width": 1008,
+    "height": 1364,
+    "widths": [
+      800,
+      1008
+    ]
+  },
+  "pranisheba-basestation": {
+    "width": 1280,
+    "height": 603,
+    "widths": [
+      800,
+      1280
+    ]
+  },
+  "pranisheba-bolus": {
+    "width": 1600,
+    "height": 944,
+    "widths": [
+      800,
+      1600
+    ]
+  },
+  "pranisheba-prohori-production": {
+    "width": 960,
+    "height": 1280,
+    "widths": [
+      800,
+      960
+    ]
+  },
+  "pranisheba-prohori": {
+    "width": 1280,
+    "height": 1024,
+    "widths": [
+      800,
+      1280
+    ]
+  },
+  "telecom-battery-render": {
+    "width": 1600,
+    "height": 873,
+    "widths": [
+      800,
+      1600
+    ]
+  },
+  "tespack-router-render": {
+    "width": 1600,
+    "height": 893,
+    "widths": [
+      800,
+      1600
+    ]
+  },
+  "vuai-render": {
+    "width": 1600,
+    "height": 1200,
+    "widths": [
+      800,
+      1600
+    ]
+  },
+  "vuai-sensor-board": {
+    "width": 738,
+    "height": 740,
+    "widths": [
+      738
+    ]
+  }
+}

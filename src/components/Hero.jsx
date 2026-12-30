@@ -1,8 +1,9 @@
 import { useEffect, useState } from "react";
-import { AnimatePresence, motion } from "motion/react";
+import { AnimatePresence, m } from "motion/react";
 import { ArrowRight, Download, MapPin } from "lucide-react";
 import { GithubIcon, LinkedinIcon, YoutubeIcon } from "./icons";
 import { BootTerminal, Oscilloscope } from "./Hardware";
+import { Picture } from "./ui";
 
 const EASE = [0.16, 1, 0.3, 1];
 
@@ -18,7 +19,7 @@ function RotatingRole({ words, interval = 2600 }) {
   return (
     <span className="relative inline-grid h-[1.5em] overflow-hidden align-bottom">
       <AnimatePresence mode="popLayout" initial={false}>
-        <motion.span
+        <m.span
           key={words[index]}
           initial={{ y: "100%", opacity: 0 }}
           animate={{ y: 0, opacity: 1 }}
@@ -27,7 +28,7 @@ function RotatingRole({ words, interval = 2600 }) {
           className="glow whitespace-nowrap text-accent"
         >
           {toCommand(words[index])}
-        </motion.span>
+        </m.span>
       </AnimatePresence>
     </span>
   );
@@ -39,7 +40,7 @@ const enterDelay = i => ({ "--d": `${i * 0.05}s` });
 function CameraFeed({ src, alt }) {
   return (
     <div className="relative overflow-hidden rounded-md border border-line bg-surface-2">
-      <img src={src} alt={alt} fetchPriority="high" className="aspect-[4/5] w-full object-cover object-top" />
+      <Picture src={src} alt={alt} sizes="(min-width: 1024px) 420px, 92vw" fetchPriority="high" className="aspect-[4/5] w-full object-cover object-top" />
       <div aria-hidden="true" className="scanlines pointer-events-none absolute inset-0 opacity-40 dark:opacity-60" />
       <div aria-hidden="true" className="pointer-events-none absolute inset-x-0 top-0 h-1/4 animate-scan bg-gradient-to-b from-transparent via-accent/10 to-transparent" />
       <div aria-hidden="true" className="hud pointer-events-none absolute inset-3 [--l:22px]" />

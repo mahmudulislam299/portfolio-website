@@ -1,5 +1,24 @@
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
-import { motion, useMotionTemplate, useMotionValue } from "motion/react";
+import { m, useMotionTemplate, useMotionValue } from "motion/react";
+
+import images from "../images.json";
+
+// An optimised photo from public/images/ (made by `npm run images`): AVIF with a
+// WebP fallback, each at the sizes in src/images.json, plus width and height so
+// the browser reserves its space. `sizes` says how wide it shows, so phones
+// fetch the small copy. Any other src (logos, external URLs) renders as a plain <img>.
+export function Picture({ src, sizes = "100vw", alt = "", ...props }) {
+  const name = src?.match(/^\/images\/([a-z0-9-]+)\.webp$/)?.[1];
+  const info = name && images[name];
+  if (!info) return <img src={src} alt={alt} {...props} />;
+  const set = ext => info.widths.map(w => `/images/${name}${w === info.width ? "" : `-${w}`}.${ext} ${w}w`).join(", ");
+  return (
+    <picture className="contents">
+      <source type="image/avif" srcSet={set("avif")} sizes={sizes} />
+      <img src={src} srcSet={set("webp")} sizes={sizes} width={info.width} height={info.height} alt={alt} decoding="async" {...props} />
+    </picture>
+  );
+}
 
 const reducedMotion = () => window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
@@ -128,7 +147,7 @@ export function ChipCard({ children, className = "", innerClassName = "", pins =
       className={`group relative h-full min-w-0 rounded-md border border-line bg-surface transition-[border-color,transform] duration-300 hover:-translate-y-1 hover:border-accent/50 ${pins ? "ic" : ""} ${className}`}
       {...props}
     >
-      <motion.div aria-hidden="true" className="pointer-events-none absolute inset-0 rounded-md" style={{ background }} />
+      <m.div aria-hidden="true" className="pointer-events-none absolute inset-0 rounded-md" style={{ background }} />
       <div aria-hidden="true" className="hud pointer-events-none absolute -inset-px rounded-md opacity-0 transition-opacity duration-300 group-hover:opacity-100" />
       <div className={`relative h-full min-w-0 ${innerClassName}`}>{children}</div>
     </div>

@@ -5,9 +5,9 @@
 /* Semantic color tokens. Light mode is a "datasheet paper" look; .dark is the
    default terminal/PCB look and swaps the values below. */
 @theme {
-  --font-sans: "Inter", ui-sans-serif, system-ui, sans-serif;
-  --font-display: "Space Grotesk", "Inter", ui-sans-serif, sans-serif;
-  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
+  --font-sans: "Inter Variable", "Inter", ui-sans-serif, system-ui, sans-serif;
+  --font-display: "Space Grotesk Variable", "Space Grotesk", "Inter Variable", ui-sans-serif, sans-serif;
+  --font-mono: "JetBrains Mono Variable", "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
 
   --color-bg: #f3f5f0;
   --color-surface: #ffffff;
@@ -54,7 +54,7 @@
    scan sweep, iridescent cyan → violet → magenta gradients and a glowing grid
    floor. .theme-neo is the (icy) light variant; .dark.theme-neo the dark one. */
 .theme-neo {
-  --font-display: "Chakra Petch", "Space Grotesk", ui-sans-serif, sans-serif;
+  --font-display: "Chakra Petch", "Space Grotesk Variable", ui-sans-serif, sans-serif;
   --color-bg: #eaf6ff;
   --color-surface: rgb(255 255 255 / 0.72);
   --color-surface-2: rgb(214 238 255 / 0.7);
@@ -157,7 +157,7 @@
 /* "Blueprint" skin: the first blue skin, kept as an option. Flat blue and
    violet with a faint blueprint grid. */
 .theme-blueprint {
-  --font-display: "Chakra Petch", "Space Grotesk", ui-sans-serif, sans-serif;
+  --font-display: "Chakra Petch", "Space Grotesk Variable", ui-sans-serif, sans-serif;
   --color-bg: #f1f4fb;
   --color-surface: #ffffff;
   --color-surface-2: #e5ebf7;
@@ -238,6 +238,12 @@
 .dark.theme-phosphor h1,
 .dark.theme-phosphor h2 {
   text-shadow: 0 0 20px rgb(255 176 0 / 0.3);
+}
+
+:root {
+  /* Copper traces (rails and the page-wide trace field): the line colour with a
+     little of the accent mixed in, so they read clearly but stay behind the text. */
+  --color-trace: color-mix(in oklab, var(--color-accent) 10%, var(--color-line));
 }
 
 @layer base {
