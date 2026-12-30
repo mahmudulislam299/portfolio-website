@@ -22,14 +22,30 @@ function crc16(text) {
 }
 
 // A form field: the visible label wraps its input, so the two are associated.
-function Field({ label, children, className = "" }) {
+// `error` shows under the input; give the input aria-describedby={errorId(name)}.
+const errorId = name => `contact-${name}-error`;
+function Field({ label, name, error, children, className = "" }) {
   return (
     <label className={`grid gap-1.5 ${className}`}>
       <span className="font-sans text-sm font-medium text-muted">{label}</span>
       {children}
+      {error && <span id={errorId(name)} className="font-sans text-[13px] text-red-700 dark:text-red-400">{error}</span>}
     </label>
   );
 }
+
+const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+// Field-level problems with the form, keyed by field name. Empty when it can be sent.
+function validate({ name, email, message }) {
+  const errors = {};
+  if (!name.trim()) errors.name = "Please enter your name.";
+  if (!email.trim()) errors.email = "Please enter your email address, so I can reply.";
+  else if (!EMAIL_RE.test(email.trim())) errors.email = "That email address doesn't look right. Check it for typos.";
+  if (!message.trim()) errors.message = "Please write a message.";
+  return errors;
+}
+
+const SEND_TIMEOUT_MS = 15000;
 
 // Lets a long address wrap after the "@" on narrow screens instead of mid-word.
 const breakAfterAt = value => {
@@ -45,7 +61,7 @@ function Connector({ pins }) {
         <span><span className="text-accent">J1</span> · CONTACT_HEADER</span>
         <span>{pins.length}-pin · 2.54mm</span>
       </div>
-      <ul className="relative flex flex-1 flex-col justify-evenly py-2">
+      <ul className="relative flex flex-1 flex-col py-2">
         {/* The header's spine: every pin's pad sits on it. */}
         <span aria-hidden="true" className="absolute top-4 bottom-4 left-[29px] w-px bg-line" />
         {pins.map(({ label, value, href, Icon, brand }, i) => (
@@ -116,6 +132,7 @@ function Interrupts({ topics, onPick }) {
 export function Contact({ contact, socialLinks, person, user, cv }) {
   const [form, setForm] = useState(EMPTY_FORM);
   const [status, setStatus] = useState({ type: "idle", message: "" });
+  const [errors, setErrors] = useState({});
   const formRef = useRef(null);
   const email = socialLinks.find(link => link.label === "Email");
 
@@ -138,7 +155,13 @@ export function Contact({ contact, socialLinks, person, user, cv }) {
     return `${email.href}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
   };
 
-  const onChange = e => setForm(current => ({ ...current, [e.target.name]: e.target.value }));
+  const onChange = e => {
+    const { name, value } = e.target;
+    setForm(current => ({ ...current, [name]: value }));
+    if (errors[name]) setErrors(current => ({ ...current, [name]: undefined }));
+  };
+  // Props that tie an input to its error message.
+  const invalid = name => (errors[name] ? { "aria-invalid": true, "aria-describedby": errorId(name) } : {});
 
   const pickTopic = title => {
     setForm(current => ({ ...current, subject: title }));
@@ -146,31 +169,43 @@ export function Contact({ contact, socialLinks, person, user, cv }) {
     formRef.current?.querySelector("textarea")?.focus({ preventScroll: true });
   };
 
+  // Validate, then POST to FormSubmit. Three outcomes, each with a visible message:
+  // field errors (nothing sent), success, or failure (with the email address as a backup).
   const onSubmit = async e => {
     e.preventDefault();
+    const found = validate(form);
+    setErrors(found);
+    const first = ["name", "email", "message"].find(k => found[k]);
+    if (first) {
+      setStatus({ type: "invalid", message: "Your message wasn't sent. Please fix the highlighted fields." });
+      formRef.current?.querySelector(`[name="${first}"]`)?.focus();
+      return;
+    }
     const name = form.name.trim();
     const from = form.email.trim();
     const subject = form.subject.trim() || "Portfolio contact";
     const message = form.message.trim();
-    if (!name || !from || !message) {
-      setStatus({ type: "error", message: "Please add your name, email and message." });
-      return;
-    }
 
     setStatus({ type: "sending", message: "Sending your message…" });
+    const controller = new AbortController();
+    const timer = setTimeout(() => controller.abort(), SEND_TIMEOUT_MS);
     try {
       const res = await fetch(`https://formsubmit.co/ajax/${email.value}`, {
         method: "POST",
         headers: { "Content-Type": "application/json", Accept: "application/json" },
         body: JSON.stringify({ name, email: from, subject, message, _subject: subject, _template: "table", _captcha: "false" }),
+        signal: controller.signal,
       });
       const data = await res.json().catch(() => ({}));
-      // FormSubmit answers 200 with success "false" when it rejects a message.
-      if (!res.ok || String(data.success) === "false") throw new Error(data.message || "Message send failed");
+      // FormSubmit answers 200 with success "false" when it rejects a message
+      // (for example while the form is waiting for its one-time activation).
+      if (!res.ok || String(data.success) === "false") throw new Error(data.message || `HTTP ${res.status}`);
       setForm(EMPTY_FORM);
-      setStatus({ type: "success", message: "Message sent — thanks for reaching out!" });
+      setStatus({ type: "success", message: `Message sent. Thanks, ${name}! I'll reply to ${from}.` });
     } catch {
-      setStatus({ type: "error", fallback: true, message: "Couldn't reach the mail relay right now. Your message is still here — send it from your mail app instead:" });
+      setStatus({ type: "error", message: "Your message couldn't be sent: the mail service didn't respond. It's still in the form, so nothing is lost." });
+    } finally {
+      clearTimeout(timer);
     }
   };
 
@@ -179,9 +214,9 @@ export function Contact({ contact, socialLinks, person, user, cv }) {
   return (
     <Section id="Contact">
       <SectionHeading index={8} label="Contact" title="Let's build" highlight="something great." description={contact.description} />
-      <div className="grid grid-cols-1 gap-10 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.15fr)] lg:gap-14">
+      <div className="grid grid-cols-1 items-start gap-10 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.15fr)] lg:gap-14">
         <Reveal className="flex min-w-0 flex-col gap-4">
-          <div className="flex-1"><Connector pins={pins} /></div>
+          <Connector pins={pins} />
           <div className="flex flex-wrap items-center gap-x-4 gap-y-1 rounded-md border border-line bg-surface/60 px-4 py-3 font-mono text-[11px] text-subtle">
             <span className="flex items-center gap-2 text-accent">
               <span className="size-1.5 animate-pulse rounded-full bg-accent shadow-[0_0_8px_var(--color-accent)]" />
@@ -207,21 +242,21 @@ export function Contact({ contact, socialLinks, person, user, cv }) {
             </span>
             <div className="send-ring rounded-[7px] p-px">
             <TerminalWindow title={`~/${user} — send_message.sh`} className="border-0" bodyClassName="p-5 pt-7 sm:p-6 sm:pt-8">
-              <form onSubmit={onSubmit}>
+              <form onSubmit={onSubmit} noValidate>
                 <p className="mb-1"><span className="text-accent-2">$</span> ./send_message.sh <span className="text-subtle">--to {user}</span></p>
                 <p className="mb-5 font-sans text-[15px] text-muted">Have a board to bring up, a product to ship or a role to fill? Drop a message and I'll get back to you.</p>
                 <div className="grid gap-4 sm:grid-cols-2">
-                  <Field label="Name">
-                    <input name="name" value={form.name} onChange={onChange} required placeholder="Your name" className={inputClass} />
+                  <Field label="Name" name="name" error={errors.name}>
+                    <input name="name" autoComplete="name" value={form.name} onChange={onChange} required {...invalid("name")} placeholder="Your name" className={inputClass} />
                   </Field>
-                  <Field label="Email">
-                    <input name="email" type="email" value={form.email} onChange={onChange} required placeholder="you@company.com" className={inputClass} />
+                  <Field label="Email" name="email" error={errors.email}>
+                    <input name="email" type="email" autoComplete="email" value={form.email} onChange={onChange} required {...invalid("email")} placeholder="you@company.com" className={inputClass} />
                   </Field>
                   <Field label="Subject" className="sm:col-span-2">
                     <input name="subject" value={form.subject} onChange={onChange} placeholder="Job opportunity, project inquiry…" className={inputClass} />
                   </Field>
-                  <Field label="Message" className="sm:col-span-2">
-                    <textarea name="message" rows={5} value={form.message} onChange={onChange} required placeholder="Tell me about your board, product or role…" className={`${inputClass} resize-y`} />
+                  <Field label="Message" name="message" error={errors.message} className="sm:col-span-2">
+                    <textarea name="message" rows={5} value={form.message} onChange={onChange} required {...invalid("message")} placeholder="Tell me about your board, product or role…" className={`${inputClass} resize-y`} />
                   </Field>
                 </div>
 
@@ -242,22 +277,30 @@ export function Contact({ contact, socialLinks, person, user, cv }) {
                   {sending ? "Sending…" : "Send message"}
                 </button>
                 <AnimatePresence>
-                  {(status.type === "success" || status.type === "error") && (
+                  {["success", "error", "invalid"].includes(status.type) && (
                     <motion.div
-                      role="status"
+                      key={status.type}
+                      role={status.type === "success" ? "status" : "alert"}
                       initial={{ opacity: 0, y: -6 }}
                       animate={{ opacity: 1, y: 0 }}
                       exit={{ opacity: 0 }}
-                      className={`mt-4 text-sm ${status.type === "success" ? "text-accent" : "text-red-600 dark:text-red-400"}`}
+                      className={`mt-4 font-sans text-sm ${status.type === "success" ? "text-accent" : "text-red-700 dark:text-red-400"}`}
                     >
                       <p className="flex items-start gap-2">
                         {status.type === "success" ? <CircleCheck size={16} className="mt-0.5 shrink-0" /> : <CircleAlert size={16} className="mt-0.5 shrink-0" />}
-                        <span>{status.type === "success" ? "[  OK  ] " : "[ FAIL ] "}{status.message}</span>
+                        <span>{status.message}</span>
                       </p>
-                      {status.fallback && (
-                        <a href={mailtoHref()} className="mt-3 inline-flex items-center gap-2 rounded-[4px] border border-accent/60 px-3.5 py-2 font-mono text-xs text-accent transition-colors hover:bg-accent hover:text-on-accent">
-                          <Mail size={14} /> open in mail app
-                        </a>
+                      {status.type === "error" && (
+                        <div className="mt-3 rounded-[4px] border border-line bg-surface-2/60 p-3 text-fg">
+                          <p>
+                            Please email me directly at{" "}
+                            <a href={email.href} className="font-semibold text-accent underline underline-offset-2">{email.value}</a>
+                            , or open your message in your mail app:
+                          </p>
+                          <a href={mailtoHref()} className="mt-2.5 inline-flex items-center gap-2 rounded-[4px] border border-accent/60 px-3.5 py-2 font-mono text-xs text-accent transition-colors hover:bg-accent hover:text-on-accent">
+                            <Mail size={14} /> open in mail app
+                          </a>
+                        </div>
                       )}
                     </motion.div>
                   )}

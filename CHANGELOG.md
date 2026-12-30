@@ -51,6 +51,22 @@ Development log for the portfolio. Newest entries first.
   | phosphor light | 3.83 → 4.84 | 3.81 → 4.74 | 4.60 → 5.44 |
 
   `muted` already passed (6.4 or more everywhere) and is unchanged (`src/index.css`, `src/components/Sections.jsx`).
+- Contact form (task 11). The submit path validates, POSTs JSON to `https://formsubmit.co/ajax/<email>`, and treats a non-2xx response or `success: "false"` as a failure.
+  - The form now does its own validation (`noValidate`): name, email (format checked) and message each get a plain message under the field, linked with `aria-invalid` and `aria-describedby`, and focus moves to the first problem.
+  - A 15s timeout stops a hung request from leaving "Sending…" up forever.
+  - On failure (HTTP error, FormSubmit rejection or network error) the visitor sees that nothing was lost, the email address as a clickable backup, and the "open in mail app" button.
+  - Success says "Message sent. Thanks, <name>! I'll reply to <email>." and clears the form. Errors use `role="alert"` and success `role="status"`.
+  - The J1 pinout no longer stretches to the form's height.
+  - Tested in headless Chrome at 390 and 1440px with every FormSubmit request intercepted and answered locally (empty form, bad email, HTTP 500, connection refused, success), so no real message was sent.
+  - Owner action: send one live test (see "Testing the contact form" below) (`src/components/Contact.jsx`).
+
+### Testing the contact form (owner)
+
+1. Open https://mahmudulislam299.vercel.app/#Contact in a normal browser window.
+2. Fill in Name, your own second email address (not mahmudulislam299@gmail.com) and a short message, then press "Send message".
+3. The first time, FormSubmit doesn't deliver the message. It emails mahmudulislam299@gmail.com an "Activate Form" link instead, and the site may show the failure message with the backup address. Click the link in that email (check spam).
+4. Send the test again. You should see "Message sent. Thanks, …", and the message should arrive at mahmudulislam299@gmail.com within a few minutes.
+5. If it still fails, FormSubmit may be down (it returned HTTP 521 on 2026-12-29). Visitors still see your address and the mail-app button.
 
 ## 2026-12-30 — Responsive polish for phone, tablet and desktop; deploy
 
