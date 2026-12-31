@@ -2,6 +2,16 @@
 
 Development log for the portfolio. Newest entries first.
 
+## 2026-12-31 — Teton camera pipeline infographic on the IP camera card
+
+- The Embedded Linux IP Camera card now shows the owner's flowchart, `/images/teton-camera-pipeline.webp`, instead of the SVG block diagram drawn from `pipeline`. It shows the same flow: IMX335 sensor, ISP tuning, H.265 encoder, SRT/RTSP/WebRTC, with NanoDet-Plus person detection branching off the ISP.
+  - It's marked `illustration: true` and uses `imageFit: "contain"`, so the whole diagram shows. It also appears in the Gallery.
+- Corrections to the supplied image: "TSP tuning" now reads "ISP tuning", matching the profile; the clipped corner of the title pill was repaired; and the empty strip at the bottom was cropped.
+  - The untouched original moved from `public/` to `assets-originals/teton-camera-pipeline-original.png`. The corrected source is `assets-originals/images/teton-camera-pipeline.png`.
+- No project uses `pipeline` now, but `Sections.jsx` still supports it.
+- Files: `src/portfolioData.js`, `src/images.json`, `public/images/`.
+- Owner action: replace the illustration with a real photo of the camera if you have one.
+
 ## 2026-12-30 — OpenWRT gateway diagram replaces the AI render on the Tespack card
 
 - The 4G Router + Sensor Gateway card no longer shows the AI-generated photo of a router (owner request). Its main image is now the owner's data-flow infographic, `/images/openwrt-gateway-diagram.webp`.
